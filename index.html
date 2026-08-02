@@ -297,6 +297,11 @@ body::after {
   transform: translateY(-4px);
 }
 
+/* variante lien : la carte statique "phare" est cliquable dans son ensemble */
+a.card { color: inherit; text-decoration: none; cursor: pointer; }
+
+.featured-grid { margin-bottom: 22px; }
+
 /* mini contours décoratifs en coin */
 .card::before {
   content: '';
@@ -519,6 +524,22 @@ body::after {
   <div class="section-head">
     <h2 class="section-title"><span class="idx">§ 01</span>Relevé des projets</h2>
     <span class="section-sub" id="projects-sub">Chargement du levé…</span>
+  </div>
+  <div class="cards-grid featured-grid">
+    <div class="card-wrap">
+      <a class="card" href="https://kazafk.github.io/MgtTree/" target="_blank" rel="noopener noreferrer">
+        <div class="card-stripe" style="background:linear-gradient(90deg, var(--terracotta), var(--rust))"></div>
+        <div class="card-body">
+          <div class="card-plot">Parcelle spéciale · Projet phare</div>
+          <h3 class="card-title">MgtTree — Généalogie du management</h3>
+          <p class="card-desc">Arbre filial interactif des écoles de pensée en management et carte de leurs origines géographiques — style herbier scientifique.</p>
+          <div class="card-links">
+            <span class="card-link primary">Découvrir →</span>
+          </div>
+        </div>
+        <div class="card-glare"></div>
+      </a>
+    </div>
   </div>
   <div id="cards-grid" class="cards-grid"></div>
 </section>
