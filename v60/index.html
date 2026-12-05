@@ -218,6 +218,9 @@ function scoreFromParams(p){const sc=_scoreChart(p.ca_hardness,p.alkalinity);if(
   const tw=sec.reduce((a,[,w])=>a+w,0),ss=tw>0?sec.reduce((a,[x,w])=>a+x*w,0)/tw:0;return Math.round((.8*sc+.2*ss)*1e4)/1e4}
 const labelFromScore=x=>x==null?'Données absentes':x>=.75?'Idéal SCA':x>=.5?'Acceptable':x>=.25?'Hors plage':'Très hors SCA';
 const colorFromScore=x=>x==null?'#a9988b':x>=.75?'#2ecc71':x>=.5?'#5dade2':x>=.25?'#f39c12':'#e74c3c';
+const cappedScore=(x,p)=>{if(x==null)return null;let v=x;if(p.ca_hardness==null)v=Math.min(v,.85);if(p.na==null)v=Math.min(v,.95);return Math.round(v*1e4)/1e4};
+const filterAge=w=>{if(!w.filterDate)return null;const d=Math.floor((Date.now()-new Date(w.filterDate+'T12:00:00').getTime())/864e5);return isNaN(d)||d<0?null:d};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const bottleParams=w=>({ca_hardness:w.calcium_mg_l!=null?Math.round(w.calcium_mg_l*2.497*10)/10:null,alkalinity:w.bicarbonate_mg_l!=null?Math.round(w.bicarbonate_mg_l*.8197*10)/10:null,ph:w.ph,tds:w.tds_mg_l,na:w.sodium_mg_l,cl:w.chlorure_mg_l,cl2:0});
 const water=()=>waters.find(w=>w.id===cur.wid)||null;
 /* conséquences pour la tasse : messages du projet, avec le réglage V60 correspondant */
@@ -284,7 +287,7 @@ function grindText(r){const gg=(GOALS[cur.goal]||GOALS.bal).g,c=coffee(),h=c&&la
 /* ---------- vue Préparer ---------- */
 function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
   const c=coffee(),h=c&&lastCup(c),best=c&&log.filter(e=>e.cid===c.id&&e.rating>=4).sort((a,b)=>b.rating-a.rating)[0];
-  const wt=water(),wn=wt?waterNotes(wt.params):{txt:[]},fmt=v=>v==null?'—':Math.round(v);
+  const wt=water(),wn=wt?waterNotes(wt.params):{txt:[]},fmt=v=>v==null?'—':Math.round(v),fa=wt&&wt.kind==='filtered'?filterAge(wt):null;
   const dt=e=>new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
   const cinfo=!c?'<p class="mu sm">Ajoute un café pour obtenir une recette de départ adaptée au grain.</p>':
    `<p class="mu sm">${[ROAST[c.roast],PROC[c.process],age(c)!=null?'torréfié il y a '+age(c)+' j':'',c.alt?c.alt+' m':'',c.decaf?'décaféiné':''].filter(Boolean).join(' · ')}</p>`+
@@ -302,7 +305,8 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
    <label for="fWt">Eau</label>
    <div class="row" style="flex-wrap:nowrap"><select id="fWt" style="flex:1;min-width:0"><option value="">Aucune eau sélectionnée</option>${waters.map(x=>`<option value="${x.id}"${wt&&x.id===wt.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
    <button class="btn" id="bWat">${wt?'Fiche':'Ajouter'}</button></div>
-   ${wt?`<p class="sm"><b style="color:${colorFromScore(wt.score)}">${labelFromScore(wt.score)}${wt.score!=null?' · '+Math.round(wt.score*100)+' %':''}</b><span class="mu"> · dureté calcique ${fmt(wt.params.ca_hardness)} · alcalinité ${fmt(wt.params.alkalinity)} mg/L CaCO₃</span></p>
+   ${wt?`<p class="sm"><b style="color:${colorFromScore(wt.score)}">${labelFromScore(wt.score)}${wt.score!=null?' · '+Math.round(wt.score*100)+' %':''}</b><span class="mu"> · dureté calcique ${wt.kind==='filtered'?'~':''}${fmt(wt.params.ca_hardness)} · alcalinité ${fmt(wt.params.alkalinity)} mg/L CaCO₃</span></p>
+   ${fa!=null?`<p class="sm" style="color:${fa>=90?'var(--bad)':fa>=75?'var(--ac)':'var(--mu)'}">Filtre posé il y a ${fa} j${fa>=90?' : 90 jours dépassés, à remplacer. Refais une mesure après le changement.':fa>=75?' : à remplacer bientôt (90 jours).':'.'}</p>`:''}
    ${wn.txt.length?`<ul class="tips sm">${wn.txt.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${h&&(wn.g||wn.tcap)?'<p class="mu sm">Tes réglages repartent de ta dernière tasse : ces ajustements ne sont pas appliqués d’office.</p>':''}`
    :'<p class="mu sm">L’eau pèse autant que le grain. Choisis la tienne pour en tenir compte (données de ta SCA Water Map).</p>'}
   </div>
@@ -535,6 +539,46 @@ function editRecipe(r){
     store.set('v60.recipes',custom);$('#sheet').hidden=true;renderRec()};
 }
 
+/* eau du robinet filtrée : mesures GH/KH en sortie de filtre, converties comme dans SCA Water Map */
+function editFiltered(w){const n=w||{id:null,name:'Sage Bambino filtrée',gh:'',kh:'',unit:'dH',rawId:'',filterDate:''},taps=waters.filter(x=>x.kind==='tap');
+  $('#sheetBody').innerHTML=`<h1>Eau filtrée</h1>
+  <p class="mu sm">Un filtre de machine ou de carafe abaisse la dureté et l’alcalinité d’une quantité qui dépend du filtre et de son usure. Mesure l’eau en sortie avec des tests à gouttes GH et KH.</p>
+  <div class="card"><label for="xN">Nom</label><input id="xN" value="${esc(n.name)}">
+   <div class="grid3" style="margin-top:10px">
+    <div><label for="xG">GH (dureté totale)</label><input id="xG" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(n.gh)}"></div>
+    <div><label for="xK">KH (alcalinité)</label><input id="xK" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(n.kh)}"></div>
+    <div><label for="xU">Unité</label><select id="xU"><option value="dH"${n.unit!=='f'?' selected':''}>°dH</option><option value="f"${n.unit==='f'?' selected':''}>°f</option></select></div>
+   </div>
+   <p id="xCalc" class="sm" style="margin-bottom:0"></p>
+   <p id="xErr" class="sm" style="color:var(--bad)" role="alert"></p></div>
+  <div class="card"><label for="xR">Eau brute, avant filtre (pour voir l’écart)</label>
+   <select id="xR"><option value="">Non renseignée</option>${taps.map(t=>`<option value="${t.id}"${t.id===n.rawId?' selected':''}>${esc(t.name)}</option>`).join('')}</select>
+   ${taps.length?'':'<p class="mu sm">Ajoute d’abord ton eau du robinet par commune pour pouvoir comparer.</p>'}
+   <label for="xD" style="margin-top:10px">Filtre posé le</label>
+   <div class="row" style="flex-wrap:nowrap"><input id="xD" type="date" value="${esc(n.filterDate||'')}" style="flex:1;min-width:0"><button class="btn" id="xToday">Aujourd’hui</button></div>
+   <p class="mu sm" style="margin-bottom:0">Le filtre ClaroSwiss des machines Sage se remplace tous les 90 jours : l’app te le rappellera.</p></div>
+  <button class="btn pri big" id="xSave">Enregistrer</button>
+  ${w?'<button class="btn ghost danger" id="xDel" style="width:100%;margin-top:8px">Supprimer cette eau</button>':''}
+  <button class="btn ghost" id="xCancel" style="width:100%;margin-top:8px">Annuler</button>`;
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;
+  const read=()=>{const k=$('#xU').value==='f'?10:17.848,g=$('#xG').value===''?null:+$('#xG').value,h=$('#xK').value===''?null:+$('#xK').value;
+    return{ca_hardness:g==null?null:Math.round(g*k*.65*10)/10,alkalinity:h==null?null:Math.round(h*k*10)/10,ph:null,tds:null,na:null,cl:null,cl2:0}};
+  const calc=()=>{const p=read(),raw=waters.find(x=>x.id===+$('#xR').value),sc=cappedScore(scoreFromParams(p),p),d=(a,b)=>a==null?'—':(raw&&b!=null?Math.round(b)+' → ':'')+Math.round(a);
+    $('#xCalc').innerHTML=p.ca_hardness==null&&p.alkalinity==null?'<span class="mu">Saisis tes mesures pour voir le résultat.</span>':
+     `<b style="color:${colorFromScore(sc)}">${labelFromScore(sc)}${sc!=null?' · '+Math.round(sc*100)+' %':''}</b><span class="mu"> · dureté calcique ${raw?'':'~'}${d(p.ca_hardness,raw&&raw.params.ca_hardness)} · alcalinité ${d(p.alkalinity,raw&&raw.params.alkalinity)} mg/L CaCO₃${raw?' (avant → après filtre)':''}</span>`};
+  ['xG','xK','xU','xR'].forEach(id=>$('#'+id).oninput=calc);calc();
+  $('#xToday').onclick=()=>{$('#xD').value=today()};
+  $('#xCancel').onclick=()=>{$('#sheet').hidden=true};
+  const done=()=>{store.set('v60.waters',waters);applyDefaults();$('#sheet').hidden=true;renderBrew()};
+  if(w)$('#xDel').onclick=e=>{if(e.target.dataset.ok){waters=waters.filter(x=>x.id!==w.id);cur.wid=null;done()}else{e.target.dataset.ok=1;e.target.textContent='Confirmer la suppression'}};
+  $('#xSave').onclick=()=>{const name=$('#xN').value.trim(),p=read();
+    if(!name){$('#xErr').textContent='Donne un nom à cette eau.';return}
+    if(p.ca_hardness==null&&p.alkalinity==null){$('#xErr').textContent='Saisis au moins une mesure, GH ou KH.';return}
+    const v={id:n.id||Date.now(),name,kind:'filtered',gh:$('#xG').value,kh:$('#xK').value,unit:$('#xU').value,rawId:+$('#xR').value||'',filterDate:$('#xD').value,
+      src:'mesures GH/KH en sortie de filtre',params:p,score:cappedScore(scoreFromParams(p),p)};
+    const i=waters.findIndex(x=>x.id===v.id);if(i>=0)waters[i]=v;else waters.unshift(v);cur.wid=v.id;done()};
+}
+
 /* composition lue sur une étiquette d'eau (mg/L) → paramètres SCA */
 function parseWater(txt){const t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' '),seen=[];
   const get=(re,lo,hi)=>{const m=t.match(re);if(!m)return null;const v=parseFloat(m[1].replace(',','.'));return isNaN(v)||v<lo||v>hi?null:v};
@@ -550,6 +594,7 @@ function parseWater(txt){const t=txt.toLowerCase().normalize('NFD').replace(/[̀
 let scaBottles=null,scaCommunes=null;
 const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[-'’]/g,' ').trim();
 function editWater(w){
+  if(w&&w.kind==='filtered')return editFiltered(w);
   const num=(id,l,v)=>`<div><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" value="${v==null?'':Math.round(v*10)/10}"></div>`;
   $('#sheetBody').innerHTML=`<h1>${w?'Fiche eau':'Mon eau'}</h1>`+(w?'':`
   <div class="card"><label style="margin-bottom:6px">Depuis l’étiquette d’une bouteille</label>
@@ -562,6 +607,7 @@ function editWater(w){
   <div class="card"><label for="wC">Eau du robinet : ma commune</label>
    <div class="row" style="flex-wrap:nowrap"><input id="wC" placeholder="Nom de la commune" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="wCb">Chercher</button></div>
    <p id="wCs" class="sm mu" role="status">La première recherche télécharge les données des communes (environ 3 Mo).</p><div id="wCr"></div></div>
+  <button class="btn" id="wFil" style="width:100%;margin-bottom:10px">Eau filtrée (machine, carafe) : saisir mes mesures</button>
   <h2>Ou saisie manuelle</h2>`)+`
   <div class="card"><label for="wN">Nom</label><input id="wN" value="${esc(w?w.name:'')}" placeholder="Robinet filtré, mélange maison…">
    <div class="grid3" style="margin-top:10px">${num('wCa','Dureté calcique',w&&w.params.ca_hardness)}${num('wAl','Alcalinité',w&&w.params.alkalinity)}${num('wTd','TDS (mg/L)',w&&w.params.tds)}</div>
@@ -583,6 +629,7 @@ function editWater(w){
     const params=Object.assign({ph:null,na:null,cl:null,cl2:null},w?w.params:{},extra.p||{}, {ca_hardness:ca,alkalinity:al,tds:v('#wTd')});
     keep({id:w?w.id:Date.now(),name,kind:w?w.kind:extra.kind||'manual',src:w?w.src:extra.src||'',params,score:scoreFromParams(params)})};
   if(w)return;
+  $('#wFil').onclick=()=>editFiltered(null);
   // photo de l'étiquette : marque connue de la liste du projet, sinon valeurs lues
   const loadBottles=async()=>scaBottles||(scaBottles=(await (await fetch(SCA_URL+'curated_waters.json')).json()).map(b=>({b,p:bottleParams(b)})).filter(x=>x.p.ca_hardness!=null||x.p.alkalinity!=null));
   const fill=(name,p)=>{if(name&&!$('#wN').value.trim())$('#wN').value=name;const set=(id,v)=>{if(v!=null)$(id).value=Math.round(v*10)/10};set('#wCa',p.ca_hardness);set('#wAl',p.alkalinity);set('#wTd',p.tds)};
