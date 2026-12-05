@@ -194,13 +194,49 @@ const SC=[['acid','Acidité'],['bitter','Amertume'],['sweet','Douceur'],['body',
 
 let custom=store.get('v60.recipes',[]);
 let log=store.get('v60.log',[]);
-let cur=Object.assign({rid:'46',dose:15,ratio:15,temp:92,goal:'bal',lock:'dose',water:250},store.get('v60.cur',{}));
+let coffees=store.get('v60.coffees',[]);
+let cur=Object.assign({rid:'46',dose:15,ratio:15,temp:92,goal:'bal',lock:'dose',water:250,cid:null},store.get('v60.cur',{}));
 const recipes=()=>BUILTIN.concat(custom);
 const recipe=id=>recipes().find(r=>r.id===id)||BUILTIN[0];
 const saveCur=()=>store.set('v60.cur',cur);
 
-function applyDefaults(){const r=recipe(cur.rid),g=GOALS[cur.goal]||GOALS.bal;
-  cur.ratio=r1(r.ratio+g.dR);cur.temp=Math.min(99,Math.max(80,r.temp+g.dT));saveCur()}
+/* ---------- cafés : recette de départ prédite, puis affinée par le carnet ---------- */
+const ROAST={light:'Claire',medium:'Moyenne',dark:'Foncée'},PROC={washed:'Lavé',natural:'Nature',honey:'Honey',anaerobic:'Anaérobie'};
+const coffee=()=>coffees.find(c=>c.id===cur.cid)||null;
+const lastCup=c=>log.find(e=>e.cid===c.id)||null;
+const age=c=>{if(!c.roastDate)return null;const d=Math.floor((Date.now()-new Date(c.roastDate+'T12:00:00').getTime())/864e5);return isNaN(d)||d<0?null:d};
+function predict(c){const w=[];let t,g=0,dR=0,rid;
+  if(c.roast==='light'){t=96;g=-1;rid='5v';w.push('Torréfaction claire : grain dense, difficile à extraire. Eau très chaude, mouture plutôt fine.')}
+  else if(c.roast==='dark'){t=88;g=1;dR=-.5;rid='1v';w.push('Torréfaction foncée : s’extrait vite et vire à l’amer. Eau moins chaude, mouture plus grosse, peu de versements.')}
+  else{t=93;rid='46';w.push('Torréfaction moyenne : réglages médians, bonne base pour ajuster ensuite.')}
+  if(c.process==='natural'||c.process==='anaerobic'){g+=1;t-=c.process==='anaerobic'?2:1;if(c.roast!=='dark')rid='lcs';
+    w.push('Procédé '+PROC[c.process].toLowerCase()+' : plus de fines, tasse vite lourde. Mouture un peu plus grosse, versement doux sans remuer.')}
+  else if(c.process==='honey')w.push('Procédé honey : entre lavé et nature, pas d’ajustement particulier.');
+  else w.push('Procédé lavé : supporte bien l’agitation et les versements multiples.');
+  const d=age(c);
+  if(d!=null){if(d<7)w.push('Torréfié il y a '+d+' j : très frais, il dégaze beaucoup. Laisse le bloom aller jusqu’à 45–60 s ; il sera meilleur dans quelques jours.');
+    else if(d>42){t+=1;g-=1;w.push('Torréfié il y a '+d+' j : les arômes s’estompent. Extraction un peu poussée (eau +1 °C, mouture plus fine).')}
+    else w.push('Torréfié il y a '+d+' j : dans sa bonne fenêtre.')}
+  if(c.alt>=1700){t+=1;w.push('Haute altitude ('+c.alt+' m) : grain dense, eau un peu plus chaude.')}
+  else if(c.alt&&c.alt<1200){t-=1;w.push('Basse altitude ('+c.alt+' m) : grain plus tendre, eau un peu moins chaude.')}
+  if(c.decaf){t-=3;g+=1;w.push('Décaféiné : s’extrait très facilement. Eau moins chaude, mouture plus grosse.')}
+  return{temp:Math.min(99,Math.max(84,t)),g,dR,rid,why:w}}
+/* correction tirée de la dernière tasse : un seul levier, la mouture */
+function fix(h){const s=h.s||{};
+  if(s.bitter>=4&&s.acid>=4)return{g:0,txt:'Amère et acide à la fois : mêmes réglages, mais verse plus doucement et régulièrement.'};
+  if(s.bitter>=4)return{g:1,txt:'Amertume marquée : mouture un cran plus grosse, le reste inchangé.'};
+  if(s.acid>=4&&s.sweet<=2)return{g:-1,txt:'Acide et peu sucrée : mouture un cran plus fine, le reste inchangé.'};
+  if(h.end&&h.time>h.end+40)return{g:1,txt:'Écoulement trop long : mouture un cran plus grosse.'};
+  if(h.end&&h.time<h.end-40)return{g:-1,txt:'Écoulement trop rapide : mouture un cran plus fine.'};
+  return{g:0,txt:h.rating>=4?'Tasse réussie : mêmes réglages.':'Rien de marqué : mêmes réglages. Change un seul paramètre pour voir ce qui bouge.'}}
+function applyDefaults(){const r=recipe(cur.rid),g=GOALS[cur.goal]||GOALS.bal,c=coffee(),h=c&&lastCup(c);
+  let t=r.temp,ra=r.ratio;
+  if(h){t=h.temp;ra=h.ratio;if(h.goal!==cur.goal){t+=g.dT;ra+=g.dR}}
+  else{if(c){const a=predict(c);t=a.temp;ra+=a.dR}t+=g.dT;ra+=g.dR}
+  cur.ratio=r1(ra);cur.temp=Math.min(99,Math.max(80,t));saveCur()}
+function pickCoffee(id){cur.cid=id;const c=coffee(),h=c&&lastCup(c);
+  if(h)cur.rid=recipe(h.rid).id;else if(c)cur.rid=predict(c).rid;
+  applyDefaults()}
 function plan(){const r=recipe(cur.rid);let steps=r.steps.map(s=>({...s}));
   if(r.id==='46'&&cur.goal==='acid'){steps[0].f=.233}
   if(r.id==='46'&&cur.goal==='sweet'){steps[0].f=.167}
@@ -209,12 +245,27 @@ function plan(){const r=recipe(cur.rid);let steps=r.steps.map(s=>({...s}));
   const ice=Math.round(total*(r.ice||0)),hot=total-ice;
   let prev=0;steps.forEach(s=>{s.g=Math.round(hot*s.f);s.d=s.g-prev;prev=s.g});
   return{r,steps,total,ice,hot}}
-function grindText(r){const g=(GOALS[cur.goal]||GOALS.bal).g;
-  return r.grind+(g>0?' → un cran plus grosse':g<0?' → un cran plus fine':'')}
+function grindText(r){const gg=(GOALS[cur.goal]||GOALS.bal).g,c=coffee(),h=c&&lastCup(c);
+  const sh=n=>n>0?' → '+n+' cran'+(n>1?'s':'')+' plus grosse':n<0?' → '+(-n)+' cran'+(n<-1?'s':'')+' plus fine':'';
+  if(h)return(h.grind?'dernier réglage « '+h.grind+' »':'comme la dernière fois')+sh(fix(h).g+(h.goal!==cur.goal?gg:0));
+  return r.grind+sh(gg+(c?predict(c).g:0))}
 
 /* ---------- vue Préparer ---------- */
 function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
+  const c=coffee(),h=c&&lastCup(c),best=c&&log.filter(e=>e.cid===c.id&&e.rating>=4).sort((a,b)=>b.rating-a.rating)[0];
+  const dt=e=>new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  const cinfo=!c?'<p class="mu sm">Ajoute un café pour obtenir une recette de départ adaptée au grain.</p>':
+   `<p class="mu sm">${[ROAST[c.roast],PROC[c.process],age(c)!=null?'torréfié il y a '+age(c)+' j':'',c.alt?c.alt+' m':'',c.decaf?'décaféiné':''].filter(Boolean).join(' · ')}</p>`+
+   (h?`<div class="advice"><p><b>Réglages repris de ta dernière tasse</b> (${dt(h)}${h.rating?', '+'★'.repeat(h.rating):''}).</p><p>${fix(h).txt}</p></div>`
+     +(best&&best.id!==h.id?`<button class="btn sm" id="bBest" style="margin-top:8px">Reprendre ma meilleure tasse (${dt(best)}, ${'★'.repeat(best.rating)})</button>`:'')
+    :`<div class="advice"><p><b>Recette de départ prédite</b></p><ul class="tips sm">${predict(c).why.map(t=>`<li>${t}</li>`).join('')}</ul><p class="mu sm">Note la tasse : la prochaine partira de tes réglages réels.</p></div>`);
   $('#v-brew').innerHTML=`<h1>V60 Compagnon</h1>
+  <div class="card">
+   <label for="fC">Café</label>
+   <div class="row" style="flex-wrap:nowrap"><select id="fC" style="flex:1;min-width:0"><option value="">Aucun café sélectionné</option>${coffees.map(x=>`<option value="${x.id}"${c&&x.id===c.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+   <button class="btn" id="bCof">${c?'Fiche':'Ajouter'}</button></div>
+   ${cinfo}
+  </div>
   <div class="card">
    <label for="fR">Recette</label>
    <select id="fR">${recipes().map(r=>`<option value="${esc(r.id)}"${r.id===p.r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</select>
@@ -256,6 +307,9 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
   $('#fRa').onchange=e=>{cur.ratio=+e.target.value||15;saveCur();renderBrew()};
   $('#fT').onchange=e=>{cur.temp=+e.target.value||93;saveCur();renderBrew()};
   document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{cur.goal=b.dataset.goal;applyDefaults();renderBrew()});
+  $('#fC').onchange=e=>{pickCoffee(+e.target.value||null);renderBrew()};
+  $('#bCof').onclick=()=>editCoffee(c);
+  if($('#bBest'))$('#bBest').onclick=()=>{Object.assign(cur,{rid:recipe(best.rid).id,dose:best.dose,water:best.water,ratio:best.ratio,temp:best.temp,goal:GOALS[best.goal]?best.goal:'bal'});saveCur();renderBrew()};
   if($('#bRec'))$('#bRec').onclick=()=>{cur.rid=g.rec;applyDefaults();renderBrew()};
   $('#bStart').onclick=startTimer;
 }
@@ -302,7 +356,7 @@ $('#bCancel').onclick=()=>{stopTimer();T=null};
 $('#bDone').onclick=()=>{const p=T.p,time=stopTimer();T=null;openEntry({time,p})};
 
 /* ---------- fiche de dégustation ---------- */
-function openEntry({time,p}){const last=log[0]||{};
+function openEntry({time,p}){const cf=coffee(),last=cf?(lastCup(cf)||{coffee:cf.name}):(log[0]||{});if(cf)last.coffee=cf.name;
   const d={rating:0,s:{acid:3,bitter:3,sweet:3,body:3},ar:[]};
   const names=[...new Set(log.map(e=>e.coffee).filter(Boolean))];
   $('#sheetBody').innerHTML=`<h1>Comment est la tasse ?</h1>
@@ -334,7 +388,7 @@ function openEntry({time,p}){const last=log[0]||{};
     d.ar=[...$('#eA').children].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.textContent)};
   $('#eSkip').onclick=()=>{$('#sheet').hidden=true};
   $('#eSave').onclick=()=>{
-    log.unshift({id:Date.now(),date:new Date().toISOString(),coffee:$('#eC').value.trim(),grind:$('#eG').value.trim(),time:+$('#eT').value||time,
+    log.unshift({id:Date.now(),date:new Date().toISOString(),coffee:$('#eC').value.trim(),cid:cf&&$('#eC').value.trim()===cf.name?cf.id:null,grind:$('#eG').value.trim(),time:+$('#eT').value||time,
       rid:p.r.id,rname:p.r.name,end:p.r.end,dose:cur.dose,ratio:cur.ratio,temp:cur.temp,water:p.total,goal:cur.goal,
       rating:d.rating,s:d.s,ar:d.ar,notes:$('#eN').value.trim()});
     store.set('v60.log',log);$('#sheet').hidden=true;show('log')};
@@ -373,12 +427,13 @@ function renderLog(){
   <p class="mu sm">Les données restent sur ce téléphone. Exporte de temps en temps pour garder une sauvegarde.</p>`;
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){log=log.filter(e=>e.id!=b.dataset.del);store.set('v60.log',log);renderLog()}else{b.dataset.ok=1;b.textContent='Confirmer la suppression'}});
   document.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const e=log.find(x=>x.id==b.dataset.redo);
-    Object.assign(cur,{rid:recipe(e.rid).id,dose:e.dose,water:e.water,ratio:e.ratio,temp:e.temp,goal:GOALS[e.goal]?e.goal:'bal'});saveCur();show('brew')});
-  $('#bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({log,recipes:custom},null,1)],{type:'application/json'}));
+    Object.assign(cur,{rid:recipe(e.rid).id,cid:coffees.some(x=>x.id===e.cid)?e.cid:null,dose:e.dose,water:e.water,ratio:e.ratio,temp:e.temp,goal:GOALS[e.goal]?e.goal:'bal'});saveCur();show('brew')});
+  $('#bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({log,recipes:custom,coffees},null,1)],{type:'application/json'}));
     a.download='v60-carnet-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
   $('#bImp').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());
     const ids=new Set(log.map(e=>e.id));(d.log||[]).forEach(e=>{if(e&&e.id&&!ids.has(e.id))log.push(e)});log.sort((a,b)=>b.id-a.id);
     const rid=new Set(custom.map(r=>r.id));(d.recipes||[]).forEach(r=>{if(r&&r.id&&Array.isArray(r.steps)&&!rid.has(r.id))custom.push(r)});
+    const cids=new Set(coffees.map(x=>x.id));(d.coffees||[]).forEach(x=>{if(x&&x.id&&x.name&&!cids.has(x.id))coffees.push(x)});store.set('v60.coffees',coffees);
     store.set('v60.log',log);store.set('v60.recipes',custom);renderLog()}catch(e){ev.target.parentNode.firstChild.textContent='Fichier illisible'}};
 }
 
@@ -434,6 +489,34 @@ function editRecipe(r){
     store.set('v60.recipes',custom);$('#sheet').hidden=true;renderRec()};
 }
 
+/* ---------- fiche café ---------- */
+function editCoffee(c){const n=c||{id:null,name:'',roast:'light',process:'washed',roastDate:'',alt:'',decaf:false};
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
+  $('#sheetBody').innerHTML=`<h1>${c?'Fiche café':'Nouveau café'}</h1>
+  <p class="mu sm">Ces informations figurent en général sur le paquet. Seuls le nom et la torréfaction sont indispensables.</p>
+  <div class="card"><label for="cN">Nom</label><input id="cN" value="${esc(n.name)}" placeholder="Origine, torréfacteur…">
+   <div class="grid2" style="margin-top:10px">
+    <div><label for="cR">Torréfaction</label><select id="cR">${opt(ROAST,n.roast)}</select></div>
+    <div><label for="cP">Procédé</label><select id="cP">${opt(PROC,n.process)}</select></div>
+    <div><label for="cD">Date de torréfaction</label><input id="cD" type="date" value="${esc(n.roastDate||'')}"></div>
+    <div><label for="cA">Altitude (m)</label><input id="cA" type="number" inputmode="numeric" min="0" max="3000" value="${esc(n.alt||'')}"></div>
+   </div>
+   <label style="margin-top:12px;display:flex;gap:10px;align-items:center;color:var(--tx);font-size:15px"><input type="checkbox" id="cX" style="width:22px;min-height:22px;height:22px"${n.decaf?' checked':''}> Décaféiné</label>
+   <p id="cErr" class="sm" style="color:var(--bad)" role="alert"></p></div>
+  <button class="btn pri big" id="cSave">Enregistrer</button>
+  ${c?'<button class="btn ghost danger" id="cDel" style="width:100%;margin-top:8px">Supprimer ce café</button>':''}
+  <button class="btn ghost" id="cCancel" style="width:100%;margin-top:8px">Annuler</button>`;
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;
+  const close=()=>{$('#sheet').hidden=true;store.set('v60.coffees',coffees);renderBrew()};
+  $('#cCancel').onclick=()=>{$('#sheet').hidden=true};
+  if(c)$('#cDel').onclick=e=>{if(e.target.dataset.ok){coffees=coffees.filter(x=>x.id!==c.id);cur.cid=null;saveCur();close()}else{e.target.dataset.ok=1;e.target.textContent='Confirmer la suppression (les tasses du carnet sont conservées)'}};
+  $('#cSave').onclick=()=>{const name=$('#cN').value.trim();if(!name){$('#cErr').textContent='Donne un nom au café.';return}
+    const v={id:n.id||Date.now(),name,roast:$('#cR').value,process:$('#cP').value,roastDate:$('#cD').value,alt:+$('#cA').value||'',decaf:$('#cX').checked};
+    const i=coffees.findIndex(x=>x.id===v.id);if(i>=0)coffees[i]=v;else coffees.unshift(v);
+    log.forEach(e=>{if(e.cid===v.id)e.coffee=name});store.set('v60.log',log);
+    pickCoffee(v.id);close()};
+}
+
 /* ---------- vue Saveurs ---------- */
 function renderFl(){
   $('#v-fl').innerHTML=`<h1>Aller chercher une saveur</h1>
@@ -451,7 +534,7 @@ function show(v){Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==v);
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   R[v]();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-cur.rid=recipe(cur.rid).id;show('brew');
+cur.rid=recipe(cur.rid).id;if(!coffee())cur.cid=null;show('brew');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
