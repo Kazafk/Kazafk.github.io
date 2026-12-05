@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>V60 — essai d’IA locale</title>
+<style>
+:root{--bg:#17120f;--card:#231b16;--line:#3a2e26;--tx:#f3e9df;--mu:#a9988b;--ac:#e0a458;--bad:#d9765f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif;padding:14px}
+main{max-width:560px;margin:0 auto}
+h1{font:600 22px Georgia,serif;margin:6px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px}
+.mu{color:var(--mu)}.sm{font-size:13.5px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+select,button,.btn{font:inherit;color:inherit;width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#1a1410;padding:10px 12px}
+button,.btn{background:#2b211b;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:8px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#22160b;font-weight:700}
+button:disabled{opacity:.45}
+pre{white-space:pre-wrap;word-break:break-word;margin:6px 0 0;font:13.5px/1.45 ui-monospace,monospace}
+img{max-width:100%;border-radius:10px;margin-top:8px;display:block}
+label.chk{display:flex;gap:10px;align-items:center;color:var(--tx);font-size:15px}
+label.chk input{width:22px;height:22px}
+@media (pointer:coarse) and (orientation:portrait) and (min-width:900px){body{zoom:2}}
+</style>
+</head>
+<body>
+<main>
+<h1>Essai d’IA locale sur un paquet de café</h1>
+<div class="card sm">
+ <p style="margin-top:0">Cette page fait tourner un petit modèle de vision directement sur le téléphone. Elle sert à juger si c’est assez rapide et assez fiable avant de l’intégrer à l’app.</p>
+ <p class="mu" style="margin-bottom:0">Le modèle est téléchargé une seule fois (plusieurs centaines de Mo) : fais l’essai en Wi-Fi. Ensuite, la photo ne quitte pas le téléphone.</p>
+</div>
+
+<div class="card">
+ <div class="sm" id="env">Détection de l’appareil…</div>
+ <label for="model">Modèle</label>
+ <select id="model">
+  <option value="HuggingFaceTB/SmolVLM-500M-Instruct">SmolVLM 500M (recommandé)</option>
+  <option value="HuggingFaceTB/SmolVLM-256M-Instruct">SmolVLM 256M (plus léger, moins précis)</option>
+ </select>
+ <label class="chk"><input type="checkbox" id="split" checked> Détail fin pour le petit texte (plus lent)</label>
+ <button id="load" class="pri">1. Télécharger et charger le modèle</button>
+ <p class="sm mu" id="status" role="status" style="margin-bottom:0">Modèle non chargé.</p>
+</div>
+
+<div class="card">
+ <label class="btn" style="margin:0;color:var(--tx)">2. Choisir ou prendre une photo du paquet<input type="file" id="photo" accept="image/*" hidden></label>
+ <img id="preview" alt="" hidden>
+ <button id="fields" disabled>3a. Extraire les champs</button>
+ <button id="text" disabled>3b. Transcrire tout le texte</button>
+</div>
+
+<div class="card">
+ <div class="sm mu">Résultat</div>
+ <pre id="out">—</pre>
+ <button id="copy" hidden>Copier le résultat (pour le renvoyer dans la conversation)</button>
+</div>
+</main>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const status=(t,bad)=>{$('#status').textContent=t;$('#status').style.color=bad?'var(--bad)':''};
+let T=null,processor=null,model=null,loadedId=null,image=null,device='wasm',report=[];
+
+// Description de l'appareil
+(async()=>{const parts=[];
+  if(navigator.deviceMemory)parts.push('mémoire ≥ '+navigator.deviceMemory+' Go');
+  if(navigator.hardwareConcurrency)parts.push(navigator.hardwareConcurrency+' cœurs');
+  try{if(navigator.gpu){const a=await navigator.gpu.requestAdapter();if(a){device='webgpu';const i=a.info||{};parts.push('WebGPU disponible'+(i.vendor?' ('+[i.vendor,i.architecture].filter(Boolean).join(' ')+')':''))}}}catch(e){}
+  if(device!=='webgpu')parts.push('WebGPU indisponible : calcul sur le processeur, nettement plus lent');
+  $('#env').textContent='Appareil : '+parts.join(' · ');report.push($('#env').textContent)})();
+
+const PROMPTS={
+ fields:'Read this coffee bag label and answer with exactly these six lines. Write "unknown" when the label does not say.\nOrigin:\nProcess (washed, natural, honey or anaerobic):\nRoast level (light, medium or dark):\nAltitude in meters:\nRoast date:\nDecaf (yes or no):',
+ text:'Transcribe all the text written on this coffee bag, line by line.'
+};
+
+$('#load').onclick=async()=>{const id=$('#model').value;$('#load').disabled=true;
+  try{
+    status('Chargement de la bibliothèque…');
+    T=T||await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.2');
+    const seen={},t0=performance.now();
+    const progress_callback=p=>{if(p.status==='progress'&&p.total){seen[p.file]=[p.loaded,p.total];
+      const l=Object.values(seen).reduce((a,v)=>a+v[0],0),t=Object.values(seen).reduce((a,v)=>a+v[1],0);
+      status('Téléchargement du modèle… '+Math.round(l/1e6)+' / '+Math.round(t/1e6)+' Mo')}};
+    processor=await T.AutoProcessor.from_pretrained(id,{progress_callback});
+    if(model&&model.dispose)await model.dispose();
+    model=await T.AutoModelForVision2Seq.from_pretrained(id,{dtype:{embed_tokens:'fp16',vision_encoder:'q4',decoder_model_merged:'q4'},device,progress_callback});
+    loadedId=id;const s=((performance.now()-t0)/1000).toFixed(1);
+    status('Modèle prêt ('+id.split('/')[1]+', '+device+', chargé en '+s+' s).');
+    report.push('Modèle : '+id+' sur '+device+', chargement '+s+' s');ready();
+  }catch(e){status('Échec du chargement : '+(e&&e.message||e),true);report.push('Échec chargement : '+(e&&e.message||e));$('#copy').hidden=false}
+  $('#load').disabled=false};
+
+$('#photo').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+  const b=await createImageBitmap(f),k=Math.min(1,1536/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(b,0,0,c.width,c.height);
+  image={data:ctx.getImageData(0,0,c.width,c.height),w:c.width,h:c.height};
+  $('#preview').src=c.toDataURL('image/jpeg',.8);$('#preview').hidden=false;ready()};
+
+function ready(){const ok=!!(model&&image);$('#fields').disabled=!ok;$('#text').disabled=!ok}
+
+async function run(kind){$('#fields').disabled=$('#text').disabled=true;$('#out').textContent='Analyse en cours… cela peut prendre de quelques secondes à plus d’une minute.';
+  await new Promise(r=>setTimeout(r,60)); // laisse l'écran afficher le message avant le calcul
+  try{const t0=performance.now();
+    const img=new T.RawImage(image.data.data,image.w,image.h,4);
+    const messages=[{role:'user',content:[{type:'image'},{type:'text',text:PROMPTS[kind]}]}];
+    const prompt=processor.apply_chat_template(messages,{add_generation_prompt:true});
+    const inputs=await processor(prompt,[img],{do_image_splitting:$('#split').checked});
+    const ids=await model.generate({...inputs,max_new_tokens:kind==='text'?300:120});
+    const out=processor.batch_decode(ids.slice(null,[inputs.input_ids.dims.at(-1),null]),{skip_special_tokens:true})[0].trim();
+    const s=((performance.now()-t0)/1000).toFixed(1);
+    const head=(kind==='fields'?'Champs':'Transcription')+' — '+s+' s, détail fin '+($('#split').checked?'oui':'non')+', image '+image.w+'×'+image.h;
+    $('#out').textContent=head+'\n\n'+out;report.push(head+'\n'+out);
+  }catch(e){$('#out').textContent='Échec de l’analyse : '+(e&&e.message||e);report.push('Échec analyse ('+kind+') : '+(e&&e.message||e))}
+  $('#copy').hidden=false;ready()}
+$('#fields').onclick=()=>run('fields');
+$('#text').onclick=()=>run('text');
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report.join('\n\n'));$('#copy').textContent='Copié'}catch(e){$('#copy').textContent='Copie impossible : sélectionne le texte à la main'}};
+</script>
+</body>
+</html>
