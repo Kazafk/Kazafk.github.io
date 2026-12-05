@@ -14,6 +14,8 @@ self.addEventListener('activate', e => {
 // quand le réseau est là : une nouvelle version est visible au lancement suivant.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  // Les données des communes de la SCA Water Map pèsent 20 Mo : on ne les garde pas en cache.
+  if (e.request.url.endsWith('/sca-water-map/communes.json')) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);

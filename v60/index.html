@@ -156,6 +156,12 @@ const BUILTIN=[
  {id:'lcs',name:'Doux et équilibré (d’après La Cabra)',ratio:16.7,temp:95,grind:'Moyenne-fine',end:180,
   desc:'Mouture un peu plus fine et un long versement très lent au centre, niveau d’eau bas. La fin d’écoulement est une estimation.',
   steps:[{t:0,f:.24,l:'Bloom',n:'La moitié au centre, puis en spirale. Ne remue pas'},{t:45,f:1,l:'Versement lent',n:'Quelques spirales, puis très lentement au centre. À terminer vers 2:00'}]},
+ {id:'tan',name:'4 versements rapides, petite tasse (d’après Tanat)',ratio:16.7,temp:92,grind:'Moyenne',end:140,
+  desc:'Pensée pour 12 g / 200 g : quatre versements égaux toutes les 30 s, extraction courte (2:15 à 2:30).',
+  steps:[{t:0,f:.25,l:'Bloom',n:'En cercles réguliers, d’une dizaine de centimètres de haut'},{t:30,f:.5,l:'2e versement',n:'Régulier, sans bousculer le lit de café'},{t:60,f:.75,l:'3e versement'},{t:90,f:1,l:'4e versement'}]},
+ {id:'cel',name:'Bloom + 2 versements (d’après Celsius Roasters)',ratio:16.7,temp:93,grind:'Moyenne-fine',end:165,
+  desc:'15 g / 250 g en trois versements circulaires. On retire le dripper sans attendre les dernières gouttes. Les horaires des versements sont une lecture de la recette, peu précise sur ce point.',
+  steps:[{t:0,f:.17,l:'Bloom',n:'Du centre vers le bord, sans toucher le filtre'},{t:35,f:.6,l:'2e versement',n:'En cercles'},{t:70,f:1,l:'3e versement',n:'À terminer vers 1:30. Retire le dripper dès que le dessus du café n’est plus immergé, puis fais tourner la carafe'}]},
  {id:'ice',name:'Café glacé (infusion sur glace)',ratio:15,temp:95,grind:'Moyenne-fine',ice:.4,end:165,
   desc:'40 % de l’eau en glaçons dans le serveur, le reste en eau chaude.',
   steps:[{t:0,f:.25,l:'Bloom'},{t:45,f:.65,l:'2e versement'},{t:80,f:1,l:'Dernier versement',n:'Remue le serveur à la fin pour fondre la glace'}]}
@@ -195,10 +201,35 @@ const SC=[['acid','Acidité'],['bitter','Amertume'],['sweet','Douceur'],['body',
 let custom=store.get('v60.recipes',[]);
 let log=store.get('v60.log',[]);
 let coffees=store.get('v60.coffees',[]);
-let cur=Object.assign({rid:'46',dose:15,ratio:15,temp:92,goal:'bal',lock:'dose',water:250,cid:null},store.get('v60.cur',{}));
+let waters=store.get('v60.waters',[]);
+let cur=Object.assign({rid:'46',dose:15,ratio:15,temp:92,goal:'bal',lock:'dose',water:250,cid:null,wid:null},store.get('v60.cur',{}));
 const recipes=()=>BUILTIN.concat(custom);
 const recipe=id=>recipes().find(r=>r.id===id)||BUILTIN[0];
 const saveCur=()=>store.set('v60.cur',cur);
+
+/* ---------- eau : logique reprise du projet SCA Water Map (public/scoring.js, bottled.js, panel.js) ---------- */
+const SCA_URL='https://kazafk.github.io/sca-water-map/';
+function _scoreRange(val,lo,hi,maxLo,maxHi){if(val===null||val===undefined)return null;if(val>=lo&&val<=hi)return 1;
+  if(val<lo){const sp=lo-maxLo;return sp>0?Math.max(0,1-(lo-val)/sp):0}const sp=maxHi-hi;return sp>0?Math.max(0,1-(val-hi)/sp):0}
+function _scoreChart(ca,alk){if(ca!=null&&alk!=null){const dCa=Math.abs(ca-68)/85,dAlk=Math.abs(alk-55)/75;return Math.max(0,1-Math.sqrt(dCa**2+dAlk**2)/Math.sqrt(2))}
+  if(ca!=null)return Math.max(0,1-Math.abs(ca-68)/85);if(alk!=null)return Math.max(0,1-Math.abs(alk-55)/75);return null}
+function scoreFromParams(p){const sc=_scoreChart(p.ca_hardness,p.alkalinity);if(sc===null)return null;
+  const sec=[[_scoreRange(p.ph,6.5,7.5,0,14),.08],[_scoreRange(p.tds,75,250,0,500),.06],[_scoreRange(p.na,0,30,0,100),.03],[_scoreRange(p.cl,0,75,0,200),.02],[p.cl2!=null?Math.max(0,Math.min(1,1-p.cl2/.5)):null,.01]].filter(([x])=>x!==null);
+  const tw=sec.reduce((a,[,w])=>a+w,0),ss=tw>0?sec.reduce((a,[x,w])=>a+x*w,0)/tw:0;return Math.round((.8*sc+.2*ss)*1e4)/1e4}
+const labelFromScore=x=>x==null?'Données absentes':x>=.75?'Idéal SCA':x>=.5?'Acceptable':x>=.25?'Hors plage':'Très hors SCA';
+const colorFromScore=x=>x==null?'#a9988b':x>=.75?'#2ecc71':x>=.5?'#5dade2':x>=.25?'#f39c12':'#e74c3c';
+const bottleParams=w=>({ca_hardness:w.calcium_mg_l!=null?Math.round(w.calcium_mg_l*2.497*10)/10:null,alkalinity:w.bicarbonate_mg_l!=null?Math.round(w.bicarbonate_mg_l*.8197*10)/10:null,ph:w.ph,tds:w.tds_mg_l,na:w.sodium_mg_l,cl:w.chlorure_mg_l,cl2:0});
+const water=()=>waters.find(w=>w.id===cur.wid)||null;
+/* conséquences pour la tasse : messages du projet, avec le réglage V60 correspondant */
+function waterNotes(p){const o=[],ca=p.ca_hardness,alk=p.alkalinity;let g=0,tcap=null;
+  if(ca!=null&&alk!=null&&ca>=50&&ca<=85&&alk>=40&&alk<=70)o.push('Profil SCA idéal : rien à compenser.');
+  if(p.cl2!=null&&p.cl2>.1)o.push('Chlore libre détecté ('+p.cl2.toFixed(2)+' mg/L) : laisse reposer l’eau 10 min ou filtre-la au charbon.');
+  if(ca!=null&&ca>85){g+=1;o.push('Eau dure : extraction rapide, sur-extraction probable. Mouture un cran plus grosse.')}
+  if(ca!=null&&ca<17){g-=1;o.push('Eau très douce : peu de minéraux, café plat probable. Mouture un cran plus fine pour extraire davantage.')}
+  if(alk!=null&&alk>75)o.push('Alcalinité élevée : elle masque les arômes acides. Pour une tasse vive ou fruitée, change d’eau plutôt que de réglage.');
+  else if(alk!=null&&alk<30)o.push('Faible alcalinité : l’acidité ressort fortement, les torréfactions moyennes passent mieux.');
+  if(p.tds!=null&&p.tds>300){tcap=91;o.push('Minéralisation élevée ('+Math.round(p.tds)+' mg/L) : température limitée à 91 °C.')}
+  return{g,tcap,txt:o}}
 
 /* ---------- cafés : recette de départ prédite, puis affinée par le carnet ---------- */
 const ROAST={light:'Claire',medium:'Moyenne',dark:'Foncée'},PROC={washed:'Lavé',natural:'Nature',honey:'Honey',anaerobic:'Anaérobie'};
@@ -232,7 +263,7 @@ function fix(h){const s=h.s||{};
 function applyDefaults(){const r=recipe(cur.rid),g=GOALS[cur.goal]||GOALS.bal,c=coffee(),h=c&&lastCup(c);
   let t=r.temp,ra=r.ratio;
   if(h){t=h.temp;ra=h.ratio;if(h.goal!==cur.goal){t+=g.dT;ra+=g.dR}}
-  else{if(c){const a=predict(c);t=a.temp;ra+=a.dR}t+=g.dT;ra+=g.dR}
+  else{if(c){const a=predict(c);t=a.temp;ra+=a.dR}t+=g.dT;ra+=g.dR;const w=water(),n=w&&waterNotes(w.params);if(n&&n.tcap)t=Math.min(t,n.tcap)}
   cur.ratio=r1(ra);cur.temp=Math.min(99,Math.max(80,t));saveCur()}
 function pickCoffee(id){cur.cid=id;const c=coffee(),h=c&&lastCup(c);
   if(h)cur.rid=recipe(h.rid).id;else if(c)cur.rid=predict(c).rid;
@@ -248,11 +279,12 @@ function plan(){const r=recipe(cur.rid);let steps=r.steps.map(s=>({...s}));
 function grindText(r){const gg=(GOALS[cur.goal]||GOALS.bal).g,c=coffee(),h=c&&lastCup(c);
   const sh=n=>n>0?' → '+n+' cran'+(n>1?'s':'')+' plus grosse':n<0?' → '+(-n)+' cran'+(n<-1?'s':'')+' plus fine':'';
   if(h)return(h.grind?'dernier réglage « '+h.grind+' »':'comme la dernière fois')+sh(fix(h).g+(h.goal!==cur.goal?gg:0));
-  return r.grind+sh(gg+(c?predict(c).g:0))}
+  const w=water();return r.grind+sh(gg+(c?predict(c).g:0)+(w?waterNotes(w.params).g:0))}
 
 /* ---------- vue Préparer ---------- */
 function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
   const c=coffee(),h=c&&lastCup(c),best=c&&log.filter(e=>e.cid===c.id&&e.rating>=4).sort((a,b)=>b.rating-a.rating)[0];
+  const wt=water(),wn=wt?waterNotes(wt.params):{txt:[]},fmt=v=>v==null?'—':Math.round(v);
   const dt=e=>new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
   const cinfo=!c?'<p class="mu sm">Ajoute un café pour obtenir une recette de départ adaptée au grain.</p>':
    `<p class="mu sm">${[ROAST[c.roast],PROC[c.process],age(c)!=null?'torréfié il y a '+age(c)+' j':'',c.alt?c.alt+' m':'',c.decaf?'décaféiné':''].filter(Boolean).join(' · ')}</p>`+
@@ -265,6 +297,14 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
    <div class="row" style="flex-wrap:nowrap"><select id="fC" style="flex:1;min-width:0"><option value="">Aucun café sélectionné</option>${coffees.map(x=>`<option value="${x.id}"${c&&x.id===c.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
    <button class="btn" id="bCof">${c?'Fiche':'Ajouter'}</button></div>
    ${cinfo}
+  </div>
+  <div class="card">
+   <label for="fWt">Eau</label>
+   <div class="row" style="flex-wrap:nowrap"><select id="fWt" style="flex:1;min-width:0"><option value="">Aucune eau sélectionnée</option>${waters.map(x=>`<option value="${x.id}"${wt&&x.id===wt.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+   <button class="btn" id="bWat">${wt?'Fiche':'Ajouter'}</button></div>
+   ${wt?`<p class="sm"><b style="color:${colorFromScore(wt.score)}">${labelFromScore(wt.score)}${wt.score!=null?' · '+Math.round(wt.score*100)+' %':''}</b><span class="mu"> · dureté calcique ${fmt(wt.params.ca_hardness)} · alcalinité ${fmt(wt.params.alkalinity)} mg/L CaCO₃</span></p>
+   ${wn.txt.length?`<ul class="tips sm">${wn.txt.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${h&&(wn.g||wn.tcap)?'<p class="mu sm">Tes réglages repartent de ta dernière tasse : ces ajustements ne sont pas appliqués d’office.</p>':''}`
+   :'<p class="mu sm">L’eau pèse autant que le grain. Choisis la tienne pour en tenir compte (données de ta SCA Water Map).</p>'}
   </div>
   <div class="card">
    <label for="fR">Recette</label>
@@ -309,6 +349,8 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
   document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{cur.goal=b.dataset.goal;applyDefaults();renderBrew()});
   $('#fC').onchange=e=>{pickCoffee(+e.target.value||null);renderBrew()};
   $('#bCof').onclick=()=>editCoffee(c);
+  $('#fWt').onchange=e=>{cur.wid=+e.target.value||null;applyDefaults();renderBrew()};
+  $('#bWat').onclick=()=>editWater(wt);
   if($('#bBest'))$('#bBest').onclick=()=>{Object.assign(cur,{rid:recipe(best.rid).id,dose:best.dose,water:best.water,ratio:best.ratio,temp:best.temp,goal:GOALS[best.goal]?best.goal:'bal'});saveCur();renderBrew()};
   if($('#bRec'))$('#bRec').onclick=()=>{cur.rid=g.rec;applyDefaults();renderBrew()};
   $('#bStart').onclick=startTimer;
@@ -388,14 +430,17 @@ function openEntry({time,p}){const cf=coffee(),last=cf?(lastCup(cf)||{coffee:cf.
     d.ar=[...$('#eA').children].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.textContent)};
   $('#eSkip').onclick=()=>{$('#sheet').hidden=true};
   $('#eSave').onclick=()=>{
-    log.unshift({id:Date.now(),date:new Date().toISOString(),coffee:$('#eC').value.trim(),cid:cf&&$('#eC').value.trim()===cf.name?cf.id:null,grind:$('#eG').value.trim(),time:+$('#eT').value||time,
+    log.unshift({id:Date.now(),date:new Date().toISOString(),coffee:$('#eC').value.trim(),cid:cf&&$('#eC').value.trim()===cf.name?cf.id:null,wname:water()?water().name:'',wp:water()?water().params:null,grind:$('#eG').value.trim(),time:+$('#eT').value||time,
       rid:p.r.id,rname:p.r.name,end:p.r.end,dose:cur.dose,ratio:cur.ratio,temp:cur.temp,water:p.total,goal:cur.goal,
       rating:d.rating,s:d.s,ar:d.ar,notes:$('#eN').value.trim()});
     store.set('v60.log',log);$('#sheet').hidden=true;show('log')};
 }
 
 /* ---------- diagnostic ---------- */
-function diag(e){const s=e.s||{},o=[],g=GOALS[e.goal];
+function diag(e){const s=e.s||{},o=[],g=GOALS[e.goal],wp=e.wp;
+  if(wp){if(wp.alkalinity>75&&s.acid<=2)o.push('Acidité absente avec une eau très alcaline ('+Math.round(wp.alkalinity)+' mg/L CaCO₃) : l’eau masque l’acidité. Essaie une eau moins alcaline avant de toucher à la mouture.');
+    if(wp.ca_hardness>85&&s.bitter>=4)o.push('Eau dure ('+Math.round(wp.ca_hardness)+' mg/L CaCO₃) : elle pousse à la sur-extraction. Une eau plus douce aiderait autant qu’un changement de mouture.');
+    if(wp.ca_hardness!=null&&wp.ca_hardness<17&&(s.body<=2||s.sweet<=2))o.push('Eau très douce : tasse plate probable. Essaie une eau un peu plus minéralisée.')}
   if(s.bitter>=4&&s.acid>=4)o.push('Amer et acide à la fois : extraction inégale. Verse plus doucement et régulièrement, égalise le lit de café après le bloom, et vérifie la régularité de la mouture.');
   else if(s.bitter>=4)o.push('Amertume marquée : sur-extraction probable. Mouds un cran plus gros ou baisse l’eau de 2–3 °C.');
   else if(s.acid>=4&&s.sweet<=2)o.push('Acide et peu sucré : sous-extraction probable. Mouds un cran plus fin ou monte l’eau de 2–3 °C.');
@@ -416,7 +461,7 @@ function renderLog(){
   log.map(e=>`<div class="card">
    <div class="row sp"><h3>${esc(e.coffee||'Café sans nom')}</h3><span style="color:var(--ac)">${'★'.repeat(e.rating||0)}<span style="color:#4a3b31">${'★'.repeat(5-(e.rating||0))}</span></span></div>
    <div class="mu sm">${new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})} · ${esc(e.rname)}</div>
-   <div class="sm">${e.dose} g / ${e.water} g (1:${e.ratio}) · ${e.temp} °C · ${mmss(e.time)}${e.grind?' · moulin '+esc(e.grind):''}</div>
+   <div class="sm">${e.dose} g / ${e.water} g (1:${e.ratio}) · ${e.temp} °C · ${mmss(e.time)}${e.grind?' · moulin '+esc(e.grind):''}${e.wname?' · eau '+esc(e.wname):''}</div>
    <div class="scores">${SC.map(([k,l])=>`<span class="mu">${l}</span><span class="tr"><i style="width:${(e.s?.[k]||0)*20}%"></i></span>`).join('')}</div>
    ${e.ar?.length?`<div class="sm">${e.ar.map(esc).join(' · ')}</div>`:''}
    ${e.notes?`<p class="sm">${esc(e.notes)}</p>`:''}
@@ -428,12 +473,13 @@ function renderLog(){
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){log=log.filter(e=>e.id!=b.dataset.del);store.set('v60.log',log);renderLog()}else{b.dataset.ok=1;b.textContent='Confirmer la suppression'}});
   document.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const e=log.find(x=>x.id==b.dataset.redo);
     Object.assign(cur,{rid:recipe(e.rid).id,cid:coffees.some(x=>x.id===e.cid)?e.cid:null,dose:e.dose,water:e.water,ratio:e.ratio,temp:e.temp,goal:GOALS[e.goal]?e.goal:'bal'});saveCur();show('brew')});
-  $('#bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({log,recipes:custom,coffees},null,1)],{type:'application/json'}));
+  $('#bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({log,recipes:custom,coffees,waters},null,1)],{type:'application/json'}));
     a.download='v60-carnet-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
   $('#bImp').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());
     const ids=new Set(log.map(e=>e.id));(d.log||[]).forEach(e=>{if(e&&e.id&&!ids.has(e.id))log.push(e)});log.sort((a,b)=>b.id-a.id);
     const rid=new Set(custom.map(r=>r.id));(d.recipes||[]).forEach(r=>{if(r&&r.id&&Array.isArray(r.steps)&&!rid.has(r.id))custom.push(r)});
     const cids=new Set(coffees.map(x=>x.id));(d.coffees||[]).forEach(x=>{if(x&&x.id&&x.name&&!cids.has(x.id))coffees.push(x)});store.set('v60.coffees',coffees);
+    const wids=new Set(waters.map(x=>x.id));(d.waters||[]).forEach(x=>{if(x&&x.id&&x.name&&x.params&&!wids.has(x.id))waters.push(x)});store.set('v60.waters',waters);
     store.set('v60.log',log);store.set('v60.recipes',custom);renderLog()}catch(e){ev.target.parentNode.firstChild.textContent='Fichier illisible'}};
 }
 
@@ -487,6 +533,63 @@ function editRecipe(r){
       end:Math.max(+$('#rE').value||0,last+20),ice:(+$('#rI').value||0)/100,steps};
     const i=custom.findIndex(x=>x.id===n.id);if(i>=0)custom[i]=n;else custom.unshift(n);
     store.set('v60.recipes',custom);$('#sheet').hidden=true;renderRec()};
+}
+
+/* ---------- fiche eau : bouteilles et communes lues sur le site SCA Water Map ---------- */
+let scaBottles=null,scaCommunes=null;
+const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[-'’]/g,' ').trim();
+function editWater(w){
+  const num=(id,l,v)=>`<div><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" value="${v==null?'':Math.round(v*10)/10}"></div>`;
+  $('#sheetBody').innerHTML=`<h1>${w?'Fiche eau':'Mon eau'}</h1>`+(w?'':`
+  <div class="card"><label for="wB">Eau en bouteille</label><input id="wB" placeholder="Volvic, Mont Roucous, Cristaline…" autocomplete="off">
+   <p id="wBs" class="sm mu" role="status"></p><div id="wBr"></div></div>
+  <div class="card"><label for="wC">Eau du robinet : ma commune</label>
+   <div class="row" style="flex-wrap:nowrap"><input id="wC" placeholder="Nom de la commune" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="wCb">Chercher</button></div>
+   <p id="wCs" class="sm mu" role="status">La première recherche télécharge les données des communes (environ 3 Mo).</p><div id="wCr"></div></div>
+  <h2>Ou saisie manuelle</h2>`)+`
+  <div class="card"><label for="wN">Nom</label><input id="wN" value="${esc(w?w.name:'')}" placeholder="Robinet filtré, mélange maison…">
+   <div class="grid3" style="margin-top:10px">${num('wCa','Dureté calcique',w&&w.params.ca_hardness)}${num('wAl','Alcalinité',w&&w.params.alkalinity)}${num('wTd','TDS (mg/L)',w&&w.params.tds)}</div>
+   <p class="mu sm">Dureté calcique et alcalinité en mg/L CaCO₃. Cible SCA : 68 et 55 ; zone idéale 50–85 et 40–70.${w&&w.src?' Source : '+esc(w.src)+'.':''}</p>
+   <p id="wErr" class="sm" style="color:var(--bad)" role="alert"></p></div>
+  <button class="btn pri big" id="wSave">Enregistrer</button>
+  ${w?'<button class="btn ghost danger" id="wDel" style="width:100%;margin-top:8px">Supprimer cette eau</button>':''}
+  <button class="btn ghost" id="wCancel" style="width:100%;margin-top:8px">Annuler</button>
+  <p class="sm" style="text-align:center"><a href="${SCA_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">Ouvrir la SCA Water Map</a></p>`;
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;
+  const keep=v=>{const i=waters.findIndex(x=>x.id===v.id);if(i>=0)waters[i]=v;else waters.unshift(v);store.set('v60.waters',waters);cur.wid=v.id;applyDefaults();$('#sheet').hidden=true;renderBrew()};
+  const row=(i,t,sc)=>`<button class="btn" data-i="${i}" style="width:100%;justify-content:space-between;margin-top:6px;text-align:left"><span>${t}</span><b style="color:${colorFromScore(sc)};white-space:nowrap">${sc!=null?Math.round(sc*100)+' %':'—'}</b></button>`;
+  $('#wCancel').onclick=()=>{$('#sheet').hidden=true};
+  if(w)$('#wDel').onclick=e=>{if(e.target.dataset.ok){waters=waters.filter(x=>x.id!==w.id);store.set('v60.waters',waters);cur.wid=null;applyDefaults();$('#sheet').hidden=true;renderBrew()}else{e.target.dataset.ok=1;e.target.textContent='Confirmer la suppression'}};
+  $('#wSave').onclick=()=>{const name=$('#wN').value.trim(),v=id=>$(id).value===''?null:+$(id).value,ca=v('#wCa'),al=v('#wAl');
+    if(!name){$('#wErr').textContent='Donne un nom à cette eau.';return}
+    if(ca==null&&al==null){$('#wErr').textContent='Indique au moins la dureté calcique ou l’alcalinité.';return}
+    const params=Object.assign({ph:null,na:null,cl:null,cl2:null},w?w.params:{}, {ca_hardness:ca,alkalinity:al,tds:v('#wTd')});
+    keep({id:w?w.id:Date.now(),name,kind:w?w.kind:'manual',src:w?w.src:'',params,score:scoreFromParams(params)})};
+  if(w)return;
+  // bouteilles : liste « curated_waters.json » du projet
+  let found=[];
+  $('#wB').oninput=async()=>{const q=norm($('#wB').value),st=$('#wBs');if(q.length<2){$('#wBr').innerHTML='';st.textContent='';return}
+    try{if(!scaBottles){st.textContent='Chargement de la liste des eaux…';scaBottles=(await (await fetch(SCA_URL+'curated_waters.json')).json()).map(b=>({b,p:bottleParams(b)})).filter(x=>x.p.ca_hardness!=null||x.p.alkalinity!=null)}
+      if(!$('#wBr'))return;
+      found=scaBottles.filter(x=>norm(x.b.nom).includes(q)).slice(0,8);
+      st.textContent=found.length?'':'Aucune eau trouvée dans la liste. Utilise la saisie manuelle avec les valeurs de l’étiquette.';
+      $('#wBr').innerHTML=found.map((x,i)=>row(i,esc(x.b.nom)+' <span class="mu sm">'+esc(x.b.pays||'')+'</span>',scoreFromParams(x.p))).join('')}
+    catch(e){st.textContent='Liste indisponible (réseau nécessaire la première fois).'}};
+  $('#wBr').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=found[+b.dataset.i];
+    keep({id:Date.now(),name:x.b.nom,kind:'bottle',src:'SCA Water Map, eaux en bouteille',params:x.p,score:scoreFromParams(x.p)})};
+  // robinet : « communes.json » du projet (scores déjà calculés par son pipeline)
+  let cf=[];
+  const search=async()=>{const q=norm($('#wC').value),st=$('#wCs');if(q.length<2)return;
+    try{if(!scaCommunes){st.textContent='Téléchargement des communes… (environ 3 Mo, une fois par session)';$('#wCb').disabled=true;scaCommunes=await (await fetch(SCA_URL+'communes.json')).json()}
+      if(!$('#wCr'))return;$('#wCb').disabled=false;
+      const all=scaCommunes.communes,a=all.filter(c=>norm(c.nom)===q),b=all.filter(c=>norm(c.nom).startsWith(q)&&norm(c.nom)!==q),d=q.length>3?all.filter(c=>norm(c.nom).includes(q)&&!norm(c.nom).startsWith(q)):[];
+      cf=a.concat(b,d).slice(0,12);
+      st.textContent=cf.length?'Données du '+new Date(scaCommunes.generated_at).toLocaleDateString('fr-FR')+'.':'Aucune commune trouvée.';
+      $('#wCr').innerHTML=cf.map((c,i)=>row(i,esc(c.nom)+' <span class="mu sm">('+esc(String(c.insee).slice(0,2))+')</span>',c.score)).join('')}
+    catch(e){if($('#wCs')){$('#wCb').disabled=false;st.textContent='Données indisponibles : cette recherche demande du réseau.'}}};
+  $('#wCb').onclick=search;$('#wC').onkeydown=e=>{if(e.key==='Enter')search()};
+  $('#wCr').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const c=cf[+b.dataset.i],nm=c.nom.charAt(0)+c.nom.slice(1).toLowerCase();
+    keep({id:Date.now(),name:'Robinet '+nm,kind:'tap',src:'SCA Water Map, '+nm+' ('+String(c.insee).slice(0,2)+'), données du '+new Date(scaCommunes.generated_at).toLocaleDateString('fr-FR'),params:c.params,score:c.score})};
 }
 
 /* ---------- lecture d'une photo de paquet (reconnaissance de texte locale) ---------- */
@@ -574,6 +677,9 @@ function renderFl(){
   <div class="card sm"><p><b>Le principe.</b> L’eau extrait d’abord les acides, puis les sucres, puis les composés amers. Extraire moins (mouture plus grosse, eau moins chaude, temps plus court) tire la tasse vers l’acidité ; extraire plus la tire vers la douceur, puis l’amertume.</p>
   <p><b>Le grain fixe le plafond.</b> Fruité et torréfié viennent surtout de l’origine, du procédé et de la torréfaction : les réglages les révèlent ou les masquent, ils ne les créent pas.</p>
   <p class="mu">Change un seul paramètre à la fois, et note la tasse dans le carnet.</p></div>
+  <div class="card sm"><h3>L’eau</h3><p>Deux mesures comptent d’abord, d’après le référentiel SCA repris dans ta <a href="${SCA_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">SCA Water Map</a> : la <b>dureté calcique</b>, qui influence l’extraction des arômes (cible 68 mg/L CaCO₃, zone idéale 50–85), et l’<b>alcalinité</b>, tampon qui affecte l’acidité perçue (cible 55, zone idéale 40–70).</p>
+  <ul class="tips"><li>Eau dure : extraction rapide, tasse vite sur-extraite.</li><li>Eau très douce : peu de minéraux, tasse plate.</li><li>Alcalinité élevée : les arômes acides sont masqués, quel que soit le réglage.</li><li>Chlore perceptible : repos de 10 min ou filtre à charbon.</li></ul>
+  <p class="mu">Renseigne ton eau dans l’onglet Préparer : les réglages et le diagnostic en tiennent compte.</p></div>
   ${Object.entries(GOALS).filter(([k])=>k!=='bal').map(([k,g])=>`<div class="card"><h3>${g.name}</h3><ul class="tips sm">${g.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
    <p class="mu sm">Grain : ${g.cafe}</p><button class="btn sm" data-g="${k}">Préparer avec cet objectif</button></div>`).join('')}`;
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.goal=b.dataset.g;applyDefaults();show('brew')});
@@ -585,7 +691,7 @@ function show(v){Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==v);
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   R[v]();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-cur.rid=recipe(cur.rid).id;if(!coffee())cur.cid=null;show('brew');
+cur.rid=recipe(cur.rid).id;if(!coffee())cur.cid=null;if(!water())cur.wid=null;show('brew');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
