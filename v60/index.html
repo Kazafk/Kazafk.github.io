@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#17120f">
 <title>V60 Compagnon</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo-192.png">
 <style>
 :root{--bg:#17120f;--card:#231b16;--line:#3a2e26;--tx:#f3e9df;--mu:#a9988b;--ac:#e0a458;--ac2:#86bfa9;--bad:#d9765f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -294,7 +295,7 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
    (h?`<div class="advice"><p><b>Réglages repris de ta dernière tasse</b> (${dt(h)}${h.rating?', '+'★'.repeat(h.rating):''}).</p><p>${fix(h).txt}</p></div>`
      +(best&&best.id!==h.id?`<button class="btn sm" id="bBest" style="margin-top:8px">Reprendre ma meilleure tasse (${dt(best)}, ${'★'.repeat(best.rating)})</button>`:'')
     :`<div class="advice"><p><b>Recette de départ prédite</b></p><ul class="tips sm">${predict(c).why.map(t=>`<li>${t}</li>`).join('')}</ul><p class="mu sm">Note la tasse : la prochaine partira de tes réglages réels.</p></div>`);
-  $('#v-brew').innerHTML=`<h1>V60 Compagnon</h1>
+  $('#v-brew').innerHTML=`<h1 style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="34" height="34" style="border-radius:8px">V60 Compagnon</h1>
   <div class="card">
    <label for="fC">Café</label>
    <div class="row" style="flex-wrap:nowrap"><select id="fC" style="flex:1;min-width:0"><option value="">Aucun café sélectionné</option>${coffees.map(x=>`<option value="${x.id}"${c&&x.id===c.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="V60 Compagnon">
+  <rect width="512" height="512" fill="#2e1e17"/>
+  <g transform="translate(-13.2 -32) scale(0.528)" fill="none" stroke="#dc9c7a" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="510" cy="298" rx="274" ry="82"/>
+    <path d="M690 348C722 302 602 268 500 270C420 272 378 290 388 308C398 331 500 339 566 322"/>
+    <path d="M268 340L318 435"/>
+    <path d="M382 528L345 468C500 478 690 440 752 341"/>
+    <path d="M692 440C660 510 540 558 400 562L505 715L632 545"/>
+    <path d="M505 632C540 632 570 622 582 610"/>
+    <path d="M510 757C540 797 556 816 556 837A46 46 0 0 1 464 837C464 816 480 797 510 757Z"/>
+  </g>
+</svg>

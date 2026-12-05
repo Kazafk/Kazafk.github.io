@@ -1,6 +1,6 @@
 // Augmente ce numéro à chaque mise à jour des fichiers pour forcer le rafraîchissement.
-const CACHE = 'v60-compagnon-v2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'v60-compagnon-v3';
+const FILES = ['./', './index.html', './manifest.webmanifest', './logo-192.png', './logo-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
