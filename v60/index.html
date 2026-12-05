@@ -194,7 +194,7 @@ const SC=[['acid','Acidité'],['bitter','Amertume'],['sweet','Douceur'],['body',
 
 let custom=store.get('v60.recipes',[]);
 let log=store.get('v60.log',[]);
-let cur=Object.assign({rid:'46',dose:15,ratio:15,temp:92,goal:'bal'},store.get('v60.cur',{}));
+let cur=Object.assign({rid:'46',dose:15,ratio:15,temp:92,goal:'bal',lock:'dose',water:250},store.get('v60.cur',{}));
 const recipes=()=>BUILTIN.concat(custom);
 const recipe=id=>recipes().find(r=>r.id===id)||BUILTIN[0];
 const saveCur=()=>store.set('v60.cur',cur);
@@ -204,7 +204,9 @@ function applyDefaults(){const r=recipe(cur.rid),g=GOALS[cur.goal]||GOALS.bal;
 function plan(){const r=recipe(cur.rid);let steps=r.steps.map(s=>({...s}));
   if(r.id==='46'&&cur.goal==='acid'){steps[0].f=.233}
   if(r.id==='46'&&cur.goal==='sweet'){steps[0].f=.167}
-  const total=Math.round(cur.dose*cur.ratio),ice=Math.round(total*(r.ice||0)),hot=total-ice;
+  let total=Math.round(cur.dose*cur.ratio);
+  if(cur.lock==='water'){total=Math.round(cur.water);cur.dose=r1(total/cur.ratio)}
+  const ice=Math.round(total*(r.ice||0)),hot=total-ice;
   let prev=0;steps.forEach(s=>{s.g=Math.round(hot*s.f);s.d=s.g-prev;prev=s.g});
   return{r,steps,total,ice,hot}}
 function grindText(r){const g=(GOALS[cur.goal]||GOALS.bal).g;
@@ -229,13 +231,16 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
   </div>
   <h2>Réglages</h2>
   <div class="card">
+   <label>Je fixe</label>
+   <div class="chips" style="margin-bottom:12px"><button class="chip" data-lock="dose" aria-pressed="${cur.lock!=='water'}">la dose de café</button><button class="chip" data-lock="water" aria-pressed="${cur.lock==='water'}">le volume d’eau</button></div>
    <div class="grid3">
-    <div><label for="fD">Café (g)</label><input id="fD" type="number" inputmode="decimal" step="0.5" min="5" max="60" value="${cur.dose}"></div>
+    ${cur.lock==='water'?`<div><label for="fW">Eau (g)</label><input id="fW" type="number" inputmode="numeric" step="5" min="50" max="1000" value="${p.total}"></div>`
+    :`<div><label for="fD">Café (g)</label><input id="fD" type="number" inputmode="decimal" step="0.5" min="5" max="60" value="${cur.dose}"></div>`}
     <div><label for="fRa">Ratio 1:</label><input id="fRa" type="number" inputmode="decimal" step="0.1" min="10" max="20" value="${cur.ratio}"></div>
     <div><label for="fT">Eau (°C)</label><input id="fT" type="number" inputmode="numeric" step="1" min="80" max="100" value="${cur.temp}"></div>
    </div>
    <div class="kpi" style="margin-top:14px">
-    <div><b class="big-num">${p.total} g</b><span>eau totale</span></div>
+    ${cur.lock==='water'?`<div><b class="big-num">${cur.dose} g</b><span>café à moudre</span></div>`:`<div><b class="big-num">${p.total} g</b><span>eau totale${p.ice?' (glaçons compris)':''}</span></div>`}
     ${p.ice?`<div><b class="big-num">${p.ice} g</b><span>glaçons dans le serveur</span></div><div><b class="big-num">${p.hot} g</b><span>eau chaude</span></div>`:''}
    </div>
    <p class="sm" style="margin-top:10px">Mouture : <b>${esc(grindText(p.r))}</b></p>
@@ -245,7 +250,9 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
    <li><span class="t">${mmss(p.r.end)}</span><span class="mu">Fin d’écoulement visée</span></li></ol></div>
   <button class="btn pri big" id="bStart">Démarrer</button>`;
   $('#fR').onchange=e=>{cur.rid=e.target.value;applyDefaults();renderBrew()};
-  $('#fD').onchange=e=>{cur.dose=+e.target.value||15;saveCur();renderBrew()};
+  if($('#fD'))$('#fD').onchange=e=>{cur.dose=+e.target.value||15;saveCur();renderBrew()};
+  if($('#fW'))$('#fW').onchange=e=>{cur.water=+e.target.value||250;saveCur();renderBrew()};
+  document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{cur.lock=b.dataset.lock;if(cur.lock==='water')cur.water=p.total;saveCur();renderBrew()});
   $('#fRa').onchange=e=>{cur.ratio=+e.target.value||15;saveCur();renderBrew()};
   $('#fT').onchange=e=>{cur.temp=+e.target.value||93;saveCur();renderBrew()};
   document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{cur.goal=b.dataset.goal;applyDefaults();renderBrew()});
@@ -366,7 +373,7 @@ function renderLog(){
   <p class="mu sm">Les données restent sur ce téléphone. Exporte de temps en temps pour garder une sauvegarde.</p>`;
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){log=log.filter(e=>e.id!=b.dataset.del);store.set('v60.log',log);renderLog()}else{b.dataset.ok=1;b.textContent='Confirmer la suppression'}});
   document.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const e=log.find(x=>x.id==b.dataset.redo);
-    Object.assign(cur,{rid:recipe(e.rid).id,dose:e.dose,ratio:e.ratio,temp:e.temp,goal:GOALS[e.goal]?e.goal:'bal'});saveCur();show('brew')});
+    Object.assign(cur,{rid:recipe(e.rid).id,dose:e.dose,water:e.water,ratio:e.ratio,temp:e.temp,goal:GOALS[e.goal]?e.goal:'bal'});saveCur();show('brew')});
   $('#bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({log,recipes:custom},null,1)],{type:'application/json'}));
     a.download='v60-carnet-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
   $('#bImp').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());
