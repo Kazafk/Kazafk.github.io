@@ -64,6 +64,10 @@ nav button[aria-current=page]{color:var(--ac)}
 #count{font-size:18px;margin-top:14px;font-variant-numeric:tabular-nums}
 .bar{height:8px;background:#30251e;border-radius:9px;overflow:hidden;margin:14px 0}
 .bar i{display:block;height:100%;background:var(--ac);width:0}
+#gest{display:flex;justify-content:center;margin-top:10px}#gest svg{width:132px;height:132px}
+#gestLabel{text-align:center;font-weight:600;margin:2px 0 4px;min-height:1.45em}
+@media (prefers-reduced-motion:reduce){#gest .mv{display:none}#gest .still{display:block}}
+#gest .still{display:none}
 #nextBox{margin-top:auto}
 .flash{animation:fl .7s}
 @keyframes fl{0%{background:#5a4124}100%{background:var(--bg)}}
@@ -108,6 +112,8 @@ input[type=range]{padding:0;min-height:36px;accent-color:var(--ac);border:0;back
   <div id="stepLabel"></div>
   <div id="target"></div>
   <div id="delta" class="mu"></div>
+  <div id="gest" aria-hidden="true"></div>
+  <div id="gestLabel" role="status"></div>
   <div id="note" class="mu sm"></div>
   <div id="count"></div>
   <div id="nextBox" class="card sm"></div>
@@ -361,6 +367,42 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
   $('#bStart').onclick=startTimer;
 }
 
+/* ---------- animation du geste de versement (dripper vu de dessus) ---------- */
+const GEST_LABEL={spiral:'Verse en spirale, du centre vers le bord, sans toucher le filtre',spiralFast:'Verse vite, en cercles énergiques',spiralSlow:'Spirales lentes et régulières',
+  center:'Verse au centre, en filet fin',centerHigh:'Verse au centre, de haut (15 à 20 cm)',swirl:'Fais tourner doucement le dripper',wait:'Laisse s’écouler'};
+/* par recette et par étape : [geste pendant le versement, durée du versement en s, geste ensuite] */
+const GEST={
+ '46':[['spiral',12],['spiral',12],['spiral',12],['spiral',12],['spiral',12]],
+ '5v':[['spiral',10,'swirl'],['spiral',10],['spiral',10],['spiral',10],['spiral',10,'swirl']],
+ hu:[['spiral',10,'swirl'],['spiral',30],['spiral',30,'swirl']],
+ '1v':[['spiral',10,'swirl'],['spiral',45,'swirl']],
+ lh:[['spiral',10,'swirl'],['centerHigh',15],['centerHigh',15,'swirl']],
+ apr:[['spiralFast',8],['spiralFast',8],['spiralFast',8],['spiralFast',8],['spiralFast',8],['spiralFast',8]],
+ lcb:[['spiral',12],['spiralSlow',20],['spiralSlow',20],['spiralSlow',20],['spiralSlow',20]],
+ lcs:[['spiral',12],['center',75]],
+ tan:[['spiral',10],['spiral',12],['spiral',12],['spiral',12]],
+ cel:[['spiral',10],['spiral',15],['spiral',20]],
+ ice:[['spiral',10],['spiral',15],['spiral',15]]};
+const SPIRAL=(()=>{let d='';for(let i=0;i<=120;i++){const a=i/120*3*2*Math.PI,r=3+33*i/120;d+=(i?'L':'M')+(60+r*Math.cos(a)).toFixed(1)+' '+(60+r*Math.sin(a)).toFixed(1)}return d})();
+function gestureSVG(k){const base=k.startsWith('spiral')?'spiral':k.startsWith('center')?'center':k,dur={spiral:6,spiralFast:3,spiralSlow:10}[k]||6;
+  const rim='<circle cx="60" cy="60" r="52" fill="#1a1410" stroke="#e0a458" stroke-width="2.5"/><circle cx="60" cy="60" r="43" fill="#3d2618"/>';
+  const dot='<circle r="6.5" fill="#f3e9df"/><circle r="6.5" fill="none" stroke="#f3e9df" stroke-width="1.5"><animate attributeName="r" values="6.5;13" dur="0.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="0.9s" repeatCount="indefinite"/></circle>';
+  let body='';
+  if(base==='spiral')body=rim+`<path d="${SPIRAL}" fill="none" stroke="#e0a458" stroke-width="1.6" stroke-dasharray="3 4" opacity=".75"/>
+    <g class="mv">${dot}<animateMotion dur="${dur}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path="${SPIRAL}"/></g>
+    <circle class="still" cx="96" cy="60" r="6.5" fill="#f3e9df"/>`;
+  else if(base==='center')body=rim+`<circle cx="60" cy="60" r="${k==='centerHigh'?12:7}" fill="none" stroke="#e0a458" stroke-width="1.6" stroke-dasharray="3 4" opacity=".75"/>
+    <g class="mv" transform="translate(60 60)">${dot}${k==='centerHigh'?'<animateTransform attributeName="transform" type="translate" values="60 56;64 60;60 64;56 60;60 56" dur="1.6s" repeatCount="indefinite"/>':''}</g>
+    <circle class="still" cx="60" cy="60" r="6.5" fill="#f3e9df"/>`;
+  else if(base==='swirl')body=`<g>${rim}<path d="M60 60m-24 0a24 24 0 0 1 24-24" fill="none" stroke="#e0a458" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M60 60m24 0a24 24 0 0 1-24 24" fill="none" stroke="#e0a458" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <animateMotion class="mv" dur="1.3s" repeatCount="indefinite" path="M-6 0a6 6 0 1 1 12 0a6 6 0 1 1-12 0"/></g>
+    <path d="M14 104a60 60 0 0 0 24 14" fill="none" stroke="#f3e9df" stroke-width="2.5" stroke-linecap="round"/><path d="M38 118l-9-1 5-7" fill="none" stroke="#f3e9df" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M106 16a60 60 0 0 0-24-14" fill="none" stroke="#f3e9df" stroke-width="2.5" stroke-linecap="round"/><path d="M82 2l9 1-5 7" fill="none" stroke="#f3e9df" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else body=`<g opacity=".55">${rim}</g>`+[0,.5,1].map(b=>`<circle class="mv" cx="60" cy="60" r="4" fill="none" stroke="#a9988b" stroke-width="1.5"><animate attributeName="r" values="4;30" dur="1.5s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.5s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')+'<circle cx="60" cy="60" r="4" fill="#a9988b"/>';
+  return`<svg viewBox="0 0 120 120">${body}</svg>`}
+function gestureAt(p,i,e){const s=p.steps[i],nx=p.steps[i+1],m=(GEST[p.r.id]||[])[i]||[],d=m[1]||Math.max(6,Math.min(15,((nx?nx.t:p.r.end)-s.t)/2));
+  if(e>=p.r.end)return'wait';return e-s.t<d?(m[0]||'spiral'):(m[2]||'wait')}
+
 /* ---------- minuteur ---------- */
 let T=null,actx=null,wake=null;
 function beep(f,d,n=1){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
@@ -391,6 +433,7 @@ function tick(){if(!T)return;const e=elapsed(),st=T.p.steps,end=T.p.r.end;
     $('#note').textContent=s.n||'';
     $('#nextBox').innerHTML=nx?`<span class="mu">Ensuite à ${mmss(nx.t)} :</span> ${esc(nx.l||'Versement')} → <b>${nx.g} g</b>`:`<span class="mu">Ensuite :</span> laisse s’écouler jusqu’à environ ${mmss(end)}${T.p.ice?', puis remue le serveur':''}`;
     if(i>0){beep(880,.14,2);buzz([120,60,120]);const o=$('#timer');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash')}}
+  const gk=gestureAt(T.p,i,e);if(gk!==T.gk){T.gk=gk;$('#gest').innerHTML=gestureSVG(gk);$('#gestLabel').textContent=GEST_LABEL[gk]}
   const to=(nx?nx.t:end)-e;
   if(nx&&to<=3&&to>0&&T.warn!==i){T.warn=i;beep(520,.07);buzz(40)}
   if(e>=end){$('#count').textContent='Écoulement terminé ? Appuie sur Terminer.';
