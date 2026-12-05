@@ -531,7 +531,9 @@ function editCoffee(c){const n=c||{id:null,name:'',roast:'light',process:'washed
   const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
   $('#sheetBody').innerHTML=`<h1>${c?'Fiche café':'Nouveau café'}</h1>
   <p class="mu sm">Ces informations figurent en général sur le paquet. Seuls le nom et la torréfaction sont indispensables.</p>
-  <div class="card"><label class="btn" style="width:100%;margin:0;color:var(--tx)">Remplir depuis une photo du paquet<input type="file" id="cPh" accept="image/*" hidden></label>
+  <div class="card"><label style="margin-bottom:6px">Remplir depuis le paquet</label>
+   <div class="grid2"><label class="btn" style="margin:0;color:var(--tx)">Prendre une photo<input type="file" id="cCam" accept="image/*" capture="environment" hidden></label>
+   <label class="btn" style="margin:0;color:var(--tx)">Choisir une image<input type="file" id="cPh" accept="image/*" hidden></label></div>
    <p id="cOcr" class="sm mu" role="status" style="margin-bottom:0">La photo est lue sur le téléphone, rien n’est envoyé. Cadre la face qui porte le plus de texte.</p>
    <details id="cRaw" hidden><summary class="sm mu" style="margin-top:6px">Texte lu sur le paquet</summary><pre id="cTxt" class="sm" style="white-space:pre-wrap;margin:6px 0 0"></pre></details></div>
   <div class="card"><label for="cN">Nom</label><input id="cN" value="${esc(n.name)}" placeholder="Origine, torréfacteur…">
@@ -548,7 +550,7 @@ function editCoffee(c){const n=c||{id:null,name:'',roast:'light',process:'washed
   <button class="btn ghost" id="cCancel" style="width:100%;margin-top:8px">Annuler</button>`;
   $('#sheet').hidden=false;$('#sheet').scrollTop=0;
   const close=()=>{$('#sheet').hidden=true;store.set('v60.coffees',coffees);renderBrew()};
-  $('#cPh').onchange=async ev=>{const f=ev.target.files[0],st=$('#cOcr');if(!f)return;st.style.color='';st.textContent='Préparation de la lecture… (le premier usage télécharge environ 5 Mo)';
+  $('#cCam').onchange=$('#cPh').onchange=async ev=>{const f=ev.target.files[0],st=$('#cOcr');if(!f)return;st.style.color='';st.textContent='Préparation de la lecture… (le premier usage télécharge environ 5 Mo)';
     try{const txt=await readPack(f,p=>{st.textContent='Lecture du paquet… '+Math.round(p*100)+' %'}),o=parsePack(txt);
       if(!$('#cSave'))return;
       if(o.name&&!$('#cN').value.trim())$('#cN').value=o.name;
