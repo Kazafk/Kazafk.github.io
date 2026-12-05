@@ -138,9 +138,24 @@ const BUILTIN=[
  {id:'5v',name:'Bloom + 4 versements (d’après J. Hoffmann)',ratio:16.7,temp:96,grind:'Moyenne-fine',end:180,
   desc:'Petits versements réguliers, eau très chaude. Bien adapté aux torréfactions claires.',
   steps:[{t:0,f:.2,l:'Bloom',n:'Fais tourner doucement le dripper'},{t:45,f:.4,l:'2e versement'},{t:70,f:.6,l:'3e versement'},{t:90,f:.8,l:'4e versement'},{t:110,f:1,l:'Dernier versement',n:'Léger mouvement circulaire, puis laisse s’écouler'}]},
- {id:'1v',name:'Versement unique',ratio:16,temp:94,grind:'Moyenne',end:180,
-  desc:'Un bloom puis un seul versement lent. Simple et régulier.',
-  steps:[{t:0,f:.19,l:'Bloom',n:'Mouille tout le café'},{t:45,f:1,l:'Versement continu',n:'Verse lentement en cercles, termine vers 1:45'}]},
+ {id:'hu',name:'Bloom + 2 versements, 2 tasses (d’après J. Hoffmann)',ratio:16.7,temp:98,grind:'Moyenne-fine',end:180,
+  desc:'La méthode « ultime » de Hoffmann, pensée pour 30 g / 500 g. Eau la plus chaude possible, surtout en torréfaction claire.',
+  steps:[{t:0,f:.15,l:'Bloom',n:'Fais tourner le dripper jusqu’à ce que tout soit mouillé'},{t:45,f:.6,l:'1er versement',n:'Franc, à terminer vers 1:15'},{t:75,f:1,l:'2e versement',n:'Plus doux, fini vers 1:45. Un tour de cuillère dans chaque sens, puis fais tourner le dripper'}]},
+ {id:'1v',name:'Bloom + versement unique (d’après Scott Rao)',ratio:16,temp:95,grind:'Moyenne-fine',end:210,
+  desc:'Un bloom puis un seul versement continu. Le dripper est mis en rotation deux fois pour aplanir le lit de café.',
+  steps:[{t:0,f:.19,l:'Bloom',n:'Fais tourner le dripper pour tout mouiller'},{t:45,f:1,l:'Versement continu',n:'Un seul filet régulier. Vers 1:30, quand le niveau baisse, fais tourner franchement le dripper'}]},
+ {id:'lh',name:'Bloom + 2 versements de haut (d’après Lance Hedrick)',ratio:16,temp:94,grind:'Moyenne-grosse',end:180,
+  desc:'Mouture plus grosse pour limiter les fines et l’astringence, compensée par des versements de haut qui agitent le café. Tolérante avec un moulin modeste.',
+  steps:[{t:0,f:.19,l:'Bloom',n:'Remue ou fais tourner vigoureusement'},{t:45,f:.59,l:'1er versement',n:'De haut, au centre'},{t:90,f:1,l:'2e versement',n:'De haut, puis léger mouvement circulaire vers 1:45'}]},
+ {id:'apr',name:'6 versements vifs (d’après April Coffee)',ratio:15,temp:92,grind:'Moyenne-grosse',end:205,
+  desc:'Six versements égaux, rapides et énergiques, sans remuer. Extraction élevée, tasse nette. Les temps sont indicatifs : verse dès que le lit de café est à sec.',
+  steps:[{t:0,f:.167,l:'Bloom',n:'Versement rapide en cercles, sans remuer'},{t:25,f:.333,l:'2e versement'},{t:55,f:.5,l:'3e versement'},{t:85,f:.667,l:'4e versement'},{t:115,f:.833,l:'5e versement'},{t:145,f:1,l:'6e versement'}]},
+ {id:'lcb',name:'Vif et net (d’après La Cabra)',ratio:16.7,temp:94,grind:'Grosse',end:210,
+  desc:'Mouture grosse pour l’acidité, cinq versements espacés pour garder de l’extraction. La fin d’écoulement est une estimation.',
+  steps:[{t:0,f:.24,l:'Bloom',n:'La moitié au centre, puis en spirale. Ne remue pas'},{t:40,f:.44,l:'2e versement',n:'Spirales lentes'},{t:80,f:.64,l:'3e versement',n:'Spirales lentes'},{t:120,f:.84,l:'4e versement',n:'Spirales lentes'},{t:160,f:1,l:'5e versement',n:'Spirales lentes'}]},
+ {id:'lcs',name:'Doux et équilibré (d’après La Cabra)',ratio:16.7,temp:95,grind:'Moyenne-fine',end:180,
+  desc:'Mouture un peu plus fine et un long versement très lent au centre, niveau d’eau bas. La fin d’écoulement est une estimation.',
+  steps:[{t:0,f:.24,l:'Bloom',n:'La moitié au centre, puis en spirale. Ne remue pas'},{t:45,f:1,l:'Versement lent',n:'Quelques spirales, puis très lentement au centre. À terminer vers 2:00'}]},
  {id:'ice',name:'Café glacé (infusion sur glace)',ratio:15,temp:95,grind:'Moyenne-fine',ice:.4,end:165,
   desc:'40 % de l’eau en glaçons dans le serveur, le reste en eau chaude.',
   steps:[{t:0,f:.25,l:'Bloom'},{t:45,f:.65,l:'2e versement'},{t:80,f:1,l:'Dernier versement',n:'Remue le serveur à la fin pour fondre la glace'}]}
@@ -149,16 +164,16 @@ const GOALS={
  bal:{name:'Équilibré',dT:0,dR:0,g:0,
   tips:['Garde les réglages de la recette et note la tasse : c’est ta référence pour la suite.'],
   cafe:'N’importe quel café frais (2 à 6 semaines après torréfaction).'},
- acid:{name:'Plus acide, vif',dT:-3,dR:0,g:1,
+ acid:{rec:'lcb',name:'Plus acide, vif',dT:-3,dR:0,g:1,
   tips:['Mouture un cran plus grosse : l’extraction s’arrête plus tôt, sur les acides.','Eau moins chaude (88–91 °C).','Peu d’agitation, versements doux.','En 4:6 : premier versement plus grand que le second.'],
   cafe:'Lavés d’Afrique de l’Est (Kenya, Éthiopie), torréfaction claire.'},
  fruit:{name:'Plus fruité',dT:-1,dR:.5,g:0,
   tips:['Le fruit vient surtout du grain : procédé nature ou anaérobie, torréfaction claire.','Ratio un peu plus long (1:16–1:17) pour séparer les arômes.','Laisse la tasse tiédir vers 50–60 °C : le fruit ressort nettement.','Évite la sur-extraction, qui recouvre le fruit d’amertume.'],
   cafe:'Éthiopie nature, Colombie ou Costa Rica en fermentation anaérobie.'},
- sweet:{name:'Plus sucré, rond',dT:1,dR:0,g:-1,
+ sweet:{rec:'lcs',name:'Plus sucré, rond',dT:1,dR:0,g:-1,
   tips:['Pousse un peu l’extraction : mouture un cran plus fine.','Eau plus chaude (94–96 °C).','Bloom plus long (45 s) et bien mouillé.','En 4:6 : premier versement plus petit que le second.'],
   cafe:'Amérique centrale ou Colombie lavés, procédés honey.'},
- body:{name:'Plus de corps',dT:0,dR:-1,g:-1,
+ body:{rec:'apr',name:'Plus de corps',dT:0,dR:-1,g:-1,
   tips:['Ratio plus court (1:14–1:15).','Mouture un peu plus fine.','Davantage de versements, plus d’agitation.'],
   cafe:'Brésil, Sumatra, natures ; torréfaction moyenne.'},
  roast:{name:'Plus torréfié, chocolaté',dT:2,dR:-.5,g:-1,
@@ -167,7 +182,7 @@ const GOALS={
  light:{name:'Plus léger, façon thé',dT:0,dR:1.5,g:1,
   tips:['Ratio plus long (1:17–1:18).','Mouture plus grosse, peu de versements.','Filtre bien rincé, pas d’agitation.'],
   cafe:'Éthiopie lavé, Geisha ; torréfaction très claire.'},
- lessbitter:{name:'Moins amer',dT:-3,dR:0,g:1,
+ lessbitter:{rec:'lh',name:'Moins amer',dT:-3,dR:0,g:1,
   tips:['Mouture un cran plus grosse.','Eau moins chaude, surtout avec un grain foncé (85–90 °C).','Moins d’agitation, écoulement plus court.'],
   cafe:'Torréfaction plus claire.'},
  lessacid:{name:'Moins aigre',dT:2,dR:0,g:-1,
@@ -209,6 +224,7 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
    <h3>${g.name}</h3>
    <ul class="tips sm">${g.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
    <p class="mu sm">Grain conseillé : ${g.cafe}</p>
+   ${g.rec&&g.rec!==p.r.id?`<p class="sm">Recette adaptée : <b>${esc(recipe(g.rec).name)}</b> <button class="btn sm" id="bRec">Utiliser</button></p>`:''}
    ${cur.goal!=='bal'?'<p class="mu sm">Température, ratio et mouture ci-dessous sont déjà ajustés. Tu peux les modifier.</p>':''}
   </div>
   <h2>Réglages</h2>
@@ -233,6 +249,7 @@ function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
   $('#fRa').onchange=e=>{cur.ratio=+e.target.value||15;saveCur();renderBrew()};
   $('#fT').onchange=e=>{cur.temp=+e.target.value||93;saveCur();renderBrew()};
   document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{cur.goal=b.dataset.goal;applyDefaults();renderBrew()});
+  if($('#bRec'))$('#bRec').onclick=()=>{cur.rid=g.rec;applyDefaults();renderBrew()};
   $('#bStart').onclick=startTimer;
 }
 
