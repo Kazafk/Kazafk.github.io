@@ -10,7 +10,7 @@ Ouvrir l'adresse dans Chrome, puis menu ⋮ → « Ajouter à l'écran d'accueil
 
 ## Mise à jour
 
-Après modification des fichiers, incrémenter le numéro de `CACHE` dans `sw.js` (`v1` → `v2`) pour que l'app installée se rafraîchisse.
+Les fichiers modifiés sont récupérés en arrière-plan : la nouvelle version apparaît au deuxième lancement avec du réseau.
 
 ## Données
 
