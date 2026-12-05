@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17120f">
+<title>V60 Compagnon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#17120f;--card:#231b16;--line:#3a2e26;--tx:#f3e9df;--mu:#a9988b;--ac:#e0a458;--ac2:#86bfa9;--bad:#d9765f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:0 0 calc(72px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:14px 14px 8px}
+h1{font:600 22px/1.2 Georgia,"Times New Roman",serif;margin:6px 0 14px;letter-spacing:.2px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mu);margin:20px 0 8px;font-weight:600}
+h3{margin:0 0 4px;font-size:16px}
+p{margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px}
+.mu{color:var(--mu)}.sm{font-size:13.5px}
+label{display:block;font-size:13px;color:var(--mu);margin:0 0 4px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:#1a1410;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#2b211b;border-radius:12px;padding:11px 14px;min-height:46px;cursor:pointer}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#22160b;font-weight:700}
+.btn.big{width:100%;min-height:58px;font-size:18px}
+.btn.ghost{background:none}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13.5px;border-radius:9px}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:8px 13px;font-size:14px;cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#22160b;font-weight:600}
+.big-num{font:700 30px/1 system-ui;font-variant-numeric:tabular-nums}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.kpi div span{display:block;font-size:12px;color:var(--mu);margin-top:3px}
+ul.tips{margin:8px 0 0;padding-left:18px}ul.tips li{margin:4px 0}
+ol.steps{list-style:none;margin:0;padding:0}
+ol.steps li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+ol.steps li:first-child{border-top:0}
+ol.steps .t{color:var(--ac);width:44px;flex:none}
+ol.steps .g{margin-left:auto;font-weight:600;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;background:#1d1612;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;padding:10px 4px 9px;font-size:12px;color:var(--mu);cursor:pointer;min-height:60px}
+nav button b{display:block;font-size:19px;font-weight:400;line-height:1.2}
+nav button[aria-current=page]{color:var(--ac)}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.overlay>div{max-width:560px;margin:0 auto}
+[hidden]{display:none!important}
+/* minuteur */
+#timer>div{display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+#clock{font:700 21vw/1 system-ui;font-size:min(21vw,120px);font-variant-numeric:tabular-nums;text-align:center;margin:10px 0 0}
+#stepLabel{text-align:center;color:var(--ac);text-transform:uppercase;letter-spacing:1.5px;font-size:14px;font-weight:600;margin-top:18px}
+#target{text-align:center;font:700 44px/1.1 system-ui;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#delta,#note,#count{text-align:center}
+#note{min-height:1.5em}
+#count{font-size:18px;margin-top:14px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#30251e;border-radius:9px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0}
+#nextBox{margin-top:auto}
+.flash{animation:fl .7s}
+@keyframes fl{0%{background:#5a4124}100%{background:var(--bg)}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}}
+/* carnet */
+.scores{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;font-size:13px;margin:8px 0}
+.scores i{display:block;height:6px;border-radius:6px;background:var(--ac2)}
+.scores .tr{background:#30251e;border-radius:6px}
+.stars button{background:none;border:0;font-size:30px;color:#4a3b31;padding:2px 4px;cursor:pointer}
+.stars button.on{color:var(--ac)}
+input[type=range]{padding:0;min-height:36px;accent-color:var(--ac);border:0;background:none}
+.advice{border-left:3px solid var(--ac2);padding:2px 0 2px 10px;margin-top:8px;font-size:14.5px}
+.steprow{display:grid;grid-template-columns:74px 74px 1fr 40px;gap:6px;margin-bottom:6px}
+.steprow input{padding:9px 8px}
+</style>
+</head>
+<body>
+<main>
+<section id="v-brew"></section>
+<section id="v-log" hidden></section>
+<section id="v-rec" hidden></section>
+<section id="v-fl" hidden></section>
+</main>
+
+<nav>
+<button data-v="brew" aria-current="page"><b>☕</b>Préparer</button>
+<button data-v="log"><b>▤</b>Carnet</button>
+<button data-v="rec"><b>≡</b>Recettes</button>
+<button data-v="fl"><b>◎</b>Saveurs</button>
+</nav>
+
+<div id="timer" class="overlay" hidden><div>
+  <div class="row sp"><span class="mu sm" id="tRecipe"></span><span class="mu sm" id="tTemp"></span></div>
+  <div id="clock">0:00</div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="stepLabel"></div>
+  <div id="target"></div>
+  <div id="delta" class="mu"></div>
+  <div id="note" class="mu sm"></div>
+  <div id="count"></div>
+  <div id="nextBox" class="card sm"></div>
+  <div class="grid2">
+    <button class="btn" id="bPause">Pause</button>
+    <button class="btn pri" id="bDone">Terminer</button>
+  </div>
+  <button class="btn ghost sm" id="bCancel" style="margin-top:8px">Annuler sans enregistrer</button>
+</div></div>
+
+<div id="sheet" class="overlay" hidden><div id="sheetBody"></div></div>
+
+<script>
+'use strict';
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const r1=n=>Math.round(n*10)/10;
+const store={mem:{},
+  get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in this.mem?this.mem[k]:d},
+  set(k,v){this.mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- données ---------- */
+const BUILTIN=[
+ {id:'46',name:'4:6 (Tetsu Kasuya)',ratio:15,temp:92,grind:'Grosse',end:210,
+  desc:'Cinq versements. Les deux premiers règlent l’équilibre acidité / douceur, les trois suivants la force.',
+  steps:[{t:0,f:.2,l:'1er versement'},{t:45,f:.4,l:'2e versement'},{t:90,f:.6,l:'3e versement'},{t:135,f:.8,l:'4e versement'},{t:180,f:1,l:'5e versement'}]},
+ {id:'5v',name:'Bloom + 4 versements (d’après J. Hoffmann)',ratio:16.7,temp:96,grind:'Moyenne-fine',end:180,
+  desc:'Petits versements réguliers, eau très chaude. Bien adapté aux torréfactions claires.',
+  steps:[{t:0,f:.2,l:'Bloom',n:'Fais tourner doucement le dripper'},{t:45,f:.4,l:'2e versement'},{t:70,f:.6,l:'3e versement'},{t:90,f:.8,l:'4e versement'},{t:110,f:1,l:'Dernier versement',n:'Léger mouvement circulaire, puis laisse s’écouler'}]},
+ {id:'1v',name:'Versement unique',ratio:16,temp:94,grind:'Moyenne',end:180,
+  desc:'Un bloom puis un seul versement lent. Simple et régulier.',
+  steps:[{t:0,f:.19,l:'Bloom',n:'Mouille tout le café'},{t:45,f:1,l:'Versement continu',n:'Verse lentement en cercles, termine vers 1:45'}]},
+ {id:'ice',name:'Café glacé (infusion sur glace)',ratio:15,temp:95,grind:'Moyenne-fine',ice:.4,end:165,
+  desc:'40 % de l’eau en glaçons dans le serveur, le reste en eau chaude.',
+  steps:[{t:0,f:.25,l:'Bloom'},{t:45,f:.65,l:'2e versement'},{t:80,f:1,l:'Dernier versement',n:'Remue le serveur à la fin pour fondre la glace'}]}
+];
+const GOALS={
+ bal:{name:'Équilibré',dT:0,dR:0,g:0,
+  tips:['Garde les réglages de la recette et note la tasse : c’est ta référence pour la suite.'],
+  cafe:'N’importe quel café frais (2 à 6 semaines après torréfaction).'},
+ acid:{name:'Plus acide, vif',dT:-3,dR:0,g:1,
+  tips:['Mouture un cran plus grosse : l’extraction s’arrête plus tôt, sur les acides.','Eau moins chaude (88–91 °C).','Peu d’agitation, versements doux.','En 4:6 : premier versement plus grand que le second.'],
+  cafe:'Lavés d’Afrique de l’Est (Kenya, Éthiopie), torréfaction claire.'},
+ fruit:{name:'Plus fruité',dT:-1,dR:.5,g:0,
+  tips:['Le fruit vient surtout du grain : procédé nature ou anaérobie, torréfaction claire.','Ratio un peu plus long (1:16–1:17) pour séparer les arômes.','Laisse la tasse tiédir vers 50–60 °C : le fruit ressort nettement.','Évite la sur-extraction, qui recouvre le fruit d’amertume.'],
+  cafe:'Éthiopie nature, Colombie ou Costa Rica en fermentation anaérobie.'},
+ sweet:{name:'Plus sucré, rond',dT:1,dR:0,g:-1,
+  tips:['Pousse un peu l’extraction : mouture un cran plus fine.','Eau plus chaude (94–96 °C).','Bloom plus long (45 s) et bien mouillé.','En 4:6 : premier versement plus petit que le second.'],
+  cafe:'Amérique centrale ou Colombie lavés, procédés honey.'},
+ body:{name:'Plus de corps',dT:0,dR:-1,g:-1,
+  tips:['Ratio plus court (1:14–1:15).','Mouture un peu plus fine.','Davantage de versements, plus d’agitation.'],
+  cafe:'Brésil, Sumatra, natures ; torréfaction moyenne.'},
+ roast:{name:'Plus torréfié, chocolaté',dT:2,dR:-.5,g:-1,
+  tips:['Ces notes viennent d’abord de la torréfaction : choisis un grain moyen à foncé.','Eau chaude (95 °C et plus) et mouture un peu plus fine.','Temps de contact plus long.','Si ça devient âcre, reviens d’un cran sur la mouture.'],
+  cafe:'Brésil, Guatemala, mélanges ; torréfaction moyenne à foncée.'},
+ light:{name:'Plus léger, façon thé',dT:0,dR:1.5,g:1,
+  tips:['Ratio plus long (1:17–1:18).','Mouture plus grosse, peu de versements.','Filtre bien rincé, pas d’agitation.'],
+  cafe:'Éthiopie lavé, Geisha ; torréfaction très claire.'},
+ lessbitter:{name:'Moins amer',dT:-3,dR:0,g:1,
+  tips:['Mouture un cran plus grosse.','Eau moins chaude, surtout avec un grain foncé (85–90 °C).','Moins d’agitation, écoulement plus court.'],
+  cafe:'Torréfaction plus claire.'},
+ lessacid:{name:'Moins aigre',dT:2,dR:0,g:-1,
+  tips:['Mouture un cran plus fine.','Eau plus chaude.','Bloom plus long, un peu d’agitation.'],
+  cafe:'Torréfaction moyenne, cafés peu acides (Brésil).'}
+};
+const AROMAS=['Fruité','Agrumes','Floral','Sucré','Chocolat','Noisette','Torréfié','Épicé','Végétal'];
+const SC=[['acid','Acidité'],['bitter','Amertume'],['sweet','Douceur'],['body','Corps']];
+
+let custom=store.get('v60.recipes',[]);
+let log=store.get('v60.log',[]);
+let cur=Object.assign({rid:'46',dose:15,ratio:15,temp:92,goal:'bal'},store.get('v60.cur',{}));
+const recipes=()=>BUILTIN.concat(custom);
+const recipe=id=>recipes().find(r=>r.id===id)||BUILTIN[0];
+const saveCur=()=>store.set('v60.cur',cur);
+
+function applyDefaults(){const r=recipe(cur.rid),g=GOALS[cur.goal]||GOALS.bal;
+  cur.ratio=r1(r.ratio+g.dR);cur.temp=Math.min(99,Math.max(80,r.temp+g.dT));saveCur()}
+function plan(){const r=recipe(cur.rid);let steps=r.steps.map(s=>({...s}));
+  if(r.id==='46'&&cur.goal==='acid'){steps[0].f=.233}
+  if(r.id==='46'&&cur.goal==='sweet'){steps[0].f=.167}
+  const total=Math.round(cur.dose*cur.ratio),ice=Math.round(total*(r.ice||0)),hot=total-ice;
+  let prev=0;steps.forEach(s=>{s.g=Math.round(hot*s.f);s.d=s.g-prev;prev=s.g});
+  return{r,steps,total,ice,hot}}
+function grindText(r){const g=(GOALS[cur.goal]||GOALS.bal).g;
+  return r.grind+(g>0?' → un cran plus grosse':g<0?' → un cran plus fine':'')}
+
+/* ---------- vue Préparer ---------- */
+function renderBrew(){const p=plan(),g=GOALS[cur.goal]||GOALS.bal;
+  $('#v-brew').innerHTML=`<h1>V60 Compagnon</h1>
+  <div class="card">
+   <label for="fR">Recette</label>
+   <select id="fR">${recipes().map(r=>`<option value="${esc(r.id)}"${r.id===p.r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</select>
+   ${p.r.desc?`<p class="mu sm">${esc(p.r.desc)}</p>`:''}
+  </div>
+  <h2>Ce que je cherche dans la tasse</h2>
+  <div class="chips">${Object.entries(GOALS).map(([k,v])=>`<button class="chip" data-goal="${k}" aria-pressed="${k===cur.goal}">${v.name}</button>`).join('')}</div>
+  <div class="card" style="margin-top:10px">
+   <h3>${g.name}</h3>
+   <ul class="tips sm">${g.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+   <p class="mu sm">Grain conseillé : ${g.cafe}</p>
+   ${cur.goal!=='bal'?'<p class="mu sm">Température, ratio et mouture ci-dessous sont déjà ajustés. Tu peux les modifier.</p>':''}
+  </div>
+  <h2>Réglages</h2>
+  <div class="card">
+   <div class="grid3">
+    <div><label for="fD">Café (g)</label><input id="fD" type="number" inputmode="decimal" step="0.5" min="5" max="60" value="${cur.dose}"></div>
+    <div><label for="fRa">Ratio 1:</label><input id="fRa" type="number" inputmode="decimal" step="0.1" min="10" max="20" value="${cur.ratio}"></div>
+    <div><label for="fT">Eau (°C)</label><input id="fT" type="number" inputmode="numeric" step="1" min="80" max="100" value="${cur.temp}"></div>
+   </div>
+   <div class="kpi" style="margin-top:14px">
+    <div><b class="big-num">${p.total} g</b><span>eau totale</span></div>
+    ${p.ice?`<div><b class="big-num">${p.ice} g</b><span>glaçons dans le serveur</span></div><div><b class="big-num">${p.hot} g</b><span>eau chaude</span></div>`:''}
+   </div>
+   <p class="sm" style="margin-top:10px">Mouture : <b>${esc(grindText(p.r))}</b></p>
+  </div>
+  <h2>Déroulé</h2>
+  <div class="card"><ol class="steps">${p.steps.map(s=>`<li><span class="t">${mmss(s.t)}</span><span>${esc(s.l||'Versement')}<span class="mu"> +${s.d} g</span></span><span class="g">→ ${s.g} g</span></li>`).join('')}
+   <li><span class="t">${mmss(p.r.end)}</span><span class="mu">Fin d’écoulement visée</span></li></ol></div>
+  <button class="btn pri big" id="bStart">Démarrer</button>`;
+  $('#fR').onchange=e=>{cur.rid=e.target.value;applyDefaults();renderBrew()};
+  $('#fD').onchange=e=>{cur.dose=+e.target.value||15;saveCur();renderBrew()};
+  $('#fRa').onchange=e=>{cur.ratio=+e.target.value||15;saveCur();renderBrew()};
+  $('#fT').onchange=e=>{cur.temp=+e.target.value||93;saveCur();renderBrew()};
+  document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{cur.goal=b.dataset.goal;applyDefaults();renderBrew()});
+  $('#bStart').onclick=startTimer;
+}
+
+/* ---------- minuteur ---------- */
+let T=null,actx=null,wake=null;
+function beep(f,d,n=1){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+i*(d+.08);
+   o.frequency.value=f;o.connect(g);g.connect(actx.destination);
+   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.4,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+   o.start(t0);o.stop(t0+d+.02)}}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function lock(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
+document.addEventListener('visibilitychange',()=>{if(T&&document.visibilityState==='visible')lock()});
+
+function startTimer(){const p=plan();
+  T={p,start:Date.now(),paused:0,pauseAt:null,idx:-1,ended:false,warn:-1};
+  $('#tRecipe').textContent=p.r.name;$('#tTemp').textContent=cur.dose+' g · '+p.total+' g · '+cur.temp+' °C';
+  $('#bPause').textContent='Pause';$('#timer').hidden=false;
+  beep(660,.12);lock();T.iv=setInterval(tick,200);tick()}
+const elapsed=()=>((T.pauseAt||Date.now())-T.start-T.paused)/1000;
+function tick(){if(!T)return;const e=elapsed(),st=T.p.steps,end=T.p.r.end;
+  let i=0;while(i+1<st.length&&st[i+1].t<=e)i++;
+  const s=st[i],nx=st[i+1];
+  $('#clock').textContent=mmss(Math.floor(e));
+  $('#prog').style.width=Math.min(100,e/end*100)+'%';
+  if(i!==T.idx){T.idx=i;
+    $('#stepLabel').textContent=(s.l||'Versement')+' · '+(i+1)+'/'+st.length;
+    $('#target').textContent='Verse jusqu’à '+s.g+' g';
+    $('#delta').textContent='+'+s.d+' g';
+    $('#note').textContent=s.n||'';
+    $('#nextBox').innerHTML=nx?`<span class="mu">Ensuite à ${mmss(nx.t)} :</span> ${esc(nx.l||'Versement')} → <b>${nx.g} g</b>`:`<span class="mu">Ensuite :</span> laisse s’écouler jusqu’à environ ${mmss(end)}${T.p.ice?', puis remue le serveur':''}`;
+    if(i>0){beep(880,.14,2);buzz([120,60,120]);const o=$('#timer');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash')}}
+  const to=(nx?nx.t:end)-e;
+  if(nx&&to<=3&&to>0&&T.warn!==i){T.warn=i;beep(520,.07);buzz(40)}
+  if(e>=end){$('#count').textContent='Écoulement terminé ? Appuie sur Terminer.';
+    if(!T.ended){T.ended=true;beep(990,.2,3);buzz([200,80,200,80,300])}}
+  else $('#count').textContent=(nx?'Prochaine étape dans ':'Fin visée dans ')+mmss(Math.ceil(to));
+}
+function stopTimer(){if(!T)return 0;const e=Math.round(elapsed());clearInterval(T.iv);unlock();$('#timer').hidden=true;return e}
+$('#bPause').onclick=()=>{if(!T)return;if(T.pauseAt){T.paused+=Date.now()-T.pauseAt;T.pauseAt=null;$('#bPause').textContent='Pause'}else{T.pauseAt=Date.now();$('#bPause').textContent='Reprendre'}};
+$('#bCancel').onclick=()=>{stopTimer();T=null};
+$('#bDone').onclick=()=>{const p=T.p,time=stopTimer();T=null;openEntry({time,p})};
+
+/* ---------- fiche de dégustation ---------- */
+function openEntry({time,p}){const last=log[0]||{};
+  const d={rating:0,s:{acid:3,bitter:3,sweet:3,body:3},ar:[]};
+  const names=[...new Set(log.map(e=>e.coffee).filter(Boolean))];
+  $('#sheetBody').innerHTML=`<h1>Comment est la tasse ?</h1>
+  <p class="mu sm">${esc(p.r.name)} · ${cur.dose} g / ${p.total} g · ${cur.temp} °C · ${mmss(time)}</p>
+  <div class="card">
+   <label for="eC">Café</label><input id="eC" list="dl" value="${esc(last.coffee||'')}" placeholder="Origine, torréfacteur…">
+   <datalist id="dl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <div class="grid2" style="margin-top:10px">
+    <div><label for="eG">Réglage du moulin</label><input id="eG" value="${esc(last.grind||'')}" placeholder="p. ex. 22 clics"></div>
+    <div><label for="eT">Temps total (s)</label><input id="eT" type="number" inputmode="numeric" value="${time}"></div>
+   </div>
+  </div>
+  <div class="card">
+   <label>Note globale</label>
+   <div class="stars" id="eS">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} sur 5">★</button>`).join('')}</div>
+   ${SC.map(([k,l])=>`<label for="s_${k}" style="margin-top:10px">${l} <b id="v_${k}">3</b>/5</label><input type="range" id="s_${k}" min="1" max="5" step="1" value="3">`).join('')}
+  </div>
+  <div class="card">
+   <label>Arômes perçus</label>
+   <div class="chips" id="eA">${AROMAS.map(a=>`<button class="chip" aria-pressed="false">${a}</button>`).join('')}</div>
+   <label for="eN" style="margin-top:12px">Notes</label><textarea id="eN"></textarea>
+  </div>
+  <button class="btn pri big" id="eSave">Enregistrer</button>
+  <button class="btn ghost" id="eSkip" style="width:100%;margin-top:8px">Ne pas enregistrer</button>`;
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;
+  $('#eS').onclick=e=>{const n=+e.target.dataset.n;if(!n)return;d.rating=n;[...$('#eS').children].forEach((b,i)=>b.classList.toggle('on',i<n))};
+  SC.forEach(([k])=>$('#s_'+k).oninput=e=>{d.s[k]=+e.target.value;$('#v_'+k).textContent=e.target.value});
+  $('#eA').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+    d.ar=[...$('#eA').children].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.textContent)};
+  $('#eSkip').onclick=()=>{$('#sheet').hidden=true};
+  $('#eSave').onclick=()=>{
+    log.unshift({id:Date.now(),date:new Date().toISOString(),coffee:$('#eC').value.trim(),grind:$('#eG').value.trim(),time:+$('#eT').value||time,
+      rid:p.r.id,rname:p.r.name,end:p.r.end,dose:cur.dose,ratio:cur.ratio,temp:cur.temp,water:p.total,goal:cur.goal,
+      rating:d.rating,s:d.s,ar:d.ar,notes:$('#eN').value.trim()});
+    store.set('v60.log',log);$('#sheet').hidden=true;show('log')};
+}
+
+/* ---------- diagnostic ---------- */
+function diag(e){const s=e.s||{},o=[],g=GOALS[e.goal];
+  if(s.bitter>=4&&s.acid>=4)o.push('Amer et acide à la fois : extraction inégale. Verse plus doucement et régulièrement, égalise le lit de café après le bloom, et vérifie la régularité de la mouture.');
+  else if(s.bitter>=4)o.push('Amertume marquée : sur-extraction probable. Mouds un cran plus gros ou baisse l’eau de 2–3 °C.');
+  else if(s.acid>=4&&s.sweet<=2)o.push('Acide et peu sucré : sous-extraction probable. Mouds un cran plus fin ou monte l’eau de 2–3 °C.');
+  if(s.body<=2&&e.goal!=='light')o.push('Tasse légère : raccourcis le ratio d’un point (1:'+r1(e.ratio-1)+') ou mouds un peu plus fin.');
+  if(s.body>=5)o.push('Tasse lourde : allonge le ratio d’un point (1:'+r1(e.ratio+1)+').');
+  if(e.end&&e.time>e.end+40)o.push('Écoulement long ('+mmss(e.time)+' pour '+mmss(e.end)+' visés) : la mouture est sans doute trop fine.');
+  if(e.end&&e.time<e.end-40)o.push('Écoulement rapide ('+mmss(e.time)+' pour '+mmss(e.end)+' visés) : la mouture est sans doute trop grosse.');
+  const ar=e.ar||[],hit={acid:s.acid>=4,sweet:s.sweet>=4,body:s.body>=4,fruit:ar.includes('Fruité')||ar.includes('Agrumes'),
+    roast:ar.includes('Torréfié')||ar.includes('Chocolat'),light:s.body<=2,lessbitter:s.bitter<=2,lessacid:s.acid<=2}[e.goal];
+  if(g&&hit===false)o.push('Objectif « '+g.name+' » pas encore atteint. Prochaine piste : '+g.tips[0].replace(/\.$/,'').toLowerCase()+'.');
+  if(g&&hit===true)o.unshift('Objectif « '+g.name+' » atteint.');
+  if(!o.length)o.push(e.rating>=4?'Tasse bien calée : garde ces réglages comme référence.':'Rien de marqué. Change un seul paramètre à la fois pour voir ce qui bouge.');
+  return o}
+
+/* ---------- vue Carnet ---------- */
+function renderLog(){
+  $('#v-log').innerHTML=`<h1>Carnet</h1>`+(log.length?'':`<div class="card mu">Aucune tasse enregistrée. Après chaque préparation, note la tasse : le carnet te dira quoi ajuster la fois suivante.</div>`)+
+  log.map(e=>`<div class="card">
+   <div class="row sp"><h3>${esc(e.coffee||'Café sans nom')}</h3><span style="color:var(--ac)">${'★'.repeat(e.rating||0)}<span style="color:#4a3b31">${'★'.repeat(5-(e.rating||0))}</span></span></div>
+   <div class="mu sm">${new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})} · ${esc(e.rname)}</div>
+   <div class="sm">${e.dose} g / ${e.water} g (1:${e.ratio}) · ${e.temp} °C · ${mmss(e.time)}${e.grind?' · moulin '+esc(e.grind):''}</div>
+   <div class="scores">${SC.map(([k,l])=>`<span class="mu">${l}</span><span class="tr"><i style="width:${(e.s?.[k]||0)*20}%"></i></span>`).join('')}</div>
+   ${e.ar?.length?`<div class="sm">${e.ar.map(esc).join(' · ')}</div>`:''}
+   ${e.notes?`<p class="sm">${esc(e.notes)}</p>`:''}
+   <div class="advice">${diag(e).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+   <div class="row" style="margin-top:10px"><button class="btn sm" data-redo="${e.id}">Refaire avec ces réglages</button><button class="btn sm ghost danger" data-del="${e.id}">Supprimer</button></div>
+  </div>`).join('')+
+  `<div class="row" style="margin-top:14px"><button class="btn sm" id="bExp">Exporter (JSON)</button><label class="btn sm" style="margin:0;color:var(--tx)">Importer<input type="file" id="bImp" accept="application/json,.json" hidden></label></div>
+  <p class="mu sm">Les données restent sur ce téléphone. Exporte de temps en temps pour garder une sauvegarde.</p>`;
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){log=log.filter(e=>e.id!=b.dataset.del);store.set('v60.log',log);renderLog()}else{b.dataset.ok=1;b.textContent='Confirmer la suppression'}});
+  document.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const e=log.find(x=>x.id==b.dataset.redo);
+    Object.assign(cur,{rid:recipe(e.rid).id,dose:e.dose,ratio:e.ratio,temp:e.temp,goal:GOALS[e.goal]?e.goal:'bal'});saveCur();show('brew')});
+  $('#bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({log,recipes:custom},null,1)],{type:'application/json'}));
+    a.download='v60-carnet-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+  $('#bImp').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());
+    const ids=new Set(log.map(e=>e.id));(d.log||[]).forEach(e=>{if(e&&e.id&&!ids.has(e.id))log.push(e)});log.sort((a,b)=>b.id-a.id);
+    const rid=new Set(custom.map(r=>r.id));(d.recipes||[]).forEach(r=>{if(r&&r.id&&Array.isArray(r.steps)&&!rid.has(r.id))custom.push(r)});
+    store.set('v60.log',log);store.set('v60.recipes',custom);renderLog()}catch(e){ev.target.parentNode.firstChild.textContent='Fichier illisible'}};
+}
+
+/* ---------- vue Recettes ---------- */
+function renderRec(){
+  const card=(r,own)=>`<div class="card"><h3>${esc(r.name)}</h3>
+   <div class="mu sm">1:${r.ratio} · ${r.temp} °C · mouture ${esc(r.grind||'—')} · ${r.steps.length} versement${r.steps.length>1?'s':''} · ${mmss(r.end)}</div>
+   ${r.desc?`<p class="sm">${esc(r.desc)}</p>`:''}
+   <div class="row" style="margin-top:8px"><button class="btn sm" data-use="${esc(r.id)}">Utiliser</button>
+   ${own?`<button class="btn sm" data-edit="${esc(r.id)}">Modifier</button><button class="btn sm ghost danger" data-rm="${esc(r.id)}">Supprimer</button>`:`<button class="btn sm" data-dup="${esc(r.id)}">Dupliquer et adapter</button>`}</div></div>`;
+  $('#v-rec').innerHTML=`<h1>Recettes</h1>${custom.length?'<h2>Mes recettes</h2>'+custom.map(r=>card(r,1)).join(''):''}
+   <h2>Recettes de base</h2>${BUILTIN.map(r=>card(r,0)).join('')}
+   <button class="btn big" id="bNew">Nouvelle recette</button>`;
+  const on=(a,f)=>document.querySelectorAll('['+a+']').forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
+  on('data-use',id=>{cur.rid=id;applyDefaults();show('brew')});
+  on('data-edit',id=>editRecipe(custom.find(r=>r.id===id)));
+  on('data-dup',id=>{const r=recipe(id);editRecipe({...r,id:null,name:r.name+' (perso)',steps:r.steps.map(s=>({...s}))})});
+  on('data-rm',(id,b)=>{if(b.dataset.ok){custom=custom.filter(r=>r.id!==id);store.set('v60.recipes',custom);renderRec()}else{b.dataset.ok=1;b.textContent='Confirmer'}});
+  $('#bNew').onclick=()=>editRecipe({id:null,name:'',ratio:16,temp:93,grind:'Moyenne',end:180,steps:[{t:0,f:.2,l:'Bloom'},{t:45,f:.6,l:''},{t:90,f:1,l:''}]});
+}
+function editRecipe(r){
+  const row=s=>`<div class="steprow"><input type="number" inputmode="numeric" min="0" value="${s.t}" aria-label="Début en secondes"><input type="number" inputmode="numeric" min="1" max="100" value="${Math.round(s.f*100)}" aria-label="Pourcentage cumulé de l’eau"><input value="${esc(s.l||'')}" placeholder="Nom (optionnel)" aria-label="Nom de l’étape"><button class="btn sm ghost danger" aria-label="Retirer l’étape">✕</button></div>`;
+  $('#sheetBody').innerHTML=`<h1>${r.id?'Modifier la recette':'Nouvelle recette'}</h1>
+  <div class="card"><label for="rN">Nom</label><input id="rN" value="${esc(r.name)}">
+   <div class="grid3" style="margin-top:10px">
+    <div><label for="rR">Ratio 1:</label><input id="rR" type="number" inputmode="decimal" step="0.1" value="${r.ratio}"></div>
+    <div><label for="rT">Eau (°C)</label><input id="rT" type="number" inputmode="numeric" value="${r.temp}"></div>
+    <div><label for="rE">Fin (s)</label><input id="rE" type="number" inputmode="numeric" value="${r.end}"></div>
+   </div>
+   <label for="rG" style="margin-top:10px">Mouture</label><input id="rG" value="${esc(r.grind||'')}">
+   <label for="rI" style="margin-top:10px">Part de glaçons (%, 0 pour un café chaud)</label><input id="rI" type="number" inputmode="numeric" min="0" max="60" value="${Math.round((r.ice||0)*100)}">
+  </div>
+  <h2>Versements</h2>
+  <div class="card"><div class="steprow mu sm"><span>Début (s)</span><span>Cumul (%)</span><span>Nom</span><span></span></div>
+   <div id="rS">${r.steps.map(row).join('')}</div>
+   <button class="btn sm" id="rAdd">Ajouter un versement</button>
+   <p class="mu sm">Le cumul est la part de l’eau déjà versée à la fin de l’étape. Le dernier versement doit atteindre 100 %.</p>
+   <p id="rErr" class="sm" style="color:var(--bad)" role="alert"></p></div>
+  <button class="btn pri big" id="rSave">Enregistrer</button>
+  <button class="btn ghost" id="rCancel" style="width:100%;margin-top:8px">Annuler</button>`;
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;
+  $('#rS').onclick=e=>{const b=e.target.closest('button');if(b&&$('#rS').children.length>1)b.parentNode.remove()};
+  $('#rAdd').onclick=()=>{const rows=$('#rS').children,l=rows[rows.length-1],t=l?+l.children[0].value+30:0;$('#rS').insertAdjacentHTML('beforeend',row({t,f:1,l:''}))};
+  $('#rCancel').onclick=()=>{$('#sheet').hidden=true};
+  $('#rSave').onclick=()=>{
+    const steps=[...$('#rS').children].map(d=>({t:+d.children[0].value||0,f:Math.min(1,(+d.children[1].value||0)/100),l:d.children[2].value.trim()})).sort((a,b)=>a.t-b.t);
+    const err=!$('#rN').value.trim()?'Donne un nom à la recette.':steps.some((s,i)=>i&&s.f<=steps[i-1].f)?'Le cumul doit augmenter à chaque versement.':steps[steps.length-1].f<1?'Le dernier versement doit atteindre 100 %.':steps[0].t!==0?'Le premier versement doit commencer à 0 s.':'';
+    if(err){$('#rErr').textContent=err;return}
+    const last=steps[steps.length-1].t;
+    const n={id:r.id||'c'+Date.now(),name:$('#rN').value.trim(),ratio:+$('#rR').value||16,temp:+$('#rT').value||93,grind:$('#rG').value.trim(),
+      end:Math.max(+$('#rE').value||0,last+20),ice:(+$('#rI').value||0)/100,steps};
+    const i=custom.findIndex(x=>x.id===n.id);if(i>=0)custom[i]=n;else custom.unshift(n);
+    store.set('v60.recipes',custom);$('#sheet').hidden=true;renderRec()};
+}
+
+/* ---------- vue Saveurs ---------- */
+function renderFl(){
+  $('#v-fl').innerHTML=`<h1>Aller chercher une saveur</h1>
+  <div class="card sm"><p><b>Le principe.</b> L’eau extrait d’abord les acides, puis les sucres, puis les composés amers. Extraire moins (mouture plus grosse, eau moins chaude, temps plus court) tire la tasse vers l’acidité ; extraire plus la tire vers la douceur, puis l’amertume.</p>
+  <p><b>Le grain fixe le plafond.</b> Fruité et torréfié viennent surtout de l’origine, du procédé et de la torréfaction : les réglages les révèlent ou les masquent, ils ne les créent pas.</p>
+  <p class="mu">Change un seul paramètre à la fois, et note la tasse dans le carnet.</p></div>
+  ${Object.entries(GOALS).filter(([k])=>k!=='bal').map(([k,g])=>`<div class="card"><h3>${g.name}</h3><ul class="tips sm">${g.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+   <p class="mu sm">Grain : ${g.cafe}</p><button class="btn sm" data-g="${k}">Préparer avec cet objectif</button></div>`).join('')}`;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.goal=b.dataset.g;applyDefaults();show('brew')});
+}
+
+/* ---------- navigation ---------- */
+const R={brew:renderBrew,log:renderLog,rec:renderRec,fl:renderFl};
+function show(v){Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==v);
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  R[v]();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+cur.rid=recipe(cur.rid).id;show('brew');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
