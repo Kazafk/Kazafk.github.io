@@ -489,11 +489,51 @@ function editRecipe(r){
     store.set('v60.recipes',custom);$('#sheet').hidden=true;renderRec()};
 }
 
+/* ---------- lecture d'une photo de paquet (reconnaissance de texte locale) ---------- */
+let ocrLib=null;
+function loadOcr(){return ocrLib||(ocrLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';
+  s.onload=ok;s.onerror=()=>{ocrLib=null;ko(new Error('chargement'))};document.head.appendChild(s)}))}
+async function shrink(file){const b=await createImageBitmap(file),k=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
+async function readPack(file,onp){await loadOcr();const base=new URL('ocr',location.href).href;
+  const w=await Tesseract.createWorker('fra',1,{workerPath:base+'/worker.min.js',corePath:base+'/tesseract-core-simd-lstm.wasm.js',langPath:base,
+    logger:m=>{if(m.status==='recognizing text')onp(m.progress)}});
+  try{return(await w.recognize(await shrink(file))).data.text}finally{w.terminate()}}
+const COUNTRIES=[['ethiopi','Éthiopie'],['kenya','Kenya'],['colombi','Colombie'],['bresil|brazil|brasil','Brésil'],['guatemala','Guatemala'],['costa rica','Costa Rica'],['rwanda','Rwanda'],['burundi','Burundi'],['honduras','Honduras'],['perou|peru','Pérou'],['salvador','Salvador'],['panama','Panama'],['sumatra','Sumatra'],['indonesi','Indonésie'],['yemen','Yémen'],['tanzani','Tanzanie'],['ouganda|uganda','Ouganda'],['mexi','Mexique'],['nicaragua','Nicaragua'],['equateur|ecuador','Équateur'],['bolivi','Bolivie'],['congo','Congo']];
+function parsePack(txt){const t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),o={},seen=[];
+  if(/anaerob|carboni|macerat/.test(t))o.process='anaerobic';
+  else if(/honey|pulped natural|\bmiel\b/.test(t))o.process='honey';
+  else if(/\bnatur(al|e|el)\b|unwashed|dry process|voie seche/.test(t))o.process='natural';
+  else if(/washed|\blavee?\b|lavado|voie humide|wet process/.test(t))o.process='washed';
+  if(o.process)seen.push('procédé '+PROC[o.process].toLowerCase());
+  if(/dark roast|torrefaction (foncee|poussee)|\bfoncee?\b|italian roast|french roast/.test(t))o.roast='dark';
+  else if(/light roast|filter roast|torrefaction (claire|legere|filtre)|\bclaire\b|\bfiltre\b|\bfilter\b/.test(t))o.roast='light';
+  else if(/medium roast|torrefaction moyenne|\bomni|\bmedium\b|espresso/.test(t))o.roast='medium';
+  if(o.roast)seen.push('torréfaction '+ROAST[o.roast].toLowerCase());
+  const num=x=>+x.replace(/[ .,]/g,''),ok=n=>n>=400&&n<=3000;
+  for(const m of t.matchAll(/(?<!\d)(\d{3,4}|\d[ .,]\d{3})\s*(?:(?:-|–|—|a|to|\/)\s*(\d{3,4}|\d[ .,]\d{3})\s*)?(?:m\b|masl|msnm|metres|meters|mts)/g)){
+    const a=num(m[1]),b=m[2]?num(m[2]):a;if(ok(a)&&ok(b)){o.alt=Math.round((a+b)/2);seen.push('altitude '+o.alt+' m');break}}
+  const now=Date.now(),cand=[];
+  const add=(y,mo,d,i)=>{if(y<100)y+=2000;const dt=new Date(y,mo-1,d,12);if(dt.getMonth()!==mo-1)return;const ag=(now-dt)/864e5;if(ag<-1||ag>400)return;
+    const ctx=t.slice(Math.max(0,i-30),i);if(/best|ddm|consommer|exp|bbe|avant|before/.test(ctx))return;
+    cand.push({dt,key:/roast|torref|grille|roti/.test(ctx)})};
+  for(const m of t.matchAll(/(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g))add(+m[1],+m[2],+m[3],m.index);
+  for(const m of t.matchAll(/(?<!\d)(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?!\d)/g))add(+m[3],+m[2],+m[1],m.index);
+  if(cand.length){cand.sort((a,b)=>(b.key-a.key)||(b.dt-a.dt));const d=cand[0].dt;
+    o.roastDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    seen.push('date '+d.toLocaleDateString('fr-FR'))}
+  if(/decaf|sans cafeine/.test(t)){o.decaf=true;seen.push('décaféiné')}
+  const c=COUNTRIES.find(([re])=>new RegExp(re).test(t));if(c){o.name=c[1];seen.push('origine '+c[1])}
+  o.seen=seen;return o}
+
 /* ---------- fiche café ---------- */
 function editCoffee(c){const n=c||{id:null,name:'',roast:'light',process:'washed',roastDate:'',alt:'',decaf:false};
   const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
   $('#sheetBody').innerHTML=`<h1>${c?'Fiche café':'Nouveau café'}</h1>
   <p class="mu sm">Ces informations figurent en général sur le paquet. Seuls le nom et la torréfaction sont indispensables.</p>
+  <div class="card"><label class="btn" style="width:100%;margin:0;color:var(--tx)">Remplir depuis une photo du paquet<input type="file" id="cPh" accept="image/*" hidden></label>
+   <p id="cOcr" class="sm mu" role="status" style="margin-bottom:0">La photo est lue sur le téléphone, rien n’est envoyé. Cadre la face qui porte le plus de texte.</p>
+   <details id="cRaw" hidden><summary class="sm mu" style="margin-top:6px">Texte lu sur le paquet</summary><pre id="cTxt" class="sm" style="white-space:pre-wrap;margin:6px 0 0"></pre></details></div>
   <div class="card"><label for="cN">Nom</label><input id="cN" value="${esc(n.name)}" placeholder="Origine, torréfacteur…">
    <div class="grid2" style="margin-top:10px">
     <div><label for="cR">Torréfaction</label><select id="cR">${opt(ROAST,n.roast)}</select></div>
@@ -508,6 +548,15 @@ function editCoffee(c){const n=c||{id:null,name:'',roast:'light',process:'washed
   <button class="btn ghost" id="cCancel" style="width:100%;margin-top:8px">Annuler</button>`;
   $('#sheet').hidden=false;$('#sheet').scrollTop=0;
   const close=()=>{$('#sheet').hidden=true;store.set('v60.coffees',coffees);renderBrew()};
+  $('#cPh').onchange=async ev=>{const f=ev.target.files[0],st=$('#cOcr');if(!f)return;st.style.color='';st.textContent='Préparation de la lecture… (le premier usage télécharge environ 5 Mo)';
+    try{const txt=await readPack(f,p=>{st.textContent='Lecture du paquet… '+Math.round(p*100)+' %'}),o=parsePack(txt);
+      if(!$('#cSave'))return;
+      if(o.name&&!$('#cN').value.trim())$('#cN').value=o.name;
+      if(o.roast)$('#cR').value=o.roast;if(o.process)$('#cP').value=o.process;if(o.roastDate)$('#cD').value=o.roastDate;if(o.alt)$('#cA').value=o.alt;if(o.decaf)$('#cX').checked=true;
+      st.textContent=o.seen.length?'Reconnu : '+o.seen.join(', ')+'. Vérifie et complète avant d’enregistrer.':'Rien de reconnu sur cette photo. Essaie une autre face du paquet, bien à plat et sans reflet, ou remplis à la main.';
+      $('#cTxt').textContent=txt.trim()||'(aucun texte lu)';$('#cRaw').hidden=false}
+    catch(e){if($('#cOcr')){st.style.color='var(--bad)';st.textContent='Lecture impossible. Le premier usage demande du réseau ; ensuite la lecture fonctionne hors ligne.'}}
+    ev.target.value=''};
   $('#cCancel').onclick=()=>{$('#sheet').hidden=true};
   if(c)$('#cDel').onclick=e=>{if(e.target.dataset.ok){coffees=coffees.filter(x=>x.id!==c.id);cur.cid=null;saveCur();close()}else{e.target.dataset.ok=1;e.target.textContent='Confirmer la suppression (les tasses du carnet sont conservées)'}};
   $('#cSave').onclick=()=>{const name=$('#cN').value.trim();if(!name){$('#cErr').textContent='Donne un nom au café.';return}
@@ -535,7 +584,7 @@ function show(v){Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==v);
   R[v]();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 cur.rid=recipe(cur.rid).id;if(!coffee())cur.cid=null;show('brew');
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
