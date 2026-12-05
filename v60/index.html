@@ -535,12 +535,28 @@ function editRecipe(r){
     store.set('v60.recipes',custom);$('#sheet').hidden=true;renderRec()};
 }
 
+/* composition lue sur une étiquette d'eau (mg/L) → paramètres SCA */
+function parseWater(txt){const t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' '),seen=[];
+  const get=(re,lo,hi)=>{const m=t.match(re);if(!m)return null;const v=parseFloat(m[1].replace(',','.'));return isNaN(v)||v<lo||v>hi?null:v};
+  const N='[^\\d]{0,25}?(\\d{1,4}(?:[.,]\\d{1,2})?)';
+  const b={calcium_mg_l:get(new RegExp('calcium'+N),0,700),bicarbonate_mg_l:get(new RegExp('(?:bicarbonates?|hydrogenocarbonates?)'+N),0,5000),
+    sodium_mg_l:get(new RegExp('sodium'+N),0,2000),chlorure_mg_l:get(new RegExp('chlorures?'+N),0,2000),
+    tds_mg_l:get(new RegExp('(?:residu sec|extrait sec|mineralisation totale)(?: a 180 ?°? ?c)?'+N),5,6000),ph:get(/\bph[^\d]{0,8}(\d(?:[.,]\d{1,2})?)/,4,10)};
+  [['calcium_mg_l','calcium'],['bicarbonate_mg_l','bicarbonates'],['sodium_mg_l','sodium'],['chlorure_mg_l','chlorures'],['tds_mg_l','résidu sec']].forEach(([k,l])=>{if(b[k]!=null)seen.push(l+' '+b[k]+' mg/L')});
+  if(b.ph!=null)seen.push('pH '+b.ph);
+  return{p:bottleParams(b),seen}}
+
 /* ---------- fiche eau : bouteilles et communes lues sur le site SCA Water Map ---------- */
 let scaBottles=null,scaCommunes=null;
 const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[-'’]/g,' ').trim();
 function editWater(w){
   const num=(id,l,v)=>`<div><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" value="${v==null?'':Math.round(v*10)/10}"></div>`;
   $('#sheetBody').innerHTML=`<h1>${w?'Fiche eau':'Mon eau'}</h1>`+(w?'':`
+  <div class="card"><label style="margin-bottom:6px">Depuis l’étiquette d’une bouteille</label>
+   <div class="grid2"><label class="btn" style="margin:0;color:var(--tx)">Prendre une photo<input type="file" id="wCam" accept="image/*" capture="environment" hidden></label>
+   <label class="btn" style="margin:0;color:var(--tx)">Choisir une image<input type="file" id="wPh" accept="image/*" hidden></label></div>
+   <p id="wOcr" class="sm mu" role="status" style="margin-bottom:0">Cadre le tableau de composition (calcium, bicarbonates…). La photo est lue sur le téléphone.</p>
+   <details id="wRaw" hidden><summary class="sm mu" style="margin-top:6px">Texte lu sur l’étiquette</summary><pre id="wTxt" class="sm" style="white-space:pre-wrap;margin:6px 0 0"></pre></details></div>
   <div class="card"><label for="wB">Eau en bouteille</label><input id="wB" placeholder="Volvic, Mont Roucous, Cristaline…" autocomplete="off">
    <p id="wBs" class="sm mu" role="status"></p><div id="wBr"></div></div>
   <div class="card"><label for="wC">Eau du robinet : ma commune</label>
@@ -558,18 +574,33 @@ function editWater(w){
   $('#sheet').hidden=false;$('#sheet').scrollTop=0;
   const keep=v=>{const i=waters.findIndex(x=>x.id===v.id);if(i>=0)waters[i]=v;else waters.unshift(v);store.set('v60.waters',waters);cur.wid=v.id;applyDefaults();$('#sheet').hidden=true;renderBrew()};
   const row=(i,t,sc)=>`<button class="btn" data-i="${i}" style="width:100%;justify-content:space-between;margin-top:6px;text-align:left"><span>${t}</span><b style="color:${colorFromScore(sc)};white-space:nowrap">${sc!=null?Math.round(sc*100)+' %':'—'}</b></button>`;
+  let extra={};
   $('#wCancel').onclick=()=>{$('#sheet').hidden=true};
   if(w)$('#wDel').onclick=e=>{if(e.target.dataset.ok){waters=waters.filter(x=>x.id!==w.id);store.set('v60.waters',waters);cur.wid=null;applyDefaults();$('#sheet').hidden=true;renderBrew()}else{e.target.dataset.ok=1;e.target.textContent='Confirmer la suppression'}};
   $('#wSave').onclick=()=>{const name=$('#wN').value.trim(),v=id=>$(id).value===''?null:+$(id).value,ca=v('#wCa'),al=v('#wAl');
     if(!name){$('#wErr').textContent='Donne un nom à cette eau.';return}
     if(ca==null&&al==null){$('#wErr').textContent='Indique au moins la dureté calcique ou l’alcalinité.';return}
-    const params=Object.assign({ph:null,na:null,cl:null,cl2:null},w?w.params:{}, {ca_hardness:ca,alkalinity:al,tds:v('#wTd')});
-    keep({id:w?w.id:Date.now(),name,kind:w?w.kind:'manual',src:w?w.src:'',params,score:scoreFromParams(params)})};
+    const params=Object.assign({ph:null,na:null,cl:null,cl2:null},w?w.params:{},extra.p||{}, {ca_hardness:ca,alkalinity:al,tds:v('#wTd')});
+    keep({id:w?w.id:Date.now(),name,kind:w?w.kind:extra.kind||'manual',src:w?w.src:extra.src||'',params,score:scoreFromParams(params)})};
   if(w)return;
+  // photo de l'étiquette : marque connue de la liste du projet, sinon valeurs lues
+  const loadBottles=async()=>scaBottles||(scaBottles=(await (await fetch(SCA_URL+'curated_waters.json')).json()).map(b=>({b,p:bottleParams(b)})).filter(x=>x.p.ca_hardness!=null||x.p.alkalinity!=null));
+  const fill=(name,p)=>{if(name&&!$('#wN').value.trim())$('#wN').value=name;const set=(id,v)=>{if(v!=null)$(id).value=Math.round(v*10)/10};set('#wCa',p.ca_hardness);set('#wAl',p.alkalinity);set('#wTd',p.tds)};
+  $('#wCam').onchange=$('#wPh').onchange=async ev=>{const f=ev.target.files[0],st=$('#wOcr');if(!f)return;st.style.color='';st.textContent='Préparation de la lecture… (le premier usage télécharge environ 5 Mo)';
+    try{const txt=await readPack(f,p=>{st.textContent='Lecture de l’étiquette… '+Math.round(p*100)+' %'});if(!$('#wSave'))return;
+      const o=parseWater(txt),nt=' '+norm(txt).replace(/[^a-z0-9]+/g,' ')+' ';let known=null;
+      try{known=(await loadBottles()).filter(x=>norm(x.b.nom).length>=4&&nt.includes(' '+norm(x.b.nom).replace(/[^a-z0-9]+/g,' ')+' ')).sort((a,b)=>b.b.nom.length-a.b.nom.length)[0]}catch(e){}
+      if(!$('#wSave'))return;
+      if(known){extra={p:known.p,kind:'bottle',src:'SCA Water Map, eaux en bouteille'};fill(known.b.nom,known.p);st.textContent='Marque reconnue : '+known.b.nom+'. Valeurs reprises de ta liste SCA Water Map, plus fiables que la lecture des chiffres.'}
+      else if(o.seen.length){extra={p:o.p,kind:'bottle',src:'photo de l’étiquette'};fill('',o.p);st.textContent='Lu : '+o.seen.join(', ')+'. Vérifie chaque chiffre avec l’étiquette, puis donne un nom et enregistre.'}
+      else st.textContent='Composition non reconnue. Rapproche-toi du tableau de composition, bien à plat et sans reflet, ou saisis les valeurs à la main.';
+      $('#wTxt').textContent=txt.trim()||'(aucun texte lu)';$('#wRaw').hidden=false}
+    catch(e){if($('#wOcr')){st.style.color='var(--bad)';st.textContent='Lecture impossible. Le premier usage demande du réseau ; ensuite la lecture fonctionne hors ligne.'}}
+    ev.target.value=''};
   // bouteilles : liste « curated_waters.json » du projet
   let found=[];
   $('#wB').oninput=async()=>{const q=norm($('#wB').value),st=$('#wBs');if(q.length<2){$('#wBr').innerHTML='';st.textContent='';return}
-    try{if(!scaBottles){st.textContent='Chargement de la liste des eaux…';scaBottles=(await (await fetch(SCA_URL+'curated_waters.json')).json()).map(b=>({b,p:bottleParams(b)})).filter(x=>x.p.ca_hardness!=null||x.p.alkalinity!=null)}
+    try{if(!scaBottles){st.textContent='Chargement de la liste des eaux…';await loadBottles()}
       if(!$('#wBr'))return;
       found=scaBottles.filter(x=>norm(x.b.nom).includes(q)).slice(0,8);
       st.textContent=found.length?'':'Aucune eau trouvée dans la liste. Utilise la saisie manuelle avec les valeurs de l’étiquette.';
