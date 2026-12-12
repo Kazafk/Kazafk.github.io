@@ -4,9 +4,11 @@ Portfolio personnel mono-page, hébergé sur **GitHub Pages** :
 👉 **https://kazafk.github.io**
 
 Thème **« maps, sand & stones »** : esthétique cartographique, palette sable /
-terre cuite / pierre, fond de **courbes de niveau animées** (marching squares en
-canvas) et en-tête qui fait défiler les sommets de France les plus proéminents.
-Les projets sont chargés dynamiquement depuis l'**API GitHub**.
+terre cuite / pierre. L'accueil est une **carte topographique interactive** :
+chaque projet est un sommet, regroupé par massif (eaux, sociétés, jeux, outils),
+et son altitude reflète la taille et l'activité du dépôt. On glisse, on zoome,
+on clique un sommet pour ouvrir sa fiche et sa démo. Les projets sont chargés
+depuis l'**API GitHub**, avec un instantané de secours.
 
 ## Stack
 
