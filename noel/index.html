@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Listes de vœux de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Matin givré, encre sapin, un seul accent airelle. Les vœux sont des étiquettes cadeau perforées ; une colonne étroite, pensée téléphone d'abord. */
+:root{--bg:#eaf1ee;--surface:#fff;--ink:#12302a;--muted:#566d66;--accent:#b3203a;--on-accent:#fff;--line:#c9d8d2;--ok:#1d6a4d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1d19;--surface:#162a25;--ink:#e7f0ec;--muted:#9bb2aa;--accent:#ff8597;--on-accent:#2a0a10;--line:#2b443d;--ok:#74d3a8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--body)}
+main{max-width:640px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:0;border-radius:999px;padding:10px 18px;background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer}
+.btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.link{border:0;background:none;padding:4px 0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted)}
+.field input,.field textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-direction:column;gap:6px}
+.top h1{font-size:clamp(2.2rem,9vw,3.2rem);font-weight:800;line-height:1;letter-spacing:-.02em}
+.top h1 em{font-style:normal;color:var(--accent)}
+.top p{margin:0;color:var(--muted)}
+#countdown{font-family:var(--display);font-weight:500;color:var(--ok);min-height:1.5em}
+#whoami{color:var(--muted);min-height:1.5em}
+#note{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 14px}
+.panel{background:var(--surface);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:1.25rem;font-weight:800}
+.panel p{margin:0;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.chip small{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.75}
+.chip.add{border-style:dashed;color:var(--muted)}
+.listhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.listhead h2{font-size:1.6rem;font-weight:800}
+#summary{color:var(--muted);margin:0}
+#wishes{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
+.tag{position:relative;background:var(--surface);padding:14px 16px 14px 44px;display:flex;flex-direction:column;gap:6px;
+  clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 calc(100% - 16px),0 16px);border-radius:0 12px 12px 0}
+.tag::before{content:"";position:absolute;left:16px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.tag h3{margin:0;font:800 1.1rem/1.25 var(--display);overflow-wrap:anywhere}
+.tag p{margin:0;color:var(--muted);overflow-wrap:anywhere;white-space:pre-line}
+.tag .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem;color:var(--muted)}
+.tag .meta a{color:var(--accent)}
+.tag .price{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+.tag .acts{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:4px}
+.tag.taken h3{text-decoration:line-through;text-decoration-color:var(--muted)}
+.stamp{display:inline-block;border:2px solid var(--ok);color:var(--ok);font:800 .75rem var(--display);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px;transform:rotate(-3deg)}
+.empty{color:var(--muted);padding:18px;border:1.5px dashed var(--line);border-radius:12px}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;max-width:calc(100% - 32px);z-index:5}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div id="countdown"></div>
+  <h1>Listes de <em>Noël</em></h1>
+  <p>Chacun écrit ses vœux. Les autres réservent un cadeau, et le destinataire ne voit pas qui offre quoi.</p>
+  <div id="whoami"></div>
+</header>
+<div id="note" role="status" hidden></div>
+
+<section class="panel" id="who" hidden>
+  <h2>Qui êtes-vous ?</h2>
+  <p>Choisissez votre prénom s'il existe déjà, sinon ajoutez-le. Ce choix est mémorisé sur cet appareil.</p>
+  <div class="row" id="who-people"></div>
+  <form id="who-form" class="row" style="align-items:flex-end">
+    <label class="field" for="who-name" style="flex:1 1 180px">Nouveau prénom
+      <input id="who-name" maxlength="40" autocomplete="given-name" required>
+    </label>
+    <button class="btn" type="submit">Créer ma liste</button>
+  </form>
+</section>
+
+<nav class="chips" id="chips" aria-label="Listes"></nav>
+<form class="panel" id="newlist" hidden>
+  <h2>Nouvelle liste</h2>
+  <p>Pour un enfant ou un proche qui ne viendra pas sur le site. Vous la gérez, donc ses réservations vous sont cachées.</p>
+  <label class="field" for="newlist-name">Nom de la liste
+    <input id="newlist-name" maxlength="40" required>
+  </label>
+  <div class="row"><button class="btn" type="submit">Créer la liste</button><button class="btn quiet" type="button" id="newlist-cancel">Annuler</button></div>
+</form>
+
+<section id="list" hidden>
+  <div class="listhead">
+    <h2 id="list-title"></h2>
+    <span id="list-tools"></span>
+  </div>
+  <p id="summary"></p>
+  <ul id="wishes"></ul>
+</section>
+
+<form class="panel" id="composer" hidden>
+  <h2 id="composer-title">Ajouter un vœu</h2>
+  <label class="field" for="wish-title">Le cadeau
+    <input id="wish-title" maxlength="120" required>
+  </label>
+  <label class="field" for="wish-note">Précisions (taille, couleur, édition…)
+    <textarea id="wish-note" rows="2" maxlength="500"></textarea>
+  </label>
+  <div class="row" style="align-items:flex-start">
+    <label class="field" for="wish-price" style="flex:1 1 110px">Prix indicatif (€)
+      <input id="wish-price" inputmode="decimal" maxlength="10">
+    </label>
+    <label class="field" for="wish-url" style="flex:3 1 220px">Lien (https://…)
+      <input id="wish-url" type="url" maxlength="600" placeholder="https://">
+    </label>
+  </div>
+  <div class="row"><button class="btn" type="submit" id="composer-submit">Ajouter à ma liste</button><button class="btn quiet" type="button" id="composer-cancel" hidden>Annuler</button></div>
+</form>
+
+<footer>Toute personne qui a le lien voit et peut modifier les listes. Les réservations sont masquées à la personne qui gère la liste par la page elle-même : c'est une règle d'affichage, pas un coffre-fort.</footer>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ── Configuration Supabase : URL du projet et clé publique (anon / publishable) ── */
+const SUPABASE_URL="https://cuznllhwoqzmfjcaqwum.supabase.co";
+const SUPABASE_KEY="sb_publishable_BAE4F7zDkOadZhYAFEECHg_iE_EdzK5";
+const T={people:"noel_people",lists:"noel_lists",wishes:"noel_wishes"};
+
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){const n=document.createElement(tag);if(props)for(const k in props){if(k==="class")n.className=props[k];else if(k.startsWith("on"))n.addEventListener(k.slice(2),props[k]);else n.setAttribute(k,props[k]);}
+  for(const c of kids){if(c==null)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}return n;}
+const MINE="__mine";
+const S={me:null,people:[],lists:[],wishes:[],loaded:false,sel:null,editing:null,busy:false};
+const euro=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:2});
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}};
+
+(function(){const now=new Date();let x=new Date(now.getFullYear(),11,25);const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(today>x)x=new Date(now.getFullYear()+1,11,25);const d=Math.round((x-today)/864e5);
+  $("countdown").textContent=d===0?"C'est Noël aujourd'hui":d===1?"Noël, c'est demain":"Noël dans "+d+" jours";})();
+
+let toastT;function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},4500);}
+function note(msg){const n=$("note");if(msg){n.textContent=msg;n.hidden=false;}else n.hidden=true;}
+
+/* ── Accès à la base (API REST de Supabase) ── */
+async function api(path,method,body){
+  const r=await fetch(SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/"+path,{method:method||"GET",
+    headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},
+    body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const txt=await r.text();return txt?JSON.parse(txt):null;
+}
+const eq=v=>"eq."+encodeURIComponent(v);
+async function load(){
+  const [people,lists,wishes]=await Promise.all([
+    api(T.people+"?select=*&order=name"),api(T.lists+"?select=*&order=name"),api(T.wishes+"?select=*&order=created_at")]);
+  S.people=people;S.lists=lists;S.wishes=wishes;S.loaded=true;
+  if(S.me&&!people.some(p=>p.id===S.me)){S.me=null;store.set("noel-me",null);}
+  note(null);render();
+}
+async function refresh(){try{await load();}catch(e){note(S.loaded?"Connexion perdue : l'affichage peut être en retard.":"Les listes ne sont pas joignables pour le moment. La page réessaie toute seule.");}}
+async function run(fn){if(S.busy)return;S.busy=true;try{await fn();await load();}catch(e){toast("Enregistrement impossible pour l'instant. Réessayez dans un instant.");}finally{S.busy=false;}}
+
+const listOf=id=>S.lists.find(l=>l.id===id);
+const nameOf=id=>{const p=S.people.find(p=>p.id===id);return p?p.name:"quelqu'un";};
+const myLists=()=>S.lists.filter(l=>l.owner_id===S.me);
+const wishesOf=id=>S.wishes.filter(w=>w.list_id===id);
+const isMine=w=>{const l=listOf(w.list_id);return !!l&&l.owner_id===S.me;};
+
+function pickSelection(){
+  if(S.sel===MINE&&S.me)return;if(listOf(S.sel))return;
+  const saved=store.get("noel-sel");if(saved&&listOf(saved)){S.sel=saved;return;}
+  const mine=myLists();S.sel=mine.length?mine[0].id:(S.lists.length?S.lists[0].id:null);
+}
+function select(id){S.sel=id;store.set("noel-sel",id);cancelEdit();render();}
+function become(id){S.me=id;store.set("noel-me",id);S.sel=null;store.set("noel-sel",null);render();}
+
+function render(){
+  if(!S.loaded)return;
+  pickSelection();
+  /* Identité */
+  const who=$("who"),wp=$("who-people"),wa=$("whoami");wp.replaceChildren();wa.replaceChildren();
+  who.hidden=!!S.me;
+  if(!S.me){for(const p of S.people)wp.append(el("button",{class:"btn quiet",type:"button",onclick:()=>become(p.id)},p.name));}
+  else wa.append("Vous êtes "+nameOf(S.me)+". ",el("button",{class:"link",type:"button",onclick:()=>become(null)},"Changer"));
+  /* Onglets */
+  const chips=$("chips");chips.replaceChildren();
+  for(const l of S.lists)chips.append(el("button",{class:"chip",type:"button","aria-pressed":String(S.sel===l.id),onclick:()=>select(l.id)},
+    l.name,l.owner_id===S.me?" (vous)":"",el("small",null,wishesOf(l.id).length)));
+  if(S.me){
+    const n=S.wishes.filter(w=>w.reserved_by===S.me&&!isMine(w)).length;
+    chips.append(el("button",{class:"chip",type:"button","aria-pressed":String(S.sel===MINE),onclick:()=>select(MINE)},"Mes réservations",el("small",null,n)),
+      el("button",{class:"chip add",type:"button",onclick:()=>{$("newlist").hidden=false;$("newlist-name").focus();}},"+ Nouvelle liste"));
+  }
+  /* Liste sélectionnée */
+  const sec=$("list"),ul=$("wishes"),tools=$("list-tools");ul.replaceChildren();tools.replaceChildren();
+  const list=listOf(S.sel);const own=!!list&&list.owner_id===S.me;
+  $("composer").hidden=!own;
+  if(S.sel===MINE){
+    sec.hidden=false;$("list-title").textContent="Mes réservations";
+    const mine=S.wishes.filter(w=>w.reserved_by===S.me&&!isMine(w));
+    $("summary").textContent=mine.length?"Votre liste de courses : ce que vous avez promis d'offrir.":"";
+    if(!mine.length)ul.append(el("li",{class:"empty"},"Vous n'avez encore rien réservé. Ouvrez la liste d'un proche et choisissez un cadeau."));
+    for(const w of mine)ul.append(tag(w,false,true));
+    return;
+  }
+  if(!list){sec.hidden=false;$("list-title").textContent="Aucune liste pour l'instant";$("summary").textContent="La première personne qui indique son prénom ouvre le bal.";return;}
+  sec.hidden=false;$("list-title").textContent=own&&list.name===nameOf(S.me)?"Ma liste":"Liste de "+list.name;
+  const ws=wishesOf(list.id);
+  if(own){
+    $("summary").textContent="Les réservations de cette liste vous sont cachées.";
+    tools.append(confirmBtn("Supprimer la liste",()=>run(async()=>{await api(T.lists+"?id="+eq(list.id),"DELETE");S.sel=null;store.set("noel-sel",null);})));
+  }else{
+    const taken=ws.filter(w=>w.reserved_by).length;
+    $("summary").textContent=ws.length?taken+" sur "+ws.length+(taken>1?" déjà réservés":" déjà réservé"):"";
+  }
+  if(!ws.length)ul.append(el("li",{class:"empty"},own?"Votre liste est vide. Ajoutez votre premier vœu ci-dessous.":"Cette liste est encore vide."));
+  for(const w of ws)ul.append(tag(w,own,false));
+}
+
+function tag(w,own,showList){
+  const by=own?null:w.reserved_by;
+  const li=el("li",{class:"tag"+(by&&by!==S.me?" taken":"")});
+  li.append(el("h3",null,w.title));
+  if(showList){const l=listOf(w.list_id);li.append(el("div",{class:"meta"},"Pour "+(l?l.name:"…")));}
+  if(w.note)li.append(el("p",null,w.note));
+  const meta=el("div",{class:"meta"});
+  if(w.price!=null&&isFinite(Number(w.price)))meta.append(el("span",{class:"price"},euro.format(Number(w.price))));
+  if(typeof w.url==="string"&&w.url.startsWith("https://")){let host="Voir le lien";try{host=new URL(w.url).hostname.replace(/^www\./,"");}catch(e){}
+    meta.append(el("a",{href:w.url,target:"_blank",rel:"noopener noreferrer"},host));}
+  if(meta.childNodes.length)li.append(meta);
+  const acts=el("div",{class:"acts"});
+  if(own){
+    acts.append(el("button",{class:"link",type:"button",onclick:()=>startEdit(w.id)},"Modifier"),
+      confirmBtn("Supprimer",()=>run(async()=>{await api(T.wishes+"?id="+eq(w.id),"DELETE");if(S.editing===w.id)cancelEdit();})));
+  }else if(by&&by===S.me){
+    acts.append(el("span",{class:"stamp"},"Réservé par vous"),el("button",{class:"link",type:"button",onclick:()=>run(()=>
+      api(T.wishes+"?id="+eq(w.id)+"&reserved_by="+eq(S.me),"PATCH",{reserved_by:null,reserved_at:null}))},"Annuler ma réservation"));
+  }else if(by){
+    acts.append(el("span",{class:"stamp"},"Réservé"),el("span",{class:"meta"},"par "+nameOf(by)));
+  }else if(S.me){
+    acts.append(el("button",{class:"btn",type:"button",onclick:()=>run(()=>reserve(w.id))},"Je l'offre"));
+  }
+  if(acts.childNodes.length)li.append(acts);
+  return li;
+}
+function confirmBtn(label,fn){let armed=false,t;const b=el("button",{class:"link",type:"button"},label);
+  b.addEventListener("click",()=>{if(!armed){armed=true;b.textContent="Confirmer la suppression";t=setTimeout(()=>{armed=false;b.textContent=label;},4000);return;}clearTimeout(t);fn();});return b;}
+
+/* La condition reserved_by=is.null rend la réservation atomique : un seul des deux clics simultanés gagne. */
+async function reserve(id){
+  const rows=await api(T.wishes+"?id="+eq(id)+"&reserved_by=is.null","PATCH",{reserved_by:S.me,reserved_at:new Date().toISOString()});
+  toast(rows&&rows.length?"Réservé. Le destinataire ne le verra pas.":"Trop tard, ce cadeau vient d'être réservé.");
+}
+
+function startEdit(id){const w=S.wishes.find(w=>w.id===id);if(!w)return;S.editing=id;
+  $("wish-title").value=w.title||"";$("wish-note").value=w.note||"";$("wish-price").value=w.price!=null?String(w.price).replace(".",","):"";$("wish-url").value=w.url||"";
+  $("composer-title").textContent="Modifier le vœu";$("composer-submit").textContent="Enregistrer";$("composer-cancel").hidden=false;
+  $("composer").scrollIntoView({block:"center"});$("wish-title").focus();}
+function cancelEdit(){S.editing=null;$("composer").reset();$("composer-title").textContent="Ajouter un vœu";$("composer-submit").textContent="Ajouter à ma liste";$("composer-cancel").hidden=true;}
+$("composer-cancel").addEventListener("click",cancelEdit);
+
+$("composer").addEventListener("submit",ev=>{ev.preventDefault();
+  const list=listOf(S.sel);if(!list||list.owner_id!==S.me)return;
+  const title=$("wish-title").value.trim();if(!title)return;
+  const url=$("wish-url").value.trim();
+  if(url&&!url.startsWith("https://")){toast("Le lien doit commencer par https://");$("wish-url").focus();return;}
+  const rawPrice=$("wish-price").value.trim().replace(/\s/g,"").replace(",",".");let price=null;
+  if(rawPrice){price=Number(rawPrice);if(!isFinite(price)||price<0){toast("Le prix doit être un nombre, par exemple 24,90");$("wish-price").focus();return;}}
+  const data={title,note:$("wish-note").value.trim(),price,url:url||null};
+  const editing=S.editing;
+  run(async()=>{
+    if(editing)await api(T.wishes+"?id="+eq(editing),"PATCH",data);
+    else await api(T.wishes,"POST",Object.assign({list_id:list.id},data));
+    cancelEdit();
+  });
+});
+
+$("who-form").addEventListener("submit",ev=>{ev.preventDefault();
+  const name=$("who-name").value.trim();if(!name||!S.loaded)return;
+  run(async()=>{
+    const p=(await api(T.people,"POST",{name}))[0];
+    const l=(await api(T.lists,"POST",{name,owner_id:p.id}))[0];
+    S.me=p.id;store.set("noel-me",p.id);S.sel=l.id;store.set("noel-sel",l.id);$("who-form").reset();
+  });
+});
+$("newlist").addEventListener("submit",ev=>{ev.preventDefault();
+  const name=$("newlist-name").value.trim();if(!name||!S.me)return;
+  run(async()=>{const l=(await api(T.lists,"POST",{name,owner_id:S.me}))[0];
+    $("newlist").reset();$("newlist").hidden=true;S.sel=l.id;store.set("noel-sel",l.id);});
+});
+$("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlist").hidden=true;});
+
+/* Démarrage : lecture, puis rafraîchissement régulier tant que la page est visible */
+if(!SUPABASE_URL||!SUPABASE_KEY){note("Configuration manquante : renseignez l'URL et la clé publique Supabase en haut du script.");}
+else{
+  S.me=store.get("noel-me");
+  refresh();
+  setInterval(()=>{if(!document.hidden&&!S.busy&&!S.editing)refresh();},20000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!S.busy)refresh();});
+}
+})();
+</script>
+</body>
+</html>
