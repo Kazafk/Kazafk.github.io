@@ -48,6 +48,7 @@ button,input,textarea{font:inherit;color:inherit}
 .chip.add{border-style:dashed;color:var(--muted)}
 .listhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
 .listhead h2{font-size:1.6rem;font-weight:800}
+#list-tools{display:flex;flex-wrap:wrap;gap:4px 16px}
 #summary{color:var(--muted);margin:0;display:flex;align-items:center;gap:12px}
 .tree{flex:none;width:58px;height:70px}
 .tree .fir{fill:var(--ok)}.tree .trunk{fill:#7a5a3a}
@@ -120,6 +121,16 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <input id="newlist-name" maxlength="40" required>
   </label>
   <div class="row"><button class="btn" type="submit">Créer la liste</button><button class="btn quiet" type="button" id="newlist-cancel">Annuler</button></div>
+</form>
+
+<form class="panel" id="transfer" hidden>
+  <h2 id="transfer-title">Confier la liste</h2>
+  <p>La personne choisie gérera cette liste et n'en verra plus les réservations. Vous, vous pourrez les voir et réserver des cadeaux dessus.</p>
+  <div class="row" id="transfer-people"></div>
+  <label class="field" for="transfer-name">Ou un nouveau prénom
+    <input id="transfer-name" maxlength="40">
+  </label>
+  <div class="row"><button class="btn" type="submit">Confier à ce prénom</button><button class="btn quiet" type="button" id="transfer-cancel">Annuler</button></div>
 </form>
 
 <section id="list" hidden>
@@ -207,7 +218,7 @@ function pickSelection(){
   const saved=store.get("noel-sel");if(saved&&listOf(saved)){S.sel=saved;return;}
   const mine=myLists();S.sel=mine.length?mine[0].id:(S.lists.length?S.lists[0].id:null);
 }
-function select(id){S.sel=id;store.set("noel-sel",id);cancelEdit();render();}
+function select(id){S.sel=id;store.set("noel-sel",id);cancelEdit();closeTransfer();render();}
 function become(id){S.me=id;store.set("noel-me",id);S.sel=null;store.set("noel-sel",null);render();}
 
 function render(){
@@ -244,7 +255,7 @@ function render(){
   const ws=wishesOf(list.id);
   if(own){
     $("summary").textContent="Les réservations de cette liste vous sont cachées.";
-    tools.append(confirmBtn("Supprimer la liste",()=>run(async()=>{await api(T.lists+"?id="+eq(list.id),"DELETE");S.sel=null;store.set("noel-sel",null);})));
+    tools.append(el("button",{class:"link",type:"button",onclick:()=>openTransfer(list.id)},"Confier à quelqu'un"),confirmBtn("Supprimer la liste",()=>run(async()=>{await api(T.lists+"?id="+eq(list.id),"DELETE");S.sel=null;store.set("noel-sel",null);})));
   }else{
     const taken=ws.filter(w=>w.reserved_by).length;
     if(!ws.length)$("summary").textContent="";
@@ -350,6 +361,28 @@ $("newlist").addEventListener("submit",ev=>{ev.preventDefault();
   run(async()=>{const l=(await api(T.lists,"POST",{name,owner_id:S.me}))[0];
     $("newlist").reset();$("newlist").hidden=true;S.sel=l.id;store.set("noel-sel",l.id);});
 });
+/* Confier une liste : change la personne qui la gère (une personne existante, ou un nouveau prénom) */
+let transferId=null;
+function openTransfer(id){const l=listOf(id);if(!l)return;transferId=id;
+  $("transfer-title").textContent="Confier la liste « "+l.name+" »";
+  const box=$("transfer-people");box.replaceChildren();
+  for(const p of S.people)if(p.id!==S.me)box.append(el("button",{class:"btn quiet",type:"button",onclick:()=>doTransfer(p.id,p.name)},p.name));
+  $("transfer-name").value=S.people.some(p=>p.name.toLowerCase()===l.name.toLowerCase())?"":l.name;
+  $("transfer").hidden=false;$("transfer").scrollIntoView({block:"center"});}
+function closeTransfer(){transferId=null;$("transfer").reset();$("transfer").hidden=true;}
+function doTransfer(pid,name){const id=transferId;if(!id)return;
+  run(async()=>{
+    const target=pid||(await api(T.people,"POST",{name}))[0].id;
+    const rows=await api(T.lists+"?id="+eq(id)+"&owner_id="+eq(S.me),"PATCH",{owner_id:target});
+    closeTransfer();toast(rows&&rows.length?"Liste confiée à "+name+".":"Cette liste n'est plus la vôtre, rien n'a été changé.");
+  });}
+$("transfer").addEventListener("submit",ev=>{ev.preventDefault();
+  const name=$("transfer-name").value.trim();if(!name){toast("Choisissez une personne ou indiquez un prénom.");return;}
+  const known=S.people.find(p=>p.name.toLowerCase()===name.toLowerCase());
+  if(known&&known.id===S.me){toast("Cette liste est déjà la vôtre.");return;}
+  doTransfer(known?known.id:null,known?known.name:name);
+});
+$("transfer-cancel").addEventListener("click",closeTransfer);
 $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlist").hidden=true;});
 
 /* Neige : flocons lents, coupés si l'onglet est masqué ou si l'appareil demande moins d'animations */
