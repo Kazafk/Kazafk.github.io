@@ -13,7 +13,7 @@
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1d19;--surface:#162a25;--ink:#e7f0ec;--muted:#9bb2aa;--accent:#ff8597;--on-accent:#2a0a10;--line:#2b443d;--ok:#74d3a8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--body)}
-main{max-width:640px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:22px}
+main{overflow-x:clip;max-width:640px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:22px}
 h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -58,7 +58,7 @@ button,input,textarea{font:inherit;color:inherit}
 .tree .star{fill:var(--line)}.tree .star.lit{fill:#f2cf7a}
 .burst{position:fixed;left:0;top:0;pointer-events:none;z-index:6;color:#d4941a;font-size:19px;line-height:1}
 #wishes{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
-.tag{position:relative;background:var(--surface);padding:14px 16px 14px 44px;display:flex;flex-direction:column;gap:6px;
+.tag{position:relative;overflow:hidden;background:var(--surface);padding:14px 16px 14px 44px;display:flex;flex-direction:column;gap:6px;
   clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 calc(100% - 16px),0 16px);border-radius:0 12px 12px 0}
 .tag::before{content:"";position:absolute;left:17px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 2.5px #c9a24a}
 .tag::after{content:"";position:absolute;left:0;top:0;width:30px;height:48px;pointer-events:none;
@@ -354,12 +354,14 @@ $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlis
   const saved=store.get("noel-neige");let on=saved==null?!reduce.matches:saved==="1";
   let flakes=[],raf=0,last=0,W=0,H=0;
   function make(any){return{x:Math.random()*W,y:any?Math.random()*H:-6,r:1+Math.random()*2.2,v:18+Math.random()*32,ph:Math.random()*6.28,sw:6+Math.random()*14,a:.45+Math.random()*.45,land:Math.random()<.7};}
-  function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
     const n=Math.max(18,Math.min(55,Math.round(W*H/16000)));while(flakes.length<n)flakes.push(make(true));flakes.length=n;}
   /* Neige qui s'accumule : chaque bloc garde un profil de hauteur (une valeur tous les 3 px) qui monte avec le temps et les flocons qui s'y posent */
   const piles=new Map(),COL=3,MAXH=9;
+  let ox=0,oy=0;
+  function rel(e){const r=e.getBoundingClientRect();return{left:r.left-ox,right:r.right-ox,top:r.top-oy,bottom:r.bottom-oy,width:r.width};}
   function blocks(){const out=[];
-    for(const e of document.querySelectorAll("#top,.panel,.tag")){const r=e.getBoundingClientRect();if(r.width<40||r.bottom<0||r.top>H+20)continue;
+    for(const e of document.querySelectorAll("#top,.panel,.tag")){const r=rel(e);if(r.width<40||r.bottom<0||r.top>H+20)continue;
       const k=e.id||e.dataset.snow;if(!k)continue;const n=Math.ceil(r.width/COL);let p=piles.get(k);if(!p||p.length!==n){p=new Float32Array(n);piles.set(k,p);}
       out.push({r,p,n});}
     return out;}
@@ -372,7 +374,9 @@ $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlis
     if(outline){ctx.strokeStyle="rgba(70,100,125,.4)";ctx.lineWidth=1.2;ctx.lineJoin="round";ctx.stroke();}
     ctx.closePath();ctx.fillStyle="#fff";ctx.fill();}
   function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
-    ctx.clearRect(0,0,W,H);const hr=top.getBoundingClientRect(),dark=darkMq.matches,bl=blocks();
+    if(cv.clientWidth!==W||cv.clientHeight!==H)size();
+    const cr=cv.getBoundingClientRect();ox=cr.left;oy=cr.top;
+    ctx.clearRect(0,0,W,H);const hr=rel(top),dark=darkMq.matches,bl=blocks();
     ctx.globalAlpha=1;
     for(const b of bl){if(Math.random()<b.r.width/80*dt)bump(b,(Math.random()*b.n)|0,.5);
       drawPile(b,!dark);}
