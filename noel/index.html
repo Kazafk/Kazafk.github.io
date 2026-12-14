@@ -254,6 +254,7 @@ function render(){
 function tag(w,own,showList){
   const by=own?null:w.reserved_by;
   const li=el("li",{class:"tag"+(by?" res":"")+(by&&by!==S.me?" taken":"")});
+  li.dataset.snow="w"+w.id;
   if(by)li.append(el("span",{class:"ribbon"+(by===S.me?" mine":"")},"Réservé"));
   li.append(el("h3",null,w.title));
   if(showList){const l=listOf(w.list_id);li.append(el("div",{class:"meta"},"Pour "+(l?l.name:"…")));}
@@ -352,13 +353,34 @@ $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlis
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)"),darkMq=window.matchMedia("(prefers-color-scheme: dark)");
   const saved=store.get("noel-neige");let on=saved==null?!reduce.matches:saved==="1";
   let flakes=[],raf=0,last=0,W=0,H=0;
-  function make(any){return{x:Math.random()*W,y:any?Math.random()*H:-6,r:1+Math.random()*2.2,v:18+Math.random()*32,ph:Math.random()*6.28,sw:6+Math.random()*14,a:.45+Math.random()*.45};}
+  function make(any){return{x:Math.random()*W,y:any?Math.random()*H:-6,r:1+Math.random()*2.2,v:18+Math.random()*32,ph:Math.random()*6.28,sw:6+Math.random()*14,a:.45+Math.random()*.45,land:Math.random()<.7};}
   function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
     const n=Math.max(18,Math.min(55,Math.round(W*H/16000)));while(flakes.length<n)flakes.push(make(true));flakes.length=n;}
+  /* Neige qui s'accumule : chaque bloc garde un profil de hauteur (une valeur tous les 3 px) qui monte avec le temps et les flocons qui s'y posent */
+  const piles=new Map(),COL=3,MAXH=9;
+  function blocks(){const out=[];
+    for(const e of document.querySelectorAll("#top,.panel,.tag")){const r=e.getBoundingClientRect();if(r.width<40||r.bottom<0||r.top>H+20)continue;
+      const k=e.id||e.dataset.snow;if(!k)continue;const n=Math.ceil(r.width/COL);let p=piles.get(k);if(!p||p.length!==n){p=new Float32Array(n);piles.set(k,p);}
+      out.push({r,p,n});}
+    return out;}
+  function bump(b,c,amp){for(let i=-8;i<=8;i++){const j=c+i;if(j<0||j>=b.n)continue;
+    const edge=Math.max(0,Math.min(1,(j-3)/5,(b.n-4-j)/5));b.p[j]+=amp*Math.exp(-i*i/14)*(1-b.p[j]/MAXH)*edge;}}
+  function drawPile(b,outline){const x0=b.r.left+10,x1=b.r.right-10,y0=b.r.top+1.5;
+    ctx.beginPath();ctx.moveTo(x0,y0);
+    for(let j=3;j<b.n-3;j++)ctx.lineTo(b.r.left+j*COL+COL/2,b.r.top-b.p[j]);
+    ctx.lineTo(x1,y0);
+    if(outline){ctx.strokeStyle="rgba(70,100,125,.4)";ctx.lineWidth=1.2;ctx.lineJoin="round";ctx.stroke();}
+    ctx.closePath();ctx.fillStyle="#fff";ctx.fill();}
   function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
-    ctx.clearRect(0,0,W,H);const hr=top.getBoundingClientRect(),dark=darkMq.matches;
-    for(const f of flakes){f.y+=f.v*dt;f.ph+=dt;if(f.y>H+6)Object.assign(f,make(false));
-      const x=f.x+Math.sin(f.ph)*f.sw,sky=f.y>hr.top&&f.y<hr.bottom&&x>hr.left&&x<hr.right;
+    ctx.clearRect(0,0,W,H);const hr=top.getBoundingClientRect(),dark=darkMq.matches,bl=blocks();
+    ctx.globalAlpha=1;
+    for(const b of bl){if(Math.random()<b.r.width/80*dt)bump(b,(Math.random()*b.n)|0,.5);
+      drawPile(b,!dark);}
+    for(const f of flakes){const py=f.y;f.y+=f.v*dt;f.ph+=dt;if(f.y>H+6)Object.assign(f,make(false));
+      const x=f.x+Math.sin(f.ph)*f.sw;
+      if(f.land)for(const b of bl){if(x<=b.r.left+6||x>=b.r.right-6)continue;const c=((x-b.r.left)/COL)|0,ty=b.r.top-b.p[c];
+        if(py<ty&&f.y>=ty){bump(b,c,.9);Object.assign(f,make(false));break;}}
+      const sky=f.y>hr.top&&f.y<hr.bottom&&x>hr.left&&x<hr.right;
       ctx.globalAlpha=f.a;ctx.fillStyle=dark||sky?"#fff":"#8fa9bb";ctx.beginPath();ctx.arc(x,f.y,f.r,0,6.2832);ctx.fill();}}
   function start(){if(raf||!on||document.hidden)return;size();last=performance.now();raf=requestAnimationFrame(frame);}
   function stop(){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,cv.width,cv.height);}
