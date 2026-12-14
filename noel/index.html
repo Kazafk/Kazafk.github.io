@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
 /* Matin givré, encre sapin, un seul accent airelle. Les vœux sont des étiquettes cadeau perforées ; une colonne étroite, pensée téléphone d'abord. */
-:root{--bg:#eaf1ee;--surface:#fff;--ink:#12302a;--muted:#566d66;--accent:#b3203a;--on-accent:#fff;--line:#c9d8d2;--ok:#1d6a4d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",Verdana,sans-serif}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1d19;--surface:#162a25;--ink:#e7f0ec;--muted:#9bb2aa;--accent:#ff8597;--on-accent:#2a0a10;--line:#2b443d;--ok:#74d3a8}}
+:root{--bg:#eaf1ee;--surface:#fff;--ink:#12302a;--muted:#566d66;--accent:#c1121f;--on-accent:#fff;--line:#c9d8d2;--ok:#1d6a4d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",Verdana,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1d19;--surface:#162a25;--ink:#e7f0ec;--muted:#9bb2aa;--accent:#e23744;--on-accent:#fff;--line:#2b443d;--ok:#74d3a8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--body)}
 main{overflow-x:clip;max-width:640px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:22px}
@@ -27,15 +27,13 @@ button,input,textarea{font:inherit;color:inherit}
 .top{position:relative;overflow:hidden;border-radius:20px;padding:18px 20px 108px;display:flex;flex-direction:column;gap:6px;color:#f4f8fb;--muted:#bccbd8;
   background:radial-gradient(circle at 8% 18%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 22% 42%,rgba(255,255,255,0.6) 0 0.8px,transparent 1.4px),radial-gradient(circle at 37% 12%,rgba(255,255,255,0.8) 0 1.2px,transparent 1.7999999999999998px),radial-gradient(circle at 49% 30%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),radial-gradient(circle at 63% 16%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 71% 44%,rgba(255,255,255,0.6) 0 0.8px,transparent 1.4px),radial-gradient(circle at 84% 26%,rgba(255,255,255,0.8) 0 1.2px,transparent 1.7999999999999998px),radial-gradient(circle at 93% 52%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),radial-gradient(circle at 15% 62%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),radial-gradient(circle at 56% 56%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 31% 70%,rgba(255,255,255,0.4) 0 0.8px,transparent 1.4px),radial-gradient(circle at 78% 66%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),linear-gradient(#0b1930,#18405a)}
 .top h1{font-size:clamp(2.2rem,9vw,3.2rem);font-weight:800;line-height:1;letter-spacing:-.02em}
-.top h1 em{font-style:normal;color:#ff8597}
+.top h1 em{font-style:normal;color:#e63946}
 .top p{margin:0;color:var(--muted)}
 .top :focus-visible{outline-color:#f2cf7a}
-#countdown{font-family:var(--display);font-weight:500;color:#f2cf7a;min-height:1.5em;padding-right:96px}
+#countdown{font-family:var(--display);font-weight:500;color:#f2cf7a;min-height:1.5em}
 #whoami{color:var(--muted);min-height:1.5em}
 .sleigh{position:absolute;left:0;bottom:60px;width:112px;height:28px;opacity:0;pointer-events:none}
 .firs{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px;display:block}
-.snowbtn{position:absolute;top:14px;right:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#f4f8fb;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
-.snowbtn[aria-pressed="false"]{opacity:.65;text-decoration:line-through}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #note{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 14px}
 .panel{background:var(--surface);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -54,7 +52,7 @@ button,input,textarea{font:inherit;color:inherit}
 .tree{flex:none;width:58px;height:70px}
 .tree .fir{fill:var(--ok)}.tree .trunk{fill:#7a5a3a}
 .tree .ball{fill:var(--surface);opacity:.35}
-.tree .ball.lit{opacity:1}.tree .ball.lit.r{fill:#e2364f}.tree .ball.lit.g{fill:#f2cf7a}
+.tree .ball.lit{opacity:1}.tree .ball.lit.r{fill:#e02b3a}.tree .ball.lit.g{fill:#f2cf7a}
 .tree .snow{fill:#fff;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;animation:snowfade 50s ease-out both}
 .tree .snowg{fill:#fff;animation:snowfade 50s ease-out both}
 @keyframes snowfade{from{opacity:0}to{opacity:1}}
@@ -68,7 +66,7 @@ button,input,textarea{font:inherit;color:inherit}
   clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 calc(100% - 16px),0 16px);border-radius:0 12px 12px 0}
 .tag::before{content:"";position:absolute;left:17px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 2.5px #c9a24a}
 .tag::after{content:"";position:absolute;left:0;top:0;width:30px;height:48px;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 48'%3E%3Cg fill='none' stroke='%23c8304a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M23 23C16 12 9 15 0 6'/%3E%3Cpath d='M23 23C14 24 8 32 0 37'/%3E%3C/g%3E%3C/svg%3E") no-repeat}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 48'%3E%3Cg fill='none' stroke='%23d0222f' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M23 23C16 12 9 15 0 6'/%3E%3Cpath d='M23 23C14 24 8 32 0 37'/%3E%3C/g%3E%3C/svg%3E") no-repeat}
 .tag.res h3{padding-right:70px}
 .ribbon{position:absolute;top:16px;right:-38px;width:140px;text-align:center;transform:rotate(45deg);background:var(--ok);color:var(--surface);font:800 .7rem/1.9 var(--display);letter-spacing:.08em;text-transform:uppercase}
 .ribbon.mine{background:var(--accent);color:var(--on-accent)}
@@ -88,7 +86,6 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <canvas id="snow" aria-hidden="true"></canvas>
 <main>
 <header class="top" id="top">
-  <button class="snowbtn" type="button" id="snow-toggle" aria-pressed="true">Neige</button>
   <div id="countdown"></div>
   <h1>Listes de <em>Noël</em></h1>
   <p>Chacun écrit ses vœux. Les autres réservent un cadeau, et le destinataire ne voit pas qui offre quoi.</p>
@@ -357,9 +354,9 @@ $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlis
 
 /* Neige : flocons lents, coupés si l'onglet est masqué ou si l'appareil demande moins d'animations */
 (function snow(){
-  const cv=$("snow"),btn=$("snow-toggle"),top=$("top"),ctx=cv.getContext("2d");
+  const cv=$("snow"),top=$("top"),ctx=cv.getContext("2d");
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)"),darkMq=window.matchMedia("(prefers-color-scheme: dark)");
-  const saved=store.get("noel-neige");let on=saved==null?!reduce.matches:saved==="1";
+  const on=!reduce.matches;
   let flakes=[],raf=0,last=0,W=0,H=0;
   function make(any){return{x:Math.random()*W,y:any?Math.random()*H:-6,r:1+Math.random()*2.2,v:18+Math.random()*32,ph:Math.random()*6.28,sw:6+Math.random()*14,a:.45+Math.random()*.45,land:Math.random()<.7};}
   function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -403,11 +400,9 @@ $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlis
       ctx.globalAlpha=f.a;ctx.fillStyle=dark||sky?"#fff":"#8fa9bb";ctx.beginPath();ctx.arc(x,f.y,f.r,0,6.2832);ctx.fill();}}
   function start(){if(raf||!on||document.hidden)return;size();last=performance.now();raf=requestAnimationFrame(frame);}
   function stop(){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,cv.width,cv.height);}
-  function label(){btn.setAttribute("aria-pressed",String(on));document.documentElement.classList.toggle("no-snow",!on);btn.setAttribute("aria-label",on?"Couper la neige":"Remettre la neige");}
-  btn.addEventListener("click",()=>{on=!on;store.set("noel-neige",on?"1":"0");label();on?start():stop();});
   window.addEventListener("resize",()=>{if(raf)size();});
   document.addEventListener("visibilitychange",()=>{document.hidden?stop():start();});
-  label();start();
+  document.documentElement.classList.toggle("no-snow",!on);start();
 })();
 
 /* Traîneau : traverse le ciel à l'ouverture, puis de temps en temps */
