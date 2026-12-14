@@ -475,7 +475,130 @@ a.card { color: inherit; text-decoration: none; cursor: pointer; }
 .footer-link { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--terra-soft); transition: color 0.2s; }
 .footer-link:hover { color: var(--terracotta); }
 
+/* ── CARTE INTERACTIVE ── */
+#topo-canvas { pointer-events: auto; cursor: grab; touch-action: pan-y; }
+#topo-canvas.dragging { cursor: grabbing; }
+.hero-content { pointer-events: none; transition: opacity 0.3s; }
+.hero-content .hero-cta { pointer-events: auto; }
+
+.map-markers { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.mk {
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 6px; background: none; border: 0;
+  font-family: 'JetBrains Mono', monospace; color: var(--ink);
+  cursor: pointer; pointer-events: auto; will-change: transform;
+}
+.mk:hover, .mk:focus-visible, .mk.hot, .mk.sel { z-index: 2; }
+.mk:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mk-tri {
+  font-size: 14px; line-height: 1; color: var(--mk, var(--terracotta));
+  text-shadow: 0 1px 0 rgba(255,248,237,0.8);
+  transition: transform 0.2s;
+}
+.mk:hover .mk-tri, .mk.hot .mk-tri, .mk.sel .mk-tri { transform: scale(1.55); }
+.mk-label {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 3px 8px; white-space: nowrap; pointer-events: none;
+  background: rgba(240,221,188,0.92); border: 1px solid var(--sand-line);
+  opacity: 0; transform: translateX(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.mk-label b { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; }
+.mk-label i { font-style: normal; font-size: 0.56rem; color: var(--stone); }
+.mk:hover .mk-label, .mk:focus-visible .mk-label, .mk.hot .mk-label, .mk.sel .mk-label,
+.map-markers.zoomed .mk-label { opacity: 1; transform: none; }
+
+.map-ctrl {
+  position: absolute; left: 40px; bottom: 34px; z-index: 3;
+  display: flex; align-items: center; gap: 14px;
+}
+.map-btns { display: flex; border: 1.5px solid var(--ink); background: var(--paper); }
+.map-btns button {
+  width: 34px; height: 34px; border: 0; background: transparent; color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.map-btns button + button { border-left: 1px solid var(--sand-line); }
+.map-btns button:hover { background: var(--ink); color: var(--paper); }
+.map-hint {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.56rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--stone);
+}
+
+#summit-panel {
+  position: absolute; top: 22px; right: 22px; bottom: 22px; z-index: 4;
+  width: min(430px, calc(100% - 44px));
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 24px 22px 22px; overflow-y: auto;
+  background: linear-gradient(180deg, rgba(255,248,237,0.7), rgba(219,185,136,0.3)), var(--paper);
+  border: 1.5px solid var(--sand-line); border-left: 3px solid var(--terracotta);
+  box-shadow: -18px 0 44px -26px var(--shadow);
+  transform: translateX(calc(100% + 40px)); visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.2,0.8,0.2,1), visibility 0s 0.45s;
+}
+.panel-open #summit-panel { transform: none; visibility: visible; transition-delay: 0s, 0s; }
+.panel-close {
+  position: absolute; top: 10px; right: 10px; width: 32px; height: 32px;
+  border: 1px solid var(--sand-line); background: transparent; color: var(--ink);
+  font-size: 0.8rem; cursor: pointer;
+}
+.panel-close:hover { background: var(--ink); color: var(--paper); }
+.panel-title { font-size: 1.7rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; word-break: break-word; padding-right: 30px; }
+.panel-title:focus { outline: none; }
+.panel-meta {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--stone);
+}
+.panel-meta b { color: var(--rust); }
+.panel-desc { font-size: 0.95rem; line-height: 1.55; color: var(--stone); }
+.panel-desc.empty { font-style: italic; }
+.panel-preview {
+  position: relative; flex: 1 1 auto; min-height: 200px; overflow: hidden;
+  border: 1.5px solid var(--sand-line); background: var(--paper-deep);
+}
+.panel-preview iframe {
+  position: absolute; top: 0; left: 0; width: 200%; height: 200%;
+  border: 0; transform: scale(0.5); transform-origin: 0 0; background: #fff;
+}
+#summit-panel .card-links { margin-top: auto; }
+#summit-panel .card-plot, #summit-panel .card-links { transform: none; }
+button.card-link { cursor: pointer; }
+
+.massif-head {
+  display: flex; align-items: center; gap: 12px;
+  margin: 38px 0 18px; font-size: 1.25rem; font-weight: 600; font-style: italic; color: var(--ink);
+}
+.massif-head:first-child { margin-top: 0; }
+.massif-dot { width: 11px; height: 11px; transform: rotate(45deg); flex-shrink: 0; }
+.massif-count {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace; font-style: normal;
+  font-size: 0.58rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #summit-panel, .summit-cycle, .mk-tri, .mk-label { transition: none; }
+}
+
+@media (max-width: 1180px) {
+  .panel-open .hero-content { opacity: 0; }
+}
+
 @media (max-width: 760px) {
+  #hero { justify-content: flex-start; }
+  .hero-stats, .map-hint { display: none; }
+  .hero-name { margin-bottom: 12px; }
+  .hero-tagline { margin-bottom: 20px; }
+  .hero-cta { padding: 11px 18px; }
+  .map-ctrl { left: 24px; bottom: 26px; }
+  .panel-open .hero-content { opacity: 0; }
+  #summit-panel {
+    top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 56%;
+    border-left-width: 1.5px; border-top: 3px solid var(--terracotta);
+    transform: translateY(105%);
+  }
+  .panel-preview { min-height: 170px; }
   #hero     { padding: 64px 24px; }
   #projects { padding: 52px 24px 70px; }
   #footer   { padding: 22px 24px; }
@@ -487,8 +610,9 @@ a.card { color: inherit; text-decoration: none; cursor: pointer; }
 <body>
 
 <section id="hero">
-  <canvas id="topo-canvas"></canvas>
+  <canvas id="topo-canvas" aria-hidden="true"></canvas>
   <div class="hero-frame"></div>
+  <div id="map-markers" class="map-markers" role="group" aria-label="Sommets de la carte : un par projet"></div>
 
   <div class="hero-content">
     <div class="hero-coord">
@@ -503,45 +627,41 @@ a.card { color: inherit; text-decoration: none; cursor: pointer; }
     </div>
     <h1 class="hero-name">Kaz<span class="accent">afk</span></h1>
     <p class="hero-tagline">
-      Développeur · expériences interactives &amp; <em>IA</em>.
+      Développeur · expériences interactives &amp; <em>IA</em>.<br>
+      Chaque projet est un sommet&nbsp;: explorez la carte.
     </p>
     <div class="hero-stats">
-      <div class="hero-stat"><span class="num" id="stat-repos">—</span><span class="lbl">Repos publics</span></div>
-      <div class="hero-stat"><span class="num" id="stat-stars">—</span><span class="lbl">Stars cumulées</span></div>
-      <div class="hero-stat"><span class="num" id="stat-langs">—</span><span class="lbl">Langages</span></div>
+      <div class="hero-stat"><span class="num" id="stat-repos">—</span><span class="lbl">Sommets</span></div>
+      <div class="hero-stat"><span class="num" id="stat-massifs">—</span><span class="lbl">Massifs</span></div>
+      <div class="hero-stat"><span class="num" id="stat-top">—</span><span class="lbl">Point culminant</span></div>
     </div>
-    <a class="hero-cta" href="#projects">Explorer le relevé&nbsp;↓</a>
+    <a class="hero-cta" href="#projects">Lire la légende&nbsp;↓</a>
+  </div>
+
+  <div class="map-ctrl">
+    <div class="map-btns" role="group" aria-label="Commandes de la carte">
+      <button type="button" id="map-zoom-in" aria-label="Zoomer">+</button>
+      <button type="button" id="map-zoom-out" aria-label="Dézoomer">−</button>
+      <button type="button" id="map-reset" aria-label="Recentrer la carte">⌖</button>
+    </div>
+    <span class="map-hint">Glissez pour explorer · cliquez un sommet ▲</span>
   </div>
 
   <div class="hero-legend">
-    <span>Échelle&nbsp;·&nbsp;Équidistance 50 m</span>
+    <span>Échelle&nbsp;·&nbsp;Équidistance 100 m</span>
     <div class="scale-bar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <span>0&nbsp;———&nbsp;1&nbsp;km</span>
+    <span id="scale-text">0&nbsp;———&nbsp;1&nbsp;km</span>
   </div>
+
+  <aside id="summit-panel" aria-label="Fiche du sommet" aria-hidden="true" inert></aside>
 </section>
 
 <section id="projects">
   <div class="section-head">
-    <h2 class="section-title"><span class="idx">§ 01</span>Relevé des projets</h2>
+    <h2 class="section-title"><span class="idx">§ 01</span>Légende de la carte</h2>
     <span class="section-sub" id="projects-sub">Chargement du levé…</span>
   </div>
-  <div class="cards-grid featured-grid">
-    <div class="card-wrap">
-      <a class="card" href="https://kazafk.github.io/MgtTree/" target="_blank" rel="noopener noreferrer">
-        <div class="card-stripe" style="background:linear-gradient(90deg, var(--terracotta), var(--rust))"></div>
-        <div class="card-body">
-          <div class="card-plot">Parcelle spéciale · Projet phare</div>
-          <h3 class="card-title">MgtTree — Généalogie du management</h3>
-          <p class="card-desc">Arbre filial interactif des écoles de pensée en management et carte de leurs origines géographiques — style herbier scientifique.</p>
-          <div class="card-links">
-            <span class="card-link primary">Découvrir →</span>
-          </div>
-        </div>
-        <div class="card-glare"></div>
-      </a>
-    </div>
-  </div>
-  <div id="cards-grid" class="cards-grid"></div>
+  <div id="legend"></div>
 </section>
 
 <footer id="footer">
@@ -550,199 +670,6 @@ a.card { color: inherit; text-decoration: none; cursor: pointer; }
 </footer>
 
 <script>
-/* ================================================================
-   FOND TOPOGRAPHIQUE ANIMÉ — champ scalaire + marching squares
-   ================================================================ */
-(function topo() {
-  const canvas = document.getElementById('topo-canvas');
-  const ctx = canvas.getContext('2d');
-  const hero = document.getElementById('hero');
-
-  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const CELL = 26;          // taille d'une cellule de grille (px)
-  let cols = 0, rows = 0;
-  let field = [];           // valeurs du champ
-
-  // Sommets mobiles (collines) qui dérivent lentement
-  const PEAKS = [];
-  function seedPeaks() {
-    PEAKS.length = 0;
-    const n = 5;
-    for (let i = 0; i < n; i++) {
-      PEAKS.push({
-        x: Math.random(), y: Math.random(),
-        amp: 0.6 + Math.random() * 0.9,
-        r:  0.16 + Math.random() * 0.22,
-        sx: (Math.random() - 0.5) * 0.018,
-        sy: (Math.random() - 0.5) * 0.018,
-        ph: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-
-  function resize() {
-    W = hero.offsetWidth; H = hero.offsetHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.ceil(W / CELL) + 1;
-    rows = Math.ceil(H / CELL) + 1;
-  }
-
-  // Palette terre cuite / pierre pour les contours
-  const ROCK = '142,59,28';     // --rust
-  const STONE = '90,58,35';     // --stone
-
-  // Échelle altimétrique : l'équidistance entre courbes (0.12 en unité de
-  // champ) vaut 50 m → toute altitude affichée est calculée depuis le champ.
-  const ISO_STEP = 0.12;
-  const M_PER_UNIT = 50 / ISO_STEP;   // ≈ 416,7 m par unité de champ
-  let curT = 0;
-
-  // Valeur continue du champ en un point normalisé (même formule que la grille,
-  // donc parfaitement cohérente avec les courbes de niveau tracées).
-  function fieldValue(nx, ny) {
-    let v = 0;
-    for (const p of PEAKS) {
-      const dx = nx - p.cx, dy = ny - p.cy;
-      v += p.amp * Math.exp(-(dx * dx + dy * dy) / (2 * p.r * p.r));
-    }
-    v += 0.18 * Math.sin(nx * 7 + curT * 0.4) * Math.cos(ny * 6 - curT * 0.3);
-    return v;
-  }
-
-  // Altitude (m) correspondant à une valeur de champ.
-  function fieldToAlt(v) { return Math.round(v * M_PER_UNIT / 10) * 10; }
-
-  function computeField(t) {
-    curT = t;
-    for (const p of PEAKS) {
-      p.cx = 0.5 + (p.x - 0.5) + Math.sin(t * 0.3 + p.ph) * 0.06 + p.sx * t * 6;
-      p.cy = 0.5 + (p.y - 0.5) + Math.cos(t * 0.26 + p.ph) * 0.06 + p.sy * t * 6;
-      // garder dans le cadre en repliant
-      p.cx = ((p.cx % 1) + 1) % 1;
-      p.cy = ((p.cy % 1) + 1) % 1;
-    }
-    field = new Array(cols * rows);
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++) {
-        field[j * cols + i] = fieldValue(i / (cols - 1), j / (rows - 1));
-      }
-    }
-  }
-
-  // Interpolation linéaire d'un point de contour sur une arête
-  function lerp(a, b, va, vb, iso) {
-    const d = (vb - va);
-    const m = Math.abs(d) < 1e-6 ? 0.5 : (iso - va) / d;
-    return [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m];
-  }
-
-  function drawContours(iso, index) {
-    ctx.beginPath();
-    for (let j = 0; j < rows - 1; j++) {
-      for (let i = 0; i < cols - 1; i++) {
-        const x0 = i * CELL, y0 = j * CELL, x1 = x0 + CELL, y1 = y0 + CELL;
-        const tl = field[j * cols + i];
-        const tr = field[j * cols + i + 1];
-        const br = field[(j + 1) * cols + i + 1];
-        const bl = field[(j + 1) * cols + i];
-        let c = 0;
-        if (tl > iso) c |= 8;
-        if (tr > iso) c |= 4;
-        if (br > iso) c |= 2;
-        if (bl > iso) c |= 1;
-        if (c === 0 || c === 15) continue;
-
-        const T = [[x0, y0], [x1, y0]];
-        const R = [[x1, y0], [x1, y1]];
-        const B = [[x0, y1], [x1, y1]];
-        const L = [[x0, y0], [x0, y1]];
-        const pT = () => lerp(T[0], T[1], tl, tr, iso);
-        const pR = () => lerp(R[0], R[1], tr, br, iso);
-        const pB = () => lerp(B[0], B[1], bl, br, iso);
-        const pL = () => lerp(L[0], L[1], tl, bl, iso);
-
-        let segs = [];
-        switch (c) {
-          case 1: case 14: segs = [[pL(), pB()]]; break;
-          case 2: case 13: segs = [[pB(), pR()]]; break;
-          case 3: case 12: segs = [[pL(), pR()]]; break;
-          case 4: case 11: segs = [[pT(), pR()]]; break;
-          case 6: case 9:  segs = [[pT(), pB()]]; break;
-          case 7: case 8:  segs = [[pL(), pT()]]; break;
-          case 5:          segs = [[pL(), pT()], [pB(), pR()]]; break;
-          case 10:         segs = [[pL(), pB()], [pT(), pR()]]; break;
-        }
-        for (const s of segs) {
-          ctx.moveTo(s[0][0], s[0][1]);
-          ctx.lineTo(s[1][0], s[1][1]);
-        }
-      }
-    }
-    const major = index % 4 === 0;
-    ctx.lineWidth = major ? 1.5 : 0.8;
-    ctx.strokeStyle = `rgba(${major ? ROCK : STONE},${major ? 0.42 : 0.24})`;
-    ctx.stroke();
-  }
-
-  function drawGrid() {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(90,58,35,0.10)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 6]);
-    const step = 130;
-    for (let x = step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-    ctx.restore();
-  }
-
-  // Repères de nivellement "+" sur les sommets
-  function drawBenchmarks() {
-    ctx.save();
-    ctx.strokeStyle = `rgba(${ROCK},0.55)`;
-    ctx.fillStyle = `rgba(${ROCK},0.7)`;
-    ctx.lineWidth = 1.2;
-    ctx.font = '9px "JetBrains Mono", monospace';
-    for (const p of PEAKS) {
-      if (p.amp < 0.9) continue;
-      const x = p.cx * W, y = p.cy * H, s = 5;
-      ctx.beginPath();
-      ctx.moveTo(x - s, y); ctx.lineTo(x + s, y);
-      ctx.moveTo(x, y - s); ctx.lineTo(x, y + s);
-      ctx.stroke();
-      // altitude échantillonnée à la position exacte de la croix
-      ctx.fillText(fieldToAlt(fieldValue(p.cx, p.cy)) + ' m', x + 8, y - 4);
-    }
-    ctx.restore();
-  }
-
-  const ISO = [];
-  for (let k = 0; k < 14; k++) ISO.push(0.18 + k * 0.12);
-
-  let t = 0, raf, last = 0;
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    if (now - last < 33) return;     // ~30 fps
-    last = now;
-    t += 0.006;
-    ctx.clearRect(0, 0, W, H);
-    drawGrid();
-    computeField(t);
-    ISO.forEach((iso, i) => drawContours(iso, i));
-    drawBenchmarks();
-  }
-
-  function start() { seedPeaks(); resize(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
-  window.addEventListener('resize', () => { resize(); });
-  // pause hors-écran pour économiser la batterie
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelAnimationFrame(raf);
-    else raf = requestAnimationFrame(frame);
-  });
-  start();
-})();
-
 /* ================================================================
    EN-TÊTE — défilé des sommets de France les plus proéminents
    Source : Wikipédia « Liste des sommets de France les plus
@@ -836,10 +763,12 @@ a.card { color: inherit; text-decoration: none; cursor: pointer; }
   setInterval(show, 3800);
 })();
 
+
 /* ================================================================
-   API GITHUB — récupération dynamique des repos
+   DONNÉES — dépôts GitHub, massifs et descriptions
    ================================================================ */
 const GITHUB_USERNAME = 'Kazafk';
+const PAGES_HOST = GITHUB_USERNAME.toLowerCase() + '.github.io';
 
 const LANG_COLORS = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
@@ -850,14 +779,52 @@ const LANG_COLORS = {
 };
 function langColor(l) { return LANG_COLORS[l] || '#B5532A'; }
 
-const REPO_META = {
-  'Kazafk.github.io': { desc: 'Portfolio GitHub — relevé topographique des projets, courbes de niveau animées en canvas + API GitHub.' },
-  'cobol-cartography': { desc: 'Extension VS Code : cartographie COBOL par IA — graphe de dépendances, analyse statique, RAG.' },
-  'sca-water-map': { desc: 'Cartographie interactive des zones hydriques — visualisation géographique en JavaScript.' },
-  'mmia4': { desc: "Portail d'informations MM — documentation et ressources partagées." },
-  'animated-octo-happiness': { desc: 'Animations TypeScript — expériences interactives et visuelles.' },
+/* Massifs : familles de projets. (u, v) = centre normalisé sur la carte. */
+const MASSIFS = {
+  eaux:     { name: 'Massif des Eaux',     u: 0.27, v: 0.30, color: '#6F8C86' },
+  societes: { name: 'Chaîne des Sociétés', u: 0.73, v: 0.27, color: '#8E3B1C' },
+  jeux:     { name: 'Crête des Jeux',      u: 0.30, v: 0.74, color: '#B5532A' },
+  outils:   { name: 'Plateau des Outils',  u: 0.75, v: 0.73, color: '#5A3A23' },
 };
-function getRepoDesc(repo) { return REPO_META[repo.name]?.desc || repo.description || null; }
+const DEFAULT_MASSIF = 'outils';
+
+/* Par dépôt : massif de rattachement + description FR (remplace celle de GitHub). */
+const REPO_META = {
+  'Quali-eau':               { massif: 'eaux', desc: "Qualité de l'eau du robinet en France, pour la boisson et la cosmétique — données SISE-Eaux / Hub'eau." },
+  'pesticides-water-map':    { massif: 'eaux', desc: "Carte des pesticides dans l'eau du robinet, commune par commune : conformité réglementaire et empreinte moléculaire." },
+  'sca-water-map':           { massif: 'eaux', desc: 'Cartographie interactive des zones hydriques — visualisation géographique.' },
+  'desassemblee':            { massif: 'societes', desc: "Positionnement gauche-droite des partis français : ACP sur les votes de l'Assemblée nationale, calibrée CHES." },
+  'france-social-map':       { massif: 'societes', desc: 'Carte bivariée criminalité × social, à la maille des communes françaises.' },
+  'MgtTree':                 { massif: 'societes', desc: 'Arbre généalogique interactif des écoles de pensée en management et carte de leurs origines — style herbier scientifique.' },
+  'mikanomimic':             { massif: 'jeux', desc: 'Mini-jeu incrémental de fan inspiré de la scène du mimic de Frieren. Un seul fichier HTML.' },
+  'conclu-sav-simulator':    { massif: 'jeux', desc: 'CONCLU ! — visual novel comique façon Ace Attorney : vous êtes commercial en assurance, au téléphone.' },
+  'decroche':                { massif: 'jeux', desc: "Jeu de vente par téléphone au cabinet d'assurances du Phénix : découverte, reformulation, carnet d'indices et closing." },
+  'cobol-cartography':       { massif: 'outils', desc: 'Extension VS Code : cartographie COBOL par IA — graphe de dépendances, analyse statique, RAG.' },
+  'Kazafk.github.io':        { massif: 'outils', desc: 'Ce portfolio — la carte que vous êtes en train de parcourir.' },
+  'mmia4':                   { massif: 'outils', desc: "Portail d'informations MM — documentation et ressources partagées." },
+  'animated-octo-happiness': { massif: 'outils', desc: 'Animations TypeScript — expériences interactives et visuelles.' },
+};
+
+/* Instantané de secours, utilisé si l'API GitHub est indisponible. */
+const SNAPSHOT = [
+  ['sca-water-map', 'Python', 35409, '2026-12-07', 1],
+  ['desassemblee', 'Python', 594, '2026-12-07', 1],
+  ['Quali-eau', 'Python', 5039, '2026-12-06', 1],
+  ['Kazafk.github.io', 'HTML', 2747, '2026-12-05', 1],
+  ['pesticides-water-map', 'JavaScript', 8076, '2026-12-01', 1],
+  ['mikanomimic', 'HTML', 1873, '2026-11-30', 1],
+  ['conclu-sav-simulator', 'JavaScript', 77, '2026-08-29', 1],
+  ['decroche', 'TypeScript', 165, '2026-08-29', 1],
+  ['MgtTree', 'JavaScript', 99, '2026-08-03', 1],
+  ['france-social-map', 'JavaScript', 2581, '2026-06-13', 1],
+  ['cobol-cartography', 'Python', 131, '2026-06-12', 0],
+  ['animated-octo-happiness', 'TypeScript', 1287, '2026-05-25', 1],
+  ['mmia4', 'HTML', 93, '2026-05-25', 1],
+].map(([name, language, size, pushed, pages]) => ({
+  name, language, size, pushed_at: pushed + 'T12:00:00Z', has_pages: !!pages,
+  homepage: null, description: null, stargazers_count: 0,
+  html_url: `https://github.com/${GITHUB_USERNAME}/${name}`,
+}));
 
 function timeAgo(dateStr) {
   const date = new Date(dateStr);
@@ -869,117 +836,495 @@ function timeAgo(dateStr) {
   if (days < 365) return `il y a ${Math.floor(days / 30)} mois`;
   return `il y a ${Math.floor(days / 365)} an${Math.floor(days / 365) > 1 ? 's' : ''}`;
 }
-
 function safeUrl(raw) {
   try { const u = new URL(raw); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null; }
   catch { return null; }
 }
 function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str ?? ''; return d.innerHTML; }
+const fmtAlt = (m) => m.toLocaleString('fr-FR') + ' m';
 
-async function fetchRepos() {
-  const res = await fetch(
-    `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100&type=public`
-  );
-  if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
-  const repos = await res.json();
-  return repos.filter(r => !r.fork)
-    .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)));
+function repoDesc(repo) { return REPO_META[repo.name]?.desc || repo.description || null; }
+function repoMassif(repo) { const k = REPO_META[repo.name]?.massif; return MASSIFS[k] ? k : DEFAULT_MASSIF; }
+function repoDemo(repo) {
+  const isRoot = repo.name.toLowerCase() === PAGES_HOST;
+  const raw = repo.homepage || (repo.has_pages ? `https://${PAGES_HOST}/${isRoot ? '' : repo.name + '/'}` : null);
+  return raw ? safeUrl(raw) : null;
+}
+/* Aperçu intégré : uniquement nos propres GitHub Pages, jamais la page elle-même. */
+function canEmbed(repo, url) {
+  if (!url || repo.name.toLowerCase() === PAGES_HOST) return false;
+  try { return new URL(url).hostname === PAGES_HOST; } catch { return false; }
 }
 
-function renderCards(repos) {
-  if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.getAll().forEach(t => t.kill());
-  const grid = document.getElementById('cards-grid');
-  grid.innerHTML = '';
+const CACHE_KEY = 'kz-repos-v1', CACHE_TTL = 3600e3;
+async function loadRepos() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+    if (c && Date.now() - c.t < CACHE_TTL && Array.isArray(c.data)) return { repos: c.data, live: true };
+  } catch { /* cache illisible : on l'ignore */ }
+  try {
+    const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100&type=public`);
+    if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
+    const repos = (await res.json()).filter(r => !r.fork).map(r => ({
+      name: r.name, description: r.description, language: r.language, size: r.size,
+      pushed_at: r.pushed_at, has_pages: r.has_pages, homepage: r.homepage,
+      html_url: r.html_url, stargazers_count: r.stargazers_count,
+    }));
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data: repos })); } catch { /* stockage refusé */ }
+    return { repos, live: true };
+  } catch (err) {
+    console.warn('API GitHub indisponible, instantané de secours utilisé.', err);
+    return { repos: SNAPSHOT, live: false };
+  }
+}
 
-  if (!repos.length) {
-    grid.innerHTML = '<p class="empty-msg">&#9650; Aucun relevé disponible pour le moment.</p>';
-    return;
+/* ================================================================
+   CARTE INTERACTIVE — chaque projet est un sommet
+   Champ scalaire = somme de gaussiennes (sommets + socles de massif)
+   + ondulation + relief soulevé par le curseur. Tracé : marching squares.
+   Unités : 1 unité de carte = 10 m ; équidistance des courbes = 100 m.
+   ================================================================ */
+const MapView = (function () {
+  const hero = document.getElementById('hero');
+  const canvas = document.getElementById('topo-canvas');
+  const ctx = canvas.getContext('2d');
+  const markersEl = document.getElementById('map-markers');
+  const scaleText = document.getElementById('scale-text');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const CELL = 20;
+  const ISO_STEP = 0.12;
+  const M_PER_UNIT = 100 / ISO_STEP;
+  const ISO = []; for (let k = 0; k < 20; k++) ISO.push(0.2 + k * ISO_STEP);
+  const ROCK = '142,59,28', STONE = '90,58,35';
+
+  let W = 0, H = 0, cols = 0, rows = 0, field = new Float32Array(0);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let WW = 1200, WH = 800;                 // dimensions de la carte (unités)
+  const cam = { x: 600, y: 400, z: 1 };    // point visé + zoom
+  const center = { x: 0, y: 0 };           // où le point visé tombe à l'écran
+  let fitZ = 1, userMoved = false, anim = null;
+  let peaks = [], bases = [], selected = null, panelOpen = false;
+  const ptr = { sx: 0, sy: 0, a: 0, target: 0 };
+  let t = 0, raf = 0, last = 0, visible = true, lastScale = '';
+
+  const isMobile = () => W <= 760;
+  /* Zone de l'écran laissée libre pour la carte (hors titre et fiche). */
+  function safeRect() {
+    if (isMobile()) {
+      return panelOpen ? { x0: 16, x1: W - 16, y0: 40, y1: H * 0.42 }
+                       : { x0: 16, x1: W - 16, y0: Math.max(H * 0.44, 300), y1: H - 70 };
+    }
+    // écran étroit + fiche ouverte : le titre s'efface, la carte prend sa place
+    if (panelOpen && W < 1180) return { x0: 40, x1: W - 480, y0: 60, y1: H - 80 };
+    return { x0: Math.min(W * 0.46, 680), x1: W - (panelOpen ? 480 : 50), y0: 60, y1: H - 80 };
+  }
+  function targetCenter() { const r = safeRect(); return { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 }; }
+  function computeFit() {
+    const r = safeRect();
+    fitZ = Math.max(0.15, Math.min((r.x1 - r.x0) / WW, (r.y1 - r.y0) / WH));
+  }
+  const w2s = (wx, wy) => [(wx - cam.x) * cam.z + center.x, (wy - cam.y) * cam.z + center.y];
+  const s2w = (sx, sy) => [(sx - center.x) / cam.z + cam.x, (sy - center.y) / cam.z + cam.y];
+  function clampCam() {
+    cam.z = Math.min(fitZ * 5, Math.max(fitZ * 0.8, cam.z));
+    cam.x = Math.min(WW, Math.max(0, cam.x));
+    cam.y = Math.min(WH, Math.max(0, cam.y));
   }
 
-  repos.forEach((repo, n) => {
-    const color = langColor(repo.language);
-    const desc = getRepoDesc(repo);
-    const ghUrl = safeUrl(repo.html_url) || '#';
-    const demoRaw = repo.homepage || (repo.has_pages ? `https://${GITHUB_USERNAME.toLowerCase()}.github.io/${repo.name}` : null);
-    const demoUrl = demoRaw ? safeUrl(demoRaw) : null;
-    const plot = String(n + 1).padStart(2, '0');
+  function resize() {
+    W = hero.offsetWidth; H = hero.offsetHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 1;
+    field = new Float32Array(cols * rows);
+    const wasPortrait = WW < WH, portrait = isMobile() && H > W;
+    if (portrait !== wasPortrait) { [WW, WH] = portrait ? [800, 1200] : [1200, 800]; layout(); userMoved = false; }
+    computeFit();
+    if (!userMoved && !selected) { cam.x = WW / 2; cam.y = WH / 2; cam.z = fitZ; }
+    clampCam();
+    const c = targetCenter(); center.x = c.x; center.y = c.y;
+  }
 
-    const wrap = document.createElement('div');
-    wrap.className = 'card-wrap';
-    wrap.innerHTML = `
-      <article class="card">
-        <div class="card-stripe" style="background:linear-gradient(90deg, var(--terracotta), ${color})"></div>
-        <div class="card-body">
-          <div class="card-plot">Parcelle ${plot} · ${repo.language ? escapeHTML(repo.language) : 'N/D'}</div>
-          <h3 class="card-title">${escapeHTML(repo.name)}</h3>
-          <p class="card-desc ${desc ? '' : 'empty'}">${desc ? escapeHTML(desc) : 'Sans description.'}</p>
-          ${(repo.topics && repo.topics.length) ? `<div class="card-topics">${repo.topics.slice(0,4).map(tp => `<span class="topic-chip">${escapeHTML(tp)}</span>`).join('')}</div>` : ''}
-          <div class="card-meta">
-            ${repo.language ? `<span class="lang-badge"><span class="lang-dot" style="background:${color}"></span>${escapeHTML(repo.language)}</span>` : ''}
-            <span class="card-stat">★ <b>${repo.stargazers_count}</b></span>
-            <span class="card-stat">⑂ <b>${repo.forks_count}</b></span>
-            <span class="card-stat">${timeAgo(repo.updated_at)}</span>
-          </div>
-          <div class="card-links">
-            <a class="card-link primary" href="${ghUrl}" target="_blank" rel="noopener noreferrer">Code →</a>
-            ${demoUrl ? `<a class="card-link ghost" href="${demoUrl}" target="_blank" rel="noopener noreferrer">Démo ↗</a>` : ''}
-          </div>
-        </div>
-        <div class="card-glare"></div>
-      </article>
-    `;
-    grid.appendChild(wrap);
+  /* Place les sommets : le plus haut au cœur du massif, les autres en spirale. */
+  function layout() {
+    const portrait = WW < WH;
+    bases = [];
+    Object.entries(MASSIFS).forEach(([key, m], mi) => {
+      const group = peaks.filter(p => p.massif === key).sort((a, b) => b.amp - a.amp);
+      if (!group.length) return;
+      const mx = (portrait ? m.v : m.u) * WW, my = (portrait ? m.u : m.v) * WH;
+      // étiquette au-dessus des massifs du haut, au-dessous de ceux du bas
+      bases.push({ x: mx, y: my, amp: 0.34, r: 150, name: m.name, ly: my > WH / 2 ? 175 : -150 });
+      group.forEach((p, k) => {
+        const ang = k * 2.39996 + mi * 1.3, d = k === 0 ? 0 : 58 + 50 * Math.sqrt(k);
+        p.x = mx + Math.cos(ang) * d; p.y = my + Math.sin(ang) * d * 0.9;
+      });
+    });
+    peaks.forEach(p => { p.alt = Math.round(staticField(p.x, p.y) * M_PER_UNIT / 10) * 10; });
+    peaks.forEach(p => { if (p.altEl) p.altEl.textContent = fmtAlt(p.alt); });
+  }
+
+  /* Relief permanent (sans ondulation ni curseur) : sert aux altitudes affichées. */
+  function staticField(wx, wy) {
+    let v = 0;
+    for (const b of bases) { const dx = wx - b.x, dy = wy - b.y; v += b.amp * Math.exp(-(dx * dx + dy * dy) / (2 * b.r * b.r)); }
+    for (const p of peaks) { const dx = wx - p.x, dy = wy - p.y; v += p.amp * Math.exp(-(dx * dx + dy * dy) / (2 * p.r * p.r)); }
+    return v;
+  }
+
+  function computeField() {
+    const [cwx, cwy] = s2w(ptr.sx, ptr.sy);
+    const cr = 80 / cam.z, c2 = 2 * cr * cr, ca = ptr.a * 0.34;
+    for (let j = 0; j < rows; j++) {
+      const wy = (j * CELL - center.y) / cam.z + cam.y;
+      for (let i = 0; i < cols; i++) {
+        const wx = (i * CELL - center.x) / cam.z + cam.x;
+        let v = staticField(wx, wy);
+        v += 0.13 * Math.sin(wx * 0.011 + t * 0.4) * Math.cos(wy * 0.012 - t * 0.3);
+        if (ca > 0.003) { const dx = wx - cwx, dy = wy - cwy; v += ca * Math.exp(-(dx * dx + dy * dy) / c2); }
+        field[j * cols + i] = v;
+      }
+    }
+  }
+
+  function drawContours(iso, index) {
+    ctx.beginPath();
+    for (let j = 0; j < rows - 1; j++) {
+      for (let i = 0; i < cols - 1; i++) {
+        const tl = field[j * cols + i], tr = field[j * cols + i + 1];
+        const br = field[(j + 1) * cols + i + 1], bl = field[(j + 1) * cols + i];
+        let c = 0;
+        if (tl > iso) c |= 8; if (tr > iso) c |= 4; if (br > iso) c |= 2; if (bl > iso) c |= 1;
+        if (c === 0 || c === 15) continue;
+        const x0 = i * CELL, y0 = j * CELL, x1 = x0 + CELL, y1 = y0 + CELL;
+        const f = (a, b) => { const d = b - a; return Math.abs(d) < 1e-6 ? 0.5 : (iso - a) / d; };
+        const tx = x0 + CELL * f(tl, tr), ry = y0 + CELL * f(tr, br);
+        const bx = x0 + CELL * f(bl, br), ly = y0 + CELL * f(tl, bl);
+        const seg = (ax, ay, bx2, by2) => { ctx.moveTo(ax, ay); ctx.lineTo(bx2, by2); };
+        switch (c) {
+          case 1: case 14: seg(x0, ly, bx, y1); break;
+          case 2: case 13: seg(bx, y1, x1, ry); break;
+          case 3: case 12: seg(x0, ly, x1, ry); break;
+          case 4: case 11: seg(tx, y0, x1, ry); break;
+          case 6: case 9:  seg(tx, y0, bx, y1); break;
+          case 7: case 8:  seg(x0, ly, tx, y0); break;
+          case 5:  seg(x0, ly, tx, y0); seg(bx, y1, x1, ry); break;
+          case 10: seg(x0, ly, bx, y1); seg(tx, y0, x1, ry); break;
+        }
+      }
+    }
+    const major = index % 4 === 0;
+    ctx.lineWidth = major ? 1.5 : 0.8;
+    ctx.strokeStyle = `rgba(${major ? ROCK : STONE},${major ? 0.42 : 0.24})`;
+    ctx.stroke();
+  }
+
+  /* Carroyage kilométrique, ancré à la carte (il suit le déplacement). */
+  function drawGrid() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(90,58,35,0.10)'; ctx.lineWidth = 1; ctx.setLineDash([2, 6]);
+    const step = 100, [wx0, wy0] = s2w(0, 0), [wx1, wy1] = s2w(W, H);
+    for (let x = Math.ceil(wx0 / step) * step; x < wx1; x += step) {
+      const sx = w2s(x, 0)[0]; ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); ctx.stroke();
+    }
+    for (let y = Math.ceil(wy0 / step) * step; y < wy1; y += step) {
+      const sy = w2s(0, y)[1]; ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(W, sy); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawLabels() {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(${STONE},0.62)`;
+    const small = isMobile();
+    const size = Math.max(small ? 9.5 : 11, Math.min(22, (small ? 9.5 : 13) * (cam.z / fitZ) ** 0.6));
+    ctx.font = `italic 500 ${size}px Fraunces, Georgia, serif`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = small ? '0.08em' : '0.22em';
+    for (const b of bases) {
+      const [sx, sy] = w2s(b.x, b.y + b.ly);
+      ctx.fillText(b.name.toUpperCase(), sx, sy);
+    }
+    ctx.restore();
+    if (selected) {
+      const [sx, sy] = w2s(selected.x, selected.y);
+      ctx.save();
+      ctx.strokeStyle = `rgba(${ROCK},0.75)`; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(sx, sy, 20 + (reduce ? 0 : Math.sin(t * 6) * 2), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function placeMarkers() {
+    for (const p of peaks) {
+      const [sx, sy] = w2s(p.x, p.y);
+      p.el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-13px,-50%)`;
+    }
+    markersEl.classList.toggle('zoomed', cam.z > fitZ * 1.7);
+    const km = (156 / cam.z) * 10 / 1000;
+    const txt = `0 ——— ${km.toFixed(1).replace('.', ',')} km`;
+    if (txt !== lastScale && scaleText) { scaleText.textContent = txt; lastScale = txt; }
+  }
+
+  function stepCamera(now) {
+    if (anim) {
+      const k = Math.min(1, (now - anim.t0) / anim.dur);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      cam.x = anim.x0 + (anim.x1 - anim.x0) * e;
+      cam.y = anim.y0 + (anim.y1 - anim.y0) * e;
+      cam.z = Math.exp(Math.log(anim.z0) + (Math.log(anim.z1) - Math.log(anim.z0)) * e);
+      if (k >= 1) anim = null;
+    }
+    const c = targetCenter(), s = reduce ? 1 : 0.14;
+    center.x += (c.x - center.x) * s; center.y += (c.y - center.y) * s;
+    ptr.a += (ptr.target - ptr.a) * 0.12;
+  }
+
+  function flyTo(x, y, z, dur = 950) {
+    if (reduce) { cam.x = x; cam.y = y; cam.z = z; clampCam(); anim = null; return; }
+    anim = { x0: cam.x, y0: cam.y, z0: cam.z, x1: x, y1: y, z1: z, t0: performance.now(), dur };
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!visible || now - last < 33) return;
+    last = now;
+    if (!reduce) t += 0.006;
+    stepCamera(now);
+    ctx.clearRect(0, 0, W, H);
+    drawGrid();
+    computeField();
+    for (let i = 0; i < ISO.length; i++) drawContours(ISO[i], i);
+    drawLabels();
+    placeMarkers();
+  }
+
+  /* ── Interactions : glisser, zoomer, soulever le relief ── */
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y };
+    anim = null; canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    ptr.sx = e.clientX - r.left; ptr.sy = e.clientY - r.top; ptr.target = 1;
+    if (!drag || drag.id !== e.pointerId) return;
+    cam.x = drag.cx - (e.clientX - drag.sx) / cam.z;
+    cam.y = drag.cy - (e.clientY - drag.sy) / cam.z;
+    userMoved = true; clampCam();
+  });
+  const endDrag = () => { drag = null; canvas.classList.remove('dragging'); };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', () => { endDrag(); ptr.target = 0; });
+  canvas.addEventListener('pointerleave', () => { ptr.target = 0; });
+
+  function zoomAt(factor, sx, sy, animated) {
+    const [wx, wy] = s2w(sx, sy);
+    const z = Math.min(fitZ * 5, Math.max(fitZ * 0.8, cam.z * factor));
+    const nx = wx - (sx - center.x) / z, ny = wy - (sy - center.y) / z;
+    userMoved = true;
+    if (animated) flyTo(Math.min(WW, Math.max(0, nx)), Math.min(WH, Math.max(0, ny)), z, 350);
+    else { cam.x = nx; cam.y = ny; cam.z = z; clampCam(); }
+  }
+  canvas.addEventListener('wheel', e => {          // Ctrl + molette (ou pincement au pavé tactile)
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top, false);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', e => {
+    const r = canvas.getBoundingClientRect();
+    zoomAt(1.7, e.clientX - r.left, e.clientY - r.top, true);
   });
 
-  attachTilt();
+  function reset() {
+    userMoved = false; computeFit();
+    flyTo(WW / 2, WH / 2, fitZ, 700);
+  }
+  function zoomBy(f) { zoomAt(f, center.x, center.y, true); }
 
-  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    document.querySelectorAll('.card-wrap').forEach((wrap, i) => {
-      gsap.fromTo(wrap,
-        { opacity: 0, y: 34 },
+  /* ── API publique ── */
+  let onSelect = () => {};
+  function setData(repos) {
+    markersEl.innerHTML = '';
+    peaks = repos.map(repo => {
+      const days = Math.max(0, (Date.now() - new Date(repo.pushed_at)) / 86400000) || 0;
+      const sizeS = Math.min(1, Math.log10((repo.size || 0) + 1) / 4.6);
+      const massif = repoMassif(repo);
+      const p = {
+        repo, massif, x: 0, y: 0, alt: 0,
+        amp: 0.7 + 0.6 * sizeS + 0.5 * Math.exp(-days / 260),   // altitude = taille + activité récente
+        r: 46 + 26 * sizeS,
+      };
+      const el = document.createElement('button');
+      el.type = 'button'; el.className = 'mk';
+      el.style.setProperty('--mk', MASSIFS[massif].color);
+      el.innerHTML = `<span class="mk-tri" aria-hidden="true">▲</span><span class="mk-label"><b>${escapeHTML(repo.name)}</b><i></i></span>`;
+      el.addEventListener('click', () => select(p));
+      p.el = el; p.altEl = el.querySelector('i');
+      markersEl.appendChild(el);
+      return p;
+    });
+    layout();
+    peaks.forEach(p => p.el.setAttribute('aria-label', `${p.repo.name}, ${MASSIFS[p.massif].name}, ${fmtAlt(p.alt)} — ouvrir la fiche`));
+    resize();
+    return peaks.slice().sort((a, b) => b.alt - a.alt);
+  }
+  function select(p) {
+    if (selected) selected.el.classList.remove('sel');
+    selected = p; panelOpen = !!p;
+    hero.classList.toggle('panel-open', panelOpen);
+    computeFit();
+    if (p) {
+      p.el.classList.add('sel');
+      flyTo(p.x, p.y, Math.max(cam.z, fitZ * 2.3));
+    } else if (!userMoved) reset();
+    onSelect(p);
+  }
+
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
+  document.addEventListener('visibilitychange', () => {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) raf = requestAnimationFrame(frame);
+  });
+  window.addEventListener('resize', resize);
+  resize();
+  raf = requestAnimationFrame(frame);
+
+  return {
+    setData, select, reset, zoomBy,
+    byName: (n) => peaks.find(p => p.repo.name === n),
+    set onSelect(fn) { onSelect = fn; },
+  };
+})();
+
+/* ================================================================
+   INTERFACE — fiche du sommet, légende des massifs, commandes
+   ================================================================ */
+const hero = document.getElementById('hero');
+const panel = document.getElementById('summit-panel');
+let ranked = [];      // sommets triés par altitude décroissante
+let lastFocus = null;
+
+function renderPanel(p) {
+  if (!p) {
+    panel.setAttribute('aria-hidden', 'true'); panel.inert = true;
+    const f = panel.querySelector('iframe'); if (f) f.remove();
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    return;
+  }
+  const { repo } = p, m = MASSIFS[p.massif];
+  const desc = repoDesc(repo), demo = repoDemo(repo), gh = safeUrl(repo.html_url) || '#';
+  const rank = ranked.indexOf(p) + 1;
+  panel.innerHTML = `
+    <button type="button" class="panel-close" aria-label="Fermer la fiche">✕</button>
+    <div class="card-plot">${escapeHTML(m.name)} · Sommet ${String(rank).padStart(2, '0')} / ${ranked.length}</div>
+    <h3 class="panel-title" tabindex="-1">${escapeHTML(repo.name)}</h3>
+    <div class="panel-meta">
+      <span><b>▲ ${fmtAlt(p.alt)}</b></span>
+      ${repo.language ? `<span class="lang-badge"><span class="lang-dot" style="background:${langColor(repo.language)}"></span>${escapeHTML(repo.language)}</span>` : ''}
+      <span>${timeAgo(repo.pushed_at)}</span>
+    </div>
+    <p class="panel-desc ${desc ? '' : 'empty'}">${desc ? escapeHTML(desc) : 'Sans description.'}</p>
+    ${canEmbed(repo, demo) ? `<div class="panel-preview"><iframe src="${demo}" title="Aperçu de ${escapeHTML(repo.name)}"></iframe></div>` : ''}
+    <div class="card-links">
+      ${demo ? `<a class="card-link primary" href="${demo}" target="_blank" rel="noopener noreferrer">Ouvrir la démo ↗</a>` : ''}
+      <a class="card-link ${demo ? 'ghost' : 'primary'}" href="${gh}" target="_blank" rel="noopener noreferrer">Code →</a>
+      <button type="button" class="card-link ghost panel-next">Sommet suivant ▲</button>
+    </div>`;
+  panel.setAttribute('aria-hidden', 'false'); panel.inert = false;
+  panel.querySelector('.panel-close').addEventListener('click', () => MapView.select(null));
+  panel.querySelector('.panel-next').addEventListener('click', () => {
+    MapView.select(ranked[(ranked.indexOf(p) + 1) % ranked.length]);
+  });
+  panel.scrollTop = 0;
+  panel.querySelector('.panel-title').focus({ preventScroll: true });
+}
+MapView.onSelect = (p) => {
+  if (p && !panel.contains(document.activeElement)) lastFocus = document.activeElement;
+  renderPanel(p);
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && hero.classList.contains('panel-open')) MapView.select(null); });
+document.getElementById('map-zoom-in').addEventListener('click', () => MapView.zoomBy(1.6));
+document.getElementById('map-zoom-out').addEventListener('click', () => MapView.zoomBy(1 / 1.6));
+document.getElementById('map-reset').addEventListener('click', () => { MapView.select(null); MapView.reset(); });
+
+/* Légende : les mêmes projets en liste, regroupés par massif (repli clavier / mobile). */
+function renderLegend() {
+  const root = document.getElementById('legend');
+  root.innerHTML = '';
+  Object.entries(MASSIFS).forEach(([key, m]) => {
+    const group = ranked.filter(p => p.massif === key);
+    if (!group.length) return;
+    const head = document.createElement('h3');
+    head.className = 'massif-head';
+    head.innerHTML = `<span class="massif-dot" style="background:${m.color}"></span>${escapeHTML(m.name)}<span class="massif-count">${group.length} sommet${group.length > 1 ? 's' : ''}</span>`;
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid';
+    group.forEach(p => {
+      const { repo } = p, color = langColor(repo.language);
+      const desc = repoDesc(repo), demo = repoDemo(repo), gh = safeUrl(repo.html_url) || '#';
+      const wrap = document.createElement('div');
+      wrap.className = 'card-wrap';
+      wrap.innerHTML = `
+        <article class="card">
+          <div class="card-stripe" style="background:linear-gradient(90deg, ${m.color}, ${color})"></div>
+          <div class="card-body">
+            <div class="card-plot">▲ ${fmtAlt(p.alt)} · ${repo.language ? escapeHTML(repo.language) : 'N/D'}</div>
+            <h4 class="card-title">${escapeHTML(repo.name)}</h4>
+            <p class="card-desc ${desc ? '' : 'empty'}">${desc ? escapeHTML(desc) : 'Sans description.'}</p>
+            <div class="card-meta">
+              ${repo.language ? `<span class="lang-badge"><span class="lang-dot" style="background:${color}"></span>${escapeHTML(repo.language)}</span>` : ''}
+              <span class="card-stat">${timeAgo(repo.pushed_at)}</span>
+            </div>
+            <div class="card-links">
+              ${demo ? `<a class="card-link primary" href="${demo}" target="_blank" rel="noopener noreferrer">Démo ↗</a>` : ''}
+              <a class="card-link ${demo ? 'ghost' : 'primary'}" href="${gh}" target="_blank" rel="noopener noreferrer">Code →</a>
+              <button type="button" class="card-link ghost locate">Voir sur la carte ▲</button>
+            </div>
+          </div>
+          <div class="card-glare"></div>
+        </article>`;
+      const card = wrap.querySelector('.card'), glare = wrap.querySelector('.card-glare');
+      card.addEventListener('mouseenter', () => p.el.classList.add('hot'));
+      card.addEventListener('mouseleave', () => { p.el.classList.remove('hot'); glare.style.opacity = '0'; });
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        glare.style.background = `radial-gradient(circle at ${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%, rgba(255,247,233,0.5) 0%, transparent 65%)`;
+        glare.style.opacity = '1';
+      });
+      wrap.querySelector('.locate').addEventListener('click', () => {
+        hero.scrollIntoView({ behavior: 'smooth' });
+        MapView.select(p);
+      });
+      grid.appendChild(wrap);
+    });
+    root.append(head, grid);
+  });
+
+  const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!noMotion && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+    root.querySelectorAll('.card-wrap').forEach((wrap, i) => {
+      gsap.fromTo(wrap, { opacity: 0, y: 34 },
         { opacity: 1, y: 0, duration: 0.55, delay: (i % 2) * 0.07, ease: 'power2.out',
           scrollTrigger: { trigger: wrap, start: 'top 92%' } });
     });
   }
 }
 
-/* ── REFLET LUMINEUX au survol (remplace le tilt 3D) ── */
-function attachTilt() {
-  const supportsHover = window.matchMedia('(hover: hover)').matches;
-  if (!supportsHover) return;
-  document.querySelectorAll('.card').forEach(card => {
-    if (card.dataset.tilt) return;
-    card.dataset.tilt = '1';
-    const glare = card.querySelector('.card-glare');
-
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 100;
-      const y = ((e.clientY - r.top) / r.height) * 100;
-      glare.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(255,247,233,0.5) 0%, transparent 65%)`;
-      glare.style.opacity = '1';
-    });
-    card.addEventListener('mouseleave', () => {
-      glare.style.opacity = '0';
-    });
-  });
-}
-
-/* ── Bootstrap ── */
-if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') gsap.registerPlugin(ScrollTrigger);
-
-fetchRepos().then(repos => {
-  document.getElementById('stat-repos').textContent = repos.length;
-  document.getElementById('stat-stars').textContent = repos.reduce((s, r) => s + r.stargazers_count, 0);
-  const langs = new Set(repos.map(r => r.language).filter(Boolean));
-  document.getElementById('stat-langs').textContent = langs.size;
-  document.getElementById('projects-sub').textContent = `${repos.length} parcelles relevées`;
-  renderCards(repos);
-}).catch(err => {
-  console.error('Fetch error:', err);
-  document.getElementById('projects-sub').textContent = 'Erreur de chargement';
-  const grid = document.getElementById('cards-grid');
-  if (grid) grid.innerHTML = '<p class="empty-msg">&#9650; Erreur de chargement du relevé. Vérifiez votre connexion puis rechargez.</p>';
+/* ── Démarrage ── */
+loadRepos().then(({ repos, live }) => {
+  ranked = MapView.setData(repos);
+  document.getElementById('stat-repos').textContent = ranked.length;
+  document.getElementById('stat-massifs').textContent = new Set(ranked.map(p => p.massif)).size;
+  document.getElementById('stat-top').textContent = ranked.length ? fmtAlt(ranked[0].alt) : '—';
+  document.getElementById('projects-sub').textContent =
+    `${ranked.length} sommets relevés${live ? '' : ' · relevé d’archive (API GitHub indisponible)'}`;
+  renderLegend();
 });
 </script>
 </body>
