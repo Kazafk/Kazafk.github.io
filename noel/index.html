@@ -55,6 +55,13 @@ button,input,textarea{font:inherit;color:inherit}
 .tree .fir{fill:var(--ok)}.tree .trunk{fill:#7a5a3a}
 .tree .ball{fill:var(--surface);opacity:.35}
 .tree .ball.lit{opacity:1}.tree .ball.lit.r{fill:#e2364f}.tree .ball.lit.g{fill:#f2cf7a}
+.tree .snow{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;animation:snowgrow 60s linear both}
+.tree .snowg{fill:#fff;animation:snowfade 60s linear both}
+@keyframes snowgrow{from{stroke-width:0}to{stroke-width:8}}
+@keyframes snowfade{from{opacity:0}to{opacity:1}}
+.fsnow{fill:none;stroke:#f4f8fb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;animation:firsnow 75s linear both}
+@keyframes firsnow{from{stroke-width:0}to{stroke-width:7}}
+.no-snow .snow,.no-snow .snowg,.no-snow .fsnow{display:none}
 .tree .star{fill:var(--line)}.tree .star.lit{fill:#f2cf7a}
 .burst{position:fixed;left:0;top:0;pointer-events:none;z-index:6;color:#d4941a;font-size:19px;line-height:1}
 #wishes{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
@@ -93,7 +100,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <path fill="none" stroke-width=".8" d="M34 12L60 13M34 12L90 11"/>
     <g id="deer"><ellipse cx="58" cy="15" rx="9" ry="3.6" stroke="none"/><path stroke="none" d="M64 14l5-8 4 1-1 3-4 1-1 5z"/><path fill="none" stroke-width="1.5" d="M52 17l-4 7M55 18l-1 7M62 18l3 7M65 16l6 5"/><path fill="none" stroke-width=".9" d="M70 6l-1-4M70 6l2-4M71 4l2 0"/></g>
     <use href="#deer" x="30" y="-2"/></g></svg>
-  <svg class="firs" viewBox="0 0 640 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#1f5148" d="M12 42 L17 55 L14 55 L23 67 L17 67 L28 80 L-4 80 L7 67 L1 67 L10 55 L7 55ZM49 44 L55 56 L52 56 L60 68 L54 68 L66 80 L32 80 L44 68 L38 68 L46 56 L43 56ZM97 35 L103 50 L100 50 L109 65 L102 65 L114 80 L80 80 L92 65 L85 65 L94 50 L91 50ZM141 30 L146 47 L143 47 L151 63 L145 63 L156 80 L126 80 L137 63 L131 63 L139 47 L136 47ZM187 44 L192 56 L189 56 L198 68 L192 68 L203 80 L171 80 L182 68 L176 68 L185 56 L182 56ZM245 44 L250 56 L247 56 L255 68 L249 68 L260 80 L230 80 L241 68 L235 68 L243 56 L240 56ZM280 29 L285 46 L282 46 L291 63 L285 63 L296 80 L264 80 L275 63 L269 63 L278 46 L275 46ZM325 28 L330 45 L327 45 L334 63 L329 63 L338 80 L312 80 L321 63 L316 63 L323 45 L320 45ZM377 26 L383 44 L380 44 L389 62 L382 62 L395 80 L359 80 L372 62 L365 62 L374 44 L371 44ZM417 28 L423 45 L420 45 L429 63 L422 63 L434 80 L400 80 L412 63 L405 63 L414 45 L411 45ZM474 45 L479 57 L476 57 L484 68 L478 68 L488 80 L460 80 L470 68 L464 68 L472 57 L469 57ZM509 29 L514 46 L511 46 L518 63 L513 63 L523 80 L495 80 L505 63 L500 63 L507 46 L504 46ZM563 33 L568 49 L565 49 L572 64 L567 64 L577 80 L549 80 L559 64 L554 64 L561 49 L558 49ZM603 28 L608 45 L605 45 L613 63 L608 63 L618 80 L588 80 L598 63 L593 63 L601 45 L598 45Z"/><path fill="#0e2d2a" d="M37 20 L44 43 L40 43 L52 67 L44 67 L59 90 L15 90 L30 67 L22 67 L34 43 L30 43ZM113 43 L120 59 L116 59 L127 74 L119 74 L134 90 L92 90 L107 74 L99 74 L110 59 L106 59ZM198 26 L204 47 L201 47 L210 69 L204 69 L216 90 L180 90 L192 69 L186 69 L195 47 L192 47ZM301 43 L308 59 L304 59 L315 74 L307 74 L322 90 L280 90 L295 74 L287 74 L298 59 L294 59ZM364 28 L370 49 L367 49 L375 69 L369 69 L381 90 L347 90 L359 69 L353 69 L361 49 L358 49ZM479 40 L486 57 L482 57 L493 73 L485 73 L500 90 L458 90 L473 73 L465 73 L476 57 L472 57ZM555 33 L563 52 L558 52 L570 71 L562 71 L578 90 L532 90 L548 71 L540 71 L552 52 L547 52ZM618 32 L625 51 L621 51 L632 71 L624 71 L640 90 L596 90 L612 71 L604 71 L615 51 L611 51Z"/><path fill="#e9f0f4" d="M0 96V84Q150 72 320 83T640 78V96Z"/></svg>
+  <svg class="firs" viewBox="0 0 640 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><clipPath id="cfb"><path d="M12 42 L17 55 L14 55 L23 67 L17 67 L28 80 L-4 80 L7 67 L1 67 L10 55 L7 55ZM49 44 L55 56 L52 56 L60 68 L54 68 L66 80 L32 80 L44 68 L38 68 L46 56 L43 56ZM97 35 L103 50 L100 50 L109 65 L102 65 L114 80 L80 80 L92 65 L85 65 L94 50 L91 50ZM141 30 L146 47 L143 47 L151 63 L145 63 L156 80 L126 80 L137 63 L131 63 L139 47 L136 47ZM187 44 L192 56 L189 56 L198 68 L192 68 L203 80 L171 80 L182 68 L176 68 L185 56 L182 56ZM245 44 L250 56 L247 56 L255 68 L249 68 L260 80 L230 80 L241 68 L235 68 L243 56 L240 56ZM280 29 L285 46 L282 46 L291 63 L285 63 L296 80 L264 80 L275 63 L269 63 L278 46 L275 46ZM325 28 L330 45 L327 45 L334 63 L329 63 L338 80 L312 80 L321 63 L316 63 L323 45 L320 45ZM377 26 L383 44 L380 44 L389 62 L382 62 L395 80 L359 80 L372 62 L365 62 L374 44 L371 44ZM417 28 L423 45 L420 45 L429 63 L422 63 L434 80 L400 80 L412 63 L405 63 L414 45 L411 45ZM474 45 L479 57 L476 57 L484 68 L478 68 L488 80 L460 80 L470 68 L464 68 L472 57 L469 57ZM509 29 L514 46 L511 46 L518 63 L513 63 L523 80 L495 80 L505 63 L500 63 L507 46 L504 46ZM563 33 L568 49 L565 49 L572 64 L567 64 L577 80 L549 80 L559 64 L554 64 L561 49 L558 49ZM603 28 L608 45 L605 45 L613 63 L608 63 L618 80 L588 80 L598 63 L593 63 L601 45 L598 45Z"/></clipPath><clipPath id="cff"><path d="M37 20 L44 43 L40 43 L52 67 L44 67 L59 90 L15 90 L30 67 L22 67 L34 43 L30 43ZM113 43 L120 59 L116 59 L127 74 L119 74 L134 90 L92 90 L107 74 L99 74 L110 59 L106 59ZM198 26 L204 47 L201 47 L210 69 L204 69 L216 90 L180 90 L192 69 L186 69 L195 47 L192 47ZM301 43 L308 59 L304 59 L315 74 L307 74 L322 90 L280 90 L295 74 L287 74 L298 59 L294 59ZM364 28 L370 49 L367 49 L375 69 L369 69 L381 90 L347 90 L359 69 L353 69 L361 49 L358 49ZM479 40 L486 57 L482 57 L493 73 L485 73 L500 90 L458 90 L473 73 L465 73 L476 57 L472 57ZM555 33 L563 52 L558 52 L570 71 L562 71 L578 90 L532 90 L548 71 L540 71 L552 52 L547 52ZM618 32 L625 51 L621 51 L632 71 L624 71 L640 90 L596 90 L612 71 L604 71 L615 51 L611 51Z"/></clipPath></defs><path fill="#1f5148" d="M12 42 L17 55 L14 55 L23 67 L17 67 L28 80 L-4 80 L7 67 L1 67 L10 55 L7 55ZM49 44 L55 56 L52 56 L60 68 L54 68 L66 80 L32 80 L44 68 L38 68 L46 56 L43 56ZM97 35 L103 50 L100 50 L109 65 L102 65 L114 80 L80 80 L92 65 L85 65 L94 50 L91 50ZM141 30 L146 47 L143 47 L151 63 L145 63 L156 80 L126 80 L137 63 L131 63 L139 47 L136 47ZM187 44 L192 56 L189 56 L198 68 L192 68 L203 80 L171 80 L182 68 L176 68 L185 56 L182 56ZM245 44 L250 56 L247 56 L255 68 L249 68 L260 80 L230 80 L241 68 L235 68 L243 56 L240 56ZM280 29 L285 46 L282 46 L291 63 L285 63 L296 80 L264 80 L275 63 L269 63 L278 46 L275 46ZM325 28 L330 45 L327 45 L334 63 L329 63 L338 80 L312 80 L321 63 L316 63 L323 45 L320 45ZM377 26 L383 44 L380 44 L389 62 L382 62 L395 80 L359 80 L372 62 L365 62 L374 44 L371 44ZM417 28 L423 45 L420 45 L429 63 L422 63 L434 80 L400 80 L412 63 L405 63 L414 45 L411 45ZM474 45 L479 57 L476 57 L484 68 L478 68 L488 80 L460 80 L470 68 L464 68 L472 57 L469 57ZM509 29 L514 46 L511 46 L518 63 L513 63 L523 80 L495 80 L505 63 L500 63 L507 46 L504 46ZM563 33 L568 49 L565 49 L572 64 L567 64 L577 80 L549 80 L559 64 L554 64 L561 49 L558 49ZM603 28 L608 45 L605 45 L613 63 L608 63 L618 80 L588 80 L598 63 L593 63 L601 45 L598 45Z"/><path class="fsnow" clip-path="url(#cfb)" opacity=".8" d="M9.8 47.3L12 42L14.2 47.3M9.1 49.0L6.7 54.7M14.9 49.0L17.3 54.7M5.1 61.6L1.3 67.3M18.9 61.6L22.7 67.3M1.0 74.3L-4.0 80.0M23.0 74.3L28.0 80.0M46.6 49.0L49 44L51.4 49.0M45.9 50.6L43.3 56.0M52.1 50.6L54.7 56.0M41.6 62.6L37.7 68.0M56.4 62.6L60.3 68.0M37.4 74.6L32.0 80.0M60.6 74.6L66.0 80.0M94.5 41.3L97 35L99.5 41.3M93.8 43.2L91.2 50.0M100.2 43.2L102.8 50.0M89.4 58.2L85.3 65.0M104.6 58.2L108.7 65.0M85.0 73.2L79.5 80.0M109.0 73.2L114.5 80.0M139.0 37.0L141 30L143.0 37.0M138.3 39.2L136.2 46.7M143.7 39.2L145.8 46.7M134.7 55.8L131.3 63.3M147.3 55.8L150.7 63.3M131.1 72.5L126.5 80.0M150.9 72.5L155.5 80.0M184.8 49.0L187 44L189.2 49.0M184.1 50.6L181.7 56.0M189.9 50.6L192.3 56.0M180.1 62.6L176.3 68.0M193.9 62.6L197.7 68.0M176.0 74.6L171.0 80.0M198.0 74.6L203.0 80.0M243.0 49.0L245 44L247.0 49.0M242.3 50.6L240.2 56.0M247.7 50.6L249.8 56.0M238.7 62.6L235.3 68.0M251.3 62.6L254.7 68.0M235.1 74.6L230.5 80.0M254.9 74.6L259.5 80.0M277.8 36.1L280 29L282.2 36.1M277.1 38.4L274.7 46.0M282.9 38.4L285.3 46.0M273.1 55.4L269.3 63.0M286.9 55.4L290.7 63.0M269.0 72.3L264.0 80.0M291.0 72.3L296.0 80.0M323.1 35.3L325 28L326.9 35.3M322.5 37.5L320.5 45.3M327.5 37.5L329.5 45.3M319.1 54.9L316.0 62.7M330.9 54.9L334.0 62.7M315.8 72.2L311.5 80.0M334.2 72.2L338.5 80.0M374.5 33.6L377 26L379.5 33.6M373.7 35.9L371.0 44.0M380.3 35.9L383.0 44.0M369.2 53.9L365.0 62.0M384.8 53.9L389.0 62.0M364.7 71.9L359.0 80.0M389.3 71.9L395.0 80.0M414.6 35.3L417 28L419.4 35.3M413.8 37.5L411.2 45.3M420.2 37.5L422.8 45.3M409.4 54.9L405.3 62.7M424.6 54.9L428.7 62.7M405.0 72.2L399.5 80.0M429.0 72.2L434.5 80.0M472.0 49.9L474 45L476.0 49.9M471.3 51.4L469.2 56.7M476.7 51.4L478.8 56.7M467.7 63.1L464.3 68.3M480.3 63.1L483.7 68.3M464.1 74.8L459.5 80.0M483.9 74.8L488.5 80.0M507.0 36.1L509 29L511.0 36.1M506.4 38.4L504.3 46.0M511.6 38.4L513.7 46.0M502.9 55.4L499.7 63.0M515.1 55.4L518.3 63.0M499.4 72.3L495.0 80.0M518.6 72.3L523.0 80.0M561.0 39.6L563 33L565.0 39.6M560.4 41.6L558.3 48.7M565.6 41.6L567.7 48.7M556.9 57.3L553.7 64.3M569.1 57.3L572.3 64.3M553.4 73.0L549.0 80.0M572.6 73.0L577.0 80.0M600.9 35.3L603 28L605.1 35.3M600.2 37.5L598.0 45.3M605.8 37.5L608.0 45.3M596.5 54.9L593.0 62.7M609.5 54.9L613.0 62.7M592.7 72.2L588.0 80.0M613.3 72.2L618.0 80.0"/><path fill="#0e2d2a" d="M37 20 L44 43 L40 43 L52 67 L44 67 L59 90 L15 90 L30 67 L22 67 L34 43 L30 43ZM113 43 L120 59 L116 59 L127 74 L119 74 L134 90 L92 90 L107 74 L99 74 L110 59 L106 59ZM198 26 L204 47 L201 47 L210 69 L204 69 L216 90 L180 90 L192 69 L186 69 L195 47 L192 47ZM301 43 L308 59 L304 59 L315 74 L307 74 L322 90 L280 90 L295 74 L287 74 L298 59 L294 59ZM364 28 L370 49 L367 49 L375 69 L369 69 L381 90 L347 90 L359 69 L353 69 L361 49 L358 49ZM479 40 L486 57 L482 57 L493 73 L485 73 L500 90 L458 90 L473 73 L465 73 L476 57 L472 57ZM555 33 L563 52 L558 52 L570 71 L562 71 L578 90 L532 90 L548 71 L540 71 L552 52 L547 52ZM618 32 L625 51 L621 51 L632 71 L624 71 L640 90 L596 90 L612 71 L604 71 L615 51 L611 51Z"/><path class="fsnow" d="M33.9 29.8L37 20L40.1 29.8M33.0 32.8L29.7 43.3M41.0 32.8L44.3 43.3M27.4 56.2L22.3 66.7M46.6 56.2L51.7 66.7M21.9 79.5L15.0 90.0M52.1 79.5L59.0 90.0M110.0 49.6L113 43L116.0 49.6M109.1 51.6L105.8 58.7M116.9 51.6L120.2 58.7M103.7 67.3L98.7 74.3M122.3 67.3L127.3 74.3M98.3 83.0L91.5 90.0M127.7 83.0L134.5 90.0M195.4 35.0L198 26L200.6 35.0M194.6 37.7L191.8 47.3M201.4 37.7L204.2 47.3M190.0 59.1L185.7 68.7M206.0 59.1L210.3 68.7M185.3 80.4L179.5 90.0M210.7 80.4L216.5 90.0M298.1 49.6L301 43L303.9 49.6M297.1 51.6L294.0 58.7M304.9 51.6L308.0 58.7M291.9 67.3L287.0 74.3M310.1 67.3L315.0 74.3M286.6 83.0L280.0 90.0M315.4 83.0L322.0 90.0M361.6 36.7L364 28L366.4 36.7M360.9 39.4L358.3 48.7M367.1 39.4L369.7 48.7M356.6 60.0L352.7 69.3M371.4 60.0L375.3 69.3M352.4 80.7L347.0 90.0M375.6 80.7L381.0 90.0M476.1 47.0L479 40L481.9 47.0M475.2 49.2L472.2 56.7M482.8 49.2L485.8 56.7M470.1 65.8L465.3 73.3M487.9 65.8L492.7 73.3M465.0 82.5L458.5 90.0M493.0 82.5L499.5 90.0M551.8 41.0L555 33L558.2 41.0M550.8 43.5L547.3 52.0M559.2 43.5L562.7 52.0M545.0 62.5L539.7 71.0M565.0 62.5L570.3 71.0M539.2 81.5L532.0 90.0M570.8 81.5L578.0 90.0M615.0 40.1L618 32L621.0 40.1M614.1 42.6L610.8 51.3M621.9 42.6L625.2 51.3M608.7 62.0L603.7 70.7M627.3 62.0L632.3 70.7M603.3 81.3L596.5 90.0M632.7 81.3L639.5 90.0" clip-path="url(#cff)"/><path fill="#e9f0f4" d="M0 96V84Q150 72 320 83T640 78V96Z"/></svg>
 </header>
 <div id="note" role="status" hidden></div>
 
@@ -285,7 +292,10 @@ function svg(tag,attrs){const n=document.createElementNS("http://www.w3.org/2000
 function tree(taken,total){
   const n=Math.min(total,SLOTS.length),lit=total<=SLOTS.length?taken:Math.round(taken/total*SLOTS.length);
   const s=svg("svg",{class:"tree",viewBox:"0 0 72 88",role:"img","aria-label":taken+" cadeaux réservés sur "+total});
+  const cp=svg("clipPath",{id:"ctree"});cp.append(svg("path",{d:"M36 6L48 26H42L54 44H47L62 74H10L25 44H18L30 26H24Z"}));s.append(cp);
   s.append(svg("rect",{class:"trunk",x:31,y:74,width:10,height:10}),svg("path",{class:"fir",d:"M36 6L48 26H42L54 44H47L62 74H10L25 44H18L30 26H24Z"}),
+    svg("ellipse",{class:"snowg",cx:36,cy:84,rx:17,ry:2.6,style:"animation-delay:-"+(performance.now()/1000).toFixed(1)+"s"}),
+    svg("path",{class:"snow","clip-path":"url(#ctree)",d:"M32 13L36 6L40 13M29 17.5L24 26M43 17.5L48 26M24 34L18 44M48 34L54 44M17 60L10 74M55 60L62 74",style:"animation-delay:-"+(performance.now()/1000).toFixed(1)+"s"}),
     svg("path",{class:"star"+(taken===total?" lit":""),d:"M36 0l1.8 4 4.2.4-3.2 2.8 1 4.2-3.8-2.3-3.8 2.3 1-4.2L30 4.4l4.2-.4z"}));
   for(let i=0;i<n;i++)s.append(svg("circle",{class:"ball"+(i<lit?" lit "+(i%2?"g":"r"):""),cx:SLOTS[i][0],cy:SLOTS[i][1],r:3.3}));
   return s;
@@ -357,38 +367,45 @@ $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlis
   function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
     const n=Math.max(18,Math.min(55,Math.round(W*H/16000)));while(flakes.length<n)flakes.push(make(true));flakes.length=n;}
   /* Neige qui s'accumule : chaque bloc garde un profil de hauteur (une valeur tous les 3 px) qui monte avec le temps et les flocons qui s'y posent */
-  const piles=new Map(),COL=3,MAXH=9;
+  const piles=new Map(),COL=3,MAXH=10;
   let ox=0,oy=0;
   function rel(e){const r=e.getBoundingClientRect();return{left:r.left-ox,right:r.right-ox,top:r.top-oy,bottom:r.bottom-oy,width:r.width};}
   function blocks(){const out=[];
     for(const e of document.querySelectorAll("#top,.panel,.tag")){const r=rel(e);if(r.width<40||r.bottom<0||r.top>H+20)continue;
       const k=e.id||e.dataset.snow;if(!k)continue;const n=Math.ceil(r.width/COL);let p=piles.get(k);if(!p||p.length!==n){p=new Float32Array(n);piles.set(k,p);}
-      out.push({r,p,n});}
+      const tag=e.classList.contains("tag"),rad=e.id==="top"?20:16;
+      out.push({r,p,n,w:r.width,rl:tag?16:rad,rr:tag?12:rad,cham:tag});}
     return out;}
+  /* Contour du haut du bloc (arrondi, ou coin coupé des étiquettes) : la neige le suit, plus mince là où la pente est forte */
+  function base(b,x){const d=b.w-x;
+    if(x<b.rl)return b.cham?b.rl-x:b.rl-Math.sqrt(Math.max(0,b.rl*b.rl-(b.rl-x)*(b.rl-x)));
+    if(d<b.rr)return b.rr-Math.sqrt(Math.max(0,b.rr*b.rr-(b.rr-d)*(b.rr-d)));
+    return 0;}
+  function hold(b,x){return Math.max(0,Math.min(1,(x-3)/(b.rl*.9),(b.w-x-3)/(b.rr*.9)));}
   function bump(b,c,amp){for(let i=-8;i<=8;i++){const j=c+i;if(j<0||j>=b.n)continue;
-    const edge=Math.max(0,Math.min(1,(j-3)/5,(b.n-4-j)/5));b.p[j]+=amp*Math.exp(-i*i/14)*(1-b.p[j]/MAXH)*edge;}}
-  function drawPile(b,outline){const x0=b.r.left+10,x1=b.r.right-10,y0=b.r.top+1.5;
-    ctx.beginPath();ctx.moveTo(x0,y0);
-    for(let j=3;j<b.n-3;j++)ctx.lineTo(b.r.left+j*COL+COL/2,b.r.top-b.p[j]);
-    ctx.lineTo(x1,y0);
+    b.p[j]+=amp*Math.exp(-i*i/14)*(1-b.p[j]/MAXH)*hold(b,j*COL+COL/2);}}
+  function drawPile(b,outline){const L=b.r.left,T=b.r.top;let j,x;
+    ctx.beginPath();
+    for(j=1;j<b.n-1;j++){x=j*COL+COL/2;ctx.lineTo(L+x,T+base(b,x)-b.p[j]);}
     if(outline){ctx.strokeStyle="rgba(70,100,125,.4)";ctx.lineWidth=1.2;ctx.lineJoin="round";ctx.stroke();}
+    for(j=b.n-2;j>=1;j--){x=j*COL+COL/2;ctx.lineTo(L+x,T+base(b,x)+1.5*Math.min(1,hold(b,x)*3));}
     ctx.closePath();ctx.fillStyle="#fff";ctx.fill();}
   function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
     if(cv.clientWidth!==W||cv.clientHeight!==H)size();
     const cr=cv.getBoundingClientRect();ox=cr.left;oy=cr.top;
     ctx.clearRect(0,0,W,H);const hr=rel(top),dark=darkMq.matches,bl=blocks();
     ctx.globalAlpha=1;
-    for(const b of bl){if(Math.random()<b.r.width/80*dt)bump(b,(Math.random()*b.n)|0,.5);
+    for(const b of bl){if(Math.random()<b.r.width/80*dt)bump(b,(Math.random()*b.n)|0,.25+Math.random()*.6);
       drawPile(b,!dark);}
     for(const f of flakes){const py=f.y;f.y+=f.v*dt;f.ph+=dt;if(f.y>H+6)Object.assign(f,make(false));
       const x=f.x+Math.sin(f.ph)*f.sw;
-      if(f.land)for(const b of bl){if(x<=b.r.left+6||x>=b.r.right-6)continue;const c=((x-b.r.left)/COL)|0,ty=b.r.top-b.p[c];
+      if(f.land)for(const b of bl){if(x<=b.r.left+3||x>=b.r.right-3)continue;const xr=x-b.r.left,c=(xr/COL)|0,ty=b.r.top+base(b,xr)-b.p[c];
         if(py<ty&&f.y>=ty){bump(b,c,.9);Object.assign(f,make(false));break;}}
       const sky=f.y>hr.top&&f.y<hr.bottom&&x>hr.left&&x<hr.right;
       ctx.globalAlpha=f.a;ctx.fillStyle=dark||sky?"#fff":"#8fa9bb";ctx.beginPath();ctx.arc(x,f.y,f.r,0,6.2832);ctx.fill();}}
   function start(){if(raf||!on||document.hidden)return;size();last=performance.now();raf=requestAnimationFrame(frame);}
   function stop(){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,cv.width,cv.height);}
-  function label(){btn.setAttribute("aria-pressed",String(on));btn.setAttribute("aria-label",on?"Couper la neige":"Remettre la neige");}
+  function label(){btn.setAttribute("aria-pressed",String(on));document.documentElement.classList.toggle("no-snow",!on);btn.setAttribute("aria-label",on?"Couper la neige":"Remettre la neige");}
   btn.addEventListener("click",()=>{on=!on;store.set("noel-neige",on?"1":"0");label();on?start():stop();});
   window.addEventListener("resize",()=>{if(raf)size();});
   document.addEventListener("visibilitychange",()=>{document.hidden?stop():start();});
