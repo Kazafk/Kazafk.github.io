@@ -32,6 +32,7 @@ button,input,textarea{font:inherit;color:inherit}
 .top :focus-visible{outline-color:#f2cf7a}
 #countdown{font-family:var(--display);font-weight:500;color:#f2cf7a;min-height:1.5em;padding-right:96px}
 #whoami{color:var(--muted);min-height:1.5em}
+.sleigh{position:absolute;left:0;bottom:60px;width:112px;height:28px;opacity:0;pointer-events:none}
 .firs{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px;display:block}
 .snowbtn{position:absolute;top:14px;right:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#f4f8fb;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
 .snowbtn[aria-pressed="false"]{opacity:.65;text-decoration:line-through}
@@ -49,7 +50,13 @@ button,input,textarea{font:inherit;color:inherit}
 .chip.add{border-style:dashed;color:var(--muted)}
 .listhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
 .listhead h2{font-size:1.6rem;font-weight:800}
-#summary{color:var(--muted);margin:0}
+#summary{color:var(--muted);margin:0;display:flex;align-items:center;gap:12px}
+.tree{flex:none;width:58px;height:70px}
+.tree .fir{fill:var(--ok)}.tree .trunk{fill:#7a5a3a}
+.tree .ball{fill:var(--surface);opacity:.35}
+.tree .ball.lit{opacity:1}.tree .ball.lit.r{fill:#e2364f}.tree .ball.lit.g{fill:#f2cf7a}
+.tree .star{fill:var(--line)}.tree .star.lit{fill:#f2cf7a}
+.burst{position:fixed;left:0;top:0;pointer-events:none;z-index:6;color:#d4941a;font-size:19px;line-height:1}
 #wishes{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
 .tag{position:relative;background:var(--surface);padding:14px 16px 14px 44px;display:flex;flex-direction:column;gap:6px;
   clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 calc(100% - 16px),0 16px);border-radius:0 12px 12px 0}
@@ -68,7 +75,7 @@ button,input,textarea{font:inherit;color:inherit}
 .tag.taken h3{text-decoration:line-through;text-decoration-color:var(--muted)}
 .empty{color:var(--muted);padding:18px;border:1.5px dashed var(--line);border-radius:12px}
 footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;max-width:calc(100% - 32px);z-index:5}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:18px;width:max-content;max-width:calc(100% - 32px);text-align:center;z-index:5}
 </style>
 </head>
 <body>
@@ -80,6 +87,12 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   <h1>Listes de <em>Noël</em></h1>
   <p>Chacun écrit ses vœux. Les autres réservent un cadeau, et le destinataire ne voit pas qui offre quoi.</p>
   <div id="whoami"></div>
+  <svg class="sleigh" id="sleigh" viewBox="0 0 120 30" aria-hidden="true"><g fill="#f6edd2" stroke="#f6edd2" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="1" d="M5 11q-1 9 8 9h15q7 0 7-9v-2h-5v4H13q-3 0-3-4z"/><path fill="none" stroke-width="1.6" d="M3 25h30q5 0 5-5M12 20v5M27 20v5"/>
+    <circle cx="20" cy="7" r="3" stroke="none"/><path stroke="none" d="M17 5q3-6 8-3l-2 3z"/><path stroke="none" d="M15 14q1-6 6-5 4 1 4 5z"/>
+    <path fill="none" stroke-width=".8" d="M34 12L60 13M34 12L90 11"/>
+    <g id="deer"><ellipse cx="58" cy="15" rx="9" ry="3.6" stroke="none"/><path stroke="none" d="M64 14l5-8 4 1-1 3-4 1-1 5z"/><path fill="none" stroke-width="1.5" d="M52 17l-4 7M55 18l-1 7M62 18l3 7M65 16l6 5"/><path fill="none" stroke-width=".9" d="M70 6l-1-4M70 6l2-4M71 4l2 0"/></g>
+    <use href="#deer" x="30" y="-2"/></g></svg>
   <svg class="firs" viewBox="0 0 640 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#1f5148" d="M12 42 L17 55 L14 55 L23 67 L17 67 L28 80 L-4 80 L7 67 L1 67 L10 55 L7 55ZM49 44 L55 56 L52 56 L60 68 L54 68 L66 80 L32 80 L44 68 L38 68 L46 56 L43 56ZM97 35 L103 50 L100 50 L109 65 L102 65 L114 80 L80 80 L92 65 L85 65 L94 50 L91 50ZM141 30 L146 47 L143 47 L151 63 L145 63 L156 80 L126 80 L137 63 L131 63 L139 47 L136 47ZM187 44 L192 56 L189 56 L198 68 L192 68 L203 80 L171 80 L182 68 L176 68 L185 56 L182 56ZM245 44 L250 56 L247 56 L255 68 L249 68 L260 80 L230 80 L241 68 L235 68 L243 56 L240 56ZM280 29 L285 46 L282 46 L291 63 L285 63 L296 80 L264 80 L275 63 L269 63 L278 46 L275 46ZM325 28 L330 45 L327 45 L334 63 L329 63 L338 80 L312 80 L321 63 L316 63 L323 45 L320 45ZM377 26 L383 44 L380 44 L389 62 L382 62 L395 80 L359 80 L372 62 L365 62 L374 44 L371 44ZM417 28 L423 45 L420 45 L429 63 L422 63 L434 80 L400 80 L412 63 L405 63 L414 45 L411 45ZM474 45 L479 57 L476 57 L484 68 L478 68 L488 80 L460 80 L470 68 L464 68 L472 57 L469 57ZM509 29 L514 46 L511 46 L518 63 L513 63 L523 80 L495 80 L505 63 L500 63 L507 46 L504 46ZM563 33 L568 49 L565 49 L572 64 L567 64 L577 80 L549 80 L559 64 L554 64 L561 49 L558 49ZM603 28 L608 45 L605 45 L613 63 L608 63 L618 80 L588 80 L598 63 L593 63 L601 45 L598 45Z"/><path fill="#0e2d2a" d="M37 20 L44 43 L40 43 L52 67 L44 67 L59 90 L15 90 L30 67 L22 67 L34 43 L30 43ZM113 43 L120 59 L116 59 L127 74 L119 74 L134 90 L92 90 L107 74 L99 74 L110 59 L106 59ZM198 26 L204 47 L201 47 L210 69 L204 69 L216 90 L180 90 L192 69 L186 69 L195 47 L192 47ZM301 43 L308 59 L304 59 L315 74 L307 74 L322 90 L280 90 L295 74 L287 74 L298 59 L294 59ZM364 28 L370 49 L367 49 L375 69 L369 69 L381 90 L347 90 L359 69 L353 69 L361 49 L358 49ZM479 40 L486 57 L482 57 L493 73 L485 73 L500 90 L458 90 L473 73 L465 73 L476 57 L472 57ZM555 33 L563 52 L558 52 L570 71 L562 71 L578 90 L532 90 L548 71 L540 71 L552 52 L547 52ZM618 32 L625 51 L621 51 L632 71 L624 71 L640 90 L596 90 L612 71 L604 71 L615 51 L611 51Z"/><path fill="#e9f0f4" d="M0 96V84Q150 72 320 83T640 78V96Z"/></svg>
 </header>
 <div id="note" role="status" hidden></div>
@@ -231,7 +244,8 @@ function render(){
     tools.append(confirmBtn("Supprimer la liste",()=>run(async()=>{await api(T.lists+"?id="+eq(list.id),"DELETE");S.sel=null;store.set("noel-sel",null);})));
   }else{
     const taken=ws.filter(w=>w.reserved_by).length;
-    $("summary").textContent=ws.length?taken+" sur "+ws.length+(taken>1?" déjà réservés":" déjà réservé"):"";
+    if(!ws.length)$("summary").textContent="";
+    else $("summary").replaceChildren(tree(taken,ws.length),el("span",null,taken===ws.length?"Tout est réservé, le sapin est décoré.":taken+" sur "+ws.length+(taken>1?" déjà réservés":" déjà réservé")));
   }
   if(!ws.length)ul.append(el("li",{class:"empty"},own?"Votre liste est vide. Ajoutez votre premier vœu ci-dessous.":"Cette liste est encore vide."));
   for(const w of ws)ul.append(tag(w,own,false));
@@ -259,18 +273,39 @@ function tag(w,own,showList){
   }else if(by){
     acts.append(el("span",{class:"meta"},"Réservé par "+nameOf(by)+"."));
   }else if(S.me){
-    acts.append(el("button",{class:"btn",type:"button",onclick:()=>run(()=>reserve(w.id))},"Je l'offre"));
+    acts.append(el("button",{class:"btn",type:"button",onclick:ev=>{const r=ev.currentTarget.getBoundingClientRect(),pt=[r.left+r.width/2,r.top+r.height/2];run(()=>reserve(w.id,pt));}},"Je l'offre"));
   }
   if(acts.childNodes.length)li.append(acts);
   return li;
+}
+/* Sapin de progression : une boule par vœu (12 au plus), allumée quand le cadeau est réservé */
+const SLOTS=[[36,22],[28,42],[44,40],[34,33],[22,56],[36,54],[50,57],[41,48],[16,69],[28,67],[42,68],[56,69]];
+function svg(tag,attrs){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;}
+function tree(taken,total){
+  const n=Math.min(total,SLOTS.length),lit=total<=SLOTS.length?taken:Math.round(taken/total*SLOTS.length);
+  const s=svg("svg",{class:"tree",viewBox:"0 0 72 88",role:"img","aria-label":taken+" cadeaux réservés sur "+total});
+  s.append(svg("rect",{class:"trunk",x:31,y:74,width:10,height:10}),svg("path",{class:"fir",d:"M36 6L48 26H42L54 44H47L62 74H10L25 44H18L30 26H24Z"}),
+    svg("path",{class:"star"+(taken===total?" lit":""),d:"M36 0l1.8 4 4.2.4-3.2 2.8 1 4.2-3.8-2.3-3.8 2.3 1-4.2L30 4.4l4.2-.4z"}));
+  for(let i=0;i<n;i++)s.append(svg("circle",{class:"ball"+(i<lit?" lit "+(i%2?"g":"r"):""),cx:SLOTS[i][0],cy:SLOTS[i][1],r:3.3}));
+  return s;
+}
+/* Pluie d'étoiles au moment d'une réservation */
+function burst(pt){
+  if(!pt||!document.body.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  for(let i=0;i<16;i++){const s=el("span",{class:"burst","aria-hidden":"true"},i%3?"✦":"✧");document.body.append(s);
+    const a=Math.PI*2*i/16+Math.random()*.4,d=50+Math.random()*70,x=pt[0]-8,y=pt[1]-8;
+    s.animate([{transform:"translate("+x+"px,"+y+"px) scale(.4)",opacity:1},
+      {transform:"translate("+(x+Math.cos(a)*d)+"px,"+(y+Math.sin(a)*d+30)+"px) scale(1.2) rotate(120deg)",opacity:0}],
+      {duration:900+Math.random()*500,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>s.remove();}
 }
 function confirmBtn(label,fn){let armed=false,t;const b=el("button",{class:"link",type:"button"},label);
   b.addEventListener("click",()=>{if(!armed){armed=true;b.textContent="Confirmer la suppression";t=setTimeout(()=>{armed=false;b.textContent=label;},4000);return;}clearTimeout(t);fn();});return b;}
 
 /* La condition reserved_by=is.null rend la réservation atomique : un seul des deux clics simultanés gagne. */
-async function reserve(id){
+async function reserve(id,pt){
   const rows=await api(T.wishes+"?id="+eq(id)+"&reserved_by=is.null","PATCH",{reserved_by:S.me,reserved_at:new Date().toISOString()});
-  toast(rows&&rows.length?"Réservé. Le destinataire ne le verra pas.":"Trop tard, ce cadeau vient d'être réservé.");
+  const ok=!!(rows&&rows.length);if(ok)burst(pt);
+  toast(ok?"Réservé. Le destinataire ne le verra pas.":"Trop tard, ce cadeau vient d'être réservé.");
 }
 
 function startEdit(id){const w=S.wishes.find(w=>w.id===id);if(!w)return;S.editing=id;
@@ -332,6 +367,15 @@ $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlis
   window.addEventListener("resize",()=>{if(raf)size();});
   document.addEventListener("visibilitychange",()=>{document.hidden?stop():start();});
   label();start();
+})();
+
+/* Traîneau : traverse le ciel à l'ouverture, puis de temps en temps */
+(function sleigh(){
+  const s=$("sleigh"),top=$("top");
+  if(!s.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  function fly(){if(document.hidden)return;const w=top.clientWidth;
+    s.animate([{transform:"translate(-130px,8px) rotate(-3deg)",opacity:.95},{transform:"translate("+(w+20)+"px,-20px) rotate(-3deg)",opacity:.95}],{duration:Math.max(7000,w*16),easing:"linear"});}
+  setTimeout(fly,1200);setInterval(fly,150000);
 })();
 
 /* Démarrage : lecture, puis rafraîchissement régulier tant que la page est visible */
