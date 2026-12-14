@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Listes de vœux de Noël</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
 /* Matin givré, encre sapin, un seul accent airelle. Les vœux sont des étiquettes cadeau perforées ; une colonne étroite, pensée téléphone d'abord. */
-:root{--bg:#eaf1ee;--surface:#fff;--ink:#12302a;--muted:#566d66;--accent:#b3203a;--on-accent:#fff;--line:#c9d8d2;--ok:#1d6a4d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+:root{--bg:#eaf1ee;--surface:#fff;--ink:#12302a;--muted:#566d66;--accent:#b3203a;--on-accent:#fff;--line:#c9d8d2;--ok:#1d6a4d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",Verdana,sans-serif}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1d19;--surface:#162a25;--ink:#e7f0ec;--muted:#9bb2aa;--accent:#ff8597;--on-accent:#2a0a10;--line:#2b443d;--ok:#74d3a8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--body)}
@@ -24,12 +24,18 @@ button,input,textarea{font:inherit;color:inherit}
 .field input,.field textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);width:100%}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.top{display:flex;flex-direction:column;gap:6px}
+.top{position:relative;overflow:hidden;border-radius:20px;padding:18px 20px 108px;display:flex;flex-direction:column;gap:6px;color:#f4f8fb;--muted:#bccbd8;
+  background:radial-gradient(circle at 8% 18%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 22% 42%,rgba(255,255,255,0.6) 0 0.8px,transparent 1.4px),radial-gradient(circle at 37% 12%,rgba(255,255,255,0.8) 0 1.2px,transparent 1.7999999999999998px),radial-gradient(circle at 49% 30%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),radial-gradient(circle at 63% 16%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 71% 44%,rgba(255,255,255,0.6) 0 0.8px,transparent 1.4px),radial-gradient(circle at 84% 26%,rgba(255,255,255,0.8) 0 1.2px,transparent 1.7999999999999998px),radial-gradient(circle at 93% 52%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),radial-gradient(circle at 15% 62%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),radial-gradient(circle at 56% 56%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 31% 70%,rgba(255,255,255,0.4) 0 0.8px,transparent 1.4px),radial-gradient(circle at 78% 66%,rgba(255,255,255,0.5) 0 0.8px,transparent 1.4px),linear-gradient(#0b1930,#18405a)}
 .top h1{font-size:clamp(2.2rem,9vw,3.2rem);font-weight:800;line-height:1;letter-spacing:-.02em}
-.top h1 em{font-style:normal;color:var(--accent)}
+.top h1 em{font-style:normal;color:#ff8597}
 .top p{margin:0;color:var(--muted)}
-#countdown{font-family:var(--display);font-weight:500;color:var(--ok);min-height:1.5em}
+.top :focus-visible{outline-color:#f2cf7a}
+#countdown{font-family:var(--display);font-weight:500;color:#f2cf7a;min-height:1.5em;padding-right:96px}
 #whoami{color:var(--muted);min-height:1.5em}
+.firs{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px;display:block}
+.snowbtn{position:absolute;top:14px;right:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#f4f8fb;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+.snowbtn[aria-pressed="false"]{opacity:.65;text-decoration:line-through}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #note{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 14px}
 .panel{background:var(--surface);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .panel h2{font-size:1.25rem;font-weight:800}
@@ -47,7 +53,12 @@ button,input,textarea{font:inherit;color:inherit}
 #wishes{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
 .tag{position:relative;background:var(--surface);padding:14px 16px 14px 44px;display:flex;flex-direction:column;gap:6px;
   clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 calc(100% - 16px),0 16px);border-radius:0 12px 12px 0}
-.tag::before{content:"";position:absolute;left:16px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.tag::before{content:"";position:absolute;left:17px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 2.5px #c9a24a}
+.tag::after{content:"";position:absolute;left:0;top:0;width:30px;height:48px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 48'%3E%3Cg fill='none' stroke='%23c8304a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M23 23C16 12 9 15 0 6'/%3E%3Cpath d='M23 23C14 24 8 32 0 37'/%3E%3C/g%3E%3C/svg%3E") no-repeat}
+.tag.res h3{padding-right:70px}
+.ribbon{position:absolute;top:16px;right:-38px;width:140px;text-align:center;transform:rotate(45deg);background:var(--ok);color:var(--surface);font:800 .7rem/1.9 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.ribbon.mine{background:var(--accent);color:var(--on-accent)}
 .tag h3{margin:0;font:800 1.1rem/1.25 var(--display);overflow-wrap:anywhere}
 .tag p{margin:0;color:var(--muted);overflow-wrap:anywhere;white-space:pre-line}
 .tag .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem;color:var(--muted)}
@@ -55,19 +66,21 @@ button,input,textarea{font:inherit;color:inherit}
 .tag .price{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
 .tag .acts{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:4px}
 .tag.taken h3{text-decoration:line-through;text-decoration-color:var(--muted)}
-.stamp{display:inline-block;border:2px solid var(--ok);color:var(--ok);font:800 .75rem var(--display);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px;transform:rotate(-3deg)}
 .empty{color:var(--muted);padding:18px;border:1.5px dashed var(--line);border-radius:12px}
 footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;max-width:calc(100% - 32px);z-index:5}
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
 <main>
-<header class="top">
+<header class="top" id="top">
+  <button class="snowbtn" type="button" id="snow-toggle" aria-pressed="true">Neige</button>
   <div id="countdown"></div>
   <h1>Listes de <em>Noël</em></h1>
   <p>Chacun écrit ses vœux. Les autres réservent un cadeau, et le destinataire ne voit pas qui offre quoi.</p>
   <div id="whoami"></div>
+  <svg class="firs" viewBox="0 0 640 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#1f5148" d="M12 42 L17 55 L14 55 L23 67 L17 67 L28 80 L-4 80 L7 67 L1 67 L10 55 L7 55ZM49 44 L55 56 L52 56 L60 68 L54 68 L66 80 L32 80 L44 68 L38 68 L46 56 L43 56ZM97 35 L103 50 L100 50 L109 65 L102 65 L114 80 L80 80 L92 65 L85 65 L94 50 L91 50ZM141 30 L146 47 L143 47 L151 63 L145 63 L156 80 L126 80 L137 63 L131 63 L139 47 L136 47ZM187 44 L192 56 L189 56 L198 68 L192 68 L203 80 L171 80 L182 68 L176 68 L185 56 L182 56ZM245 44 L250 56 L247 56 L255 68 L249 68 L260 80 L230 80 L241 68 L235 68 L243 56 L240 56ZM280 29 L285 46 L282 46 L291 63 L285 63 L296 80 L264 80 L275 63 L269 63 L278 46 L275 46ZM325 28 L330 45 L327 45 L334 63 L329 63 L338 80 L312 80 L321 63 L316 63 L323 45 L320 45ZM377 26 L383 44 L380 44 L389 62 L382 62 L395 80 L359 80 L372 62 L365 62 L374 44 L371 44ZM417 28 L423 45 L420 45 L429 63 L422 63 L434 80 L400 80 L412 63 L405 63 L414 45 L411 45ZM474 45 L479 57 L476 57 L484 68 L478 68 L488 80 L460 80 L470 68 L464 68 L472 57 L469 57ZM509 29 L514 46 L511 46 L518 63 L513 63 L523 80 L495 80 L505 63 L500 63 L507 46 L504 46ZM563 33 L568 49 L565 49 L572 64 L567 64 L577 80 L549 80 L559 64 L554 64 L561 49 L558 49ZM603 28 L608 45 L605 45 L613 63 L608 63 L618 80 L588 80 L598 63 L593 63 L601 45 L598 45Z"/><path fill="#0e2d2a" d="M37 20 L44 43 L40 43 L52 67 L44 67 L59 90 L15 90 L30 67 L22 67 L34 43 L30 43ZM113 43 L120 59 L116 59 L127 74 L119 74 L134 90 L92 90 L107 74 L99 74 L110 59 L106 59ZM198 26 L204 47 L201 47 L210 69 L204 69 L216 90 L180 90 L192 69 L186 69 L195 47 L192 47ZM301 43 L308 59 L304 59 L315 74 L307 74 L322 90 L280 90 L295 74 L287 74 L298 59 L294 59ZM364 28 L370 49 L367 49 L375 69 L369 69 L381 90 L347 90 L359 69 L353 69 L361 49 L358 49ZM479 40 L486 57 L482 57 L493 73 L485 73 L500 90 L458 90 L473 73 L465 73 L476 57 L472 57ZM555 33 L563 52 L558 52 L570 71 L562 71 L578 90 L532 90 L548 71 L540 71 L552 52 L547 52ZM618 32 L625 51 L621 51 L632 71 L624 71 L640 90 L596 90 L612 71 L604 71 L615 51 L611 51Z"/><path fill="#e9f0f4" d="M0 96V84Q150 72 320 83T640 78V96Z"/></svg>
 </header>
 <div id="note" role="status" hidden></div>
 
@@ -226,7 +239,8 @@ function render(){
 
 function tag(w,own,showList){
   const by=own?null:w.reserved_by;
-  const li=el("li",{class:"tag"+(by&&by!==S.me?" taken":"")});
+  const li=el("li",{class:"tag"+(by?" res":"")+(by&&by!==S.me?" taken":"")});
+  if(by)li.append(el("span",{class:"ribbon"+(by===S.me?" mine":"")},"Réservé"));
   li.append(el("h3",null,w.title));
   if(showList){const l=listOf(w.list_id);li.append(el("div",{class:"meta"},"Pour "+(l?l.name:"…")));}
   if(w.note)li.append(el("p",null,w.note));
@@ -240,10 +254,10 @@ function tag(w,own,showList){
     acts.append(el("button",{class:"link",type:"button",onclick:()=>startEdit(w.id)},"Modifier"),
       confirmBtn("Supprimer",()=>run(async()=>{await api(T.wishes+"?id="+eq(w.id),"DELETE");if(S.editing===w.id)cancelEdit();})));
   }else if(by&&by===S.me){
-    acts.append(el("span",{class:"stamp"},"Réservé par vous"),el("button",{class:"link",type:"button",onclick:()=>run(()=>
+    acts.append(el("span",{class:"meta"},"Réservé par vous."),el("button",{class:"link",type:"button",onclick:()=>run(()=>
       api(T.wishes+"?id="+eq(w.id)+"&reserved_by="+eq(S.me),"PATCH",{reserved_by:null,reserved_at:null}))},"Annuler ma réservation"));
   }else if(by){
-    acts.append(el("span",{class:"stamp"},"Réservé"),el("span",{class:"meta"},"par "+nameOf(by)));
+    acts.append(el("span",{class:"meta"},"Réservé par "+nameOf(by)+"."));
   }else if(S.me){
     acts.append(el("button",{class:"btn",type:"button",onclick:()=>run(()=>reserve(w.id))},"Je l'offre"));
   }
@@ -296,6 +310,29 @@ $("newlist").addEventListener("submit",ev=>{ev.preventDefault();
     $("newlist").reset();$("newlist").hidden=true;S.sel=l.id;store.set("noel-sel",l.id);});
 });
 $("newlist-cancel").addEventListener("click",()=>{$("newlist").reset();$("newlist").hidden=true;});
+
+/* Neige : flocons lents, coupés si l'onglet est masqué ou si l'appareil demande moins d'animations */
+(function snow(){
+  const cv=$("snow"),btn=$("snow-toggle"),top=$("top"),ctx=cv.getContext("2d");
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)"),darkMq=window.matchMedia("(prefers-color-scheme: dark)");
+  const saved=store.get("noel-neige");let on=saved==null?!reduce.matches:saved==="1";
+  let flakes=[],raf=0,last=0,W=0,H=0;
+  function make(any){return{x:Math.random()*W,y:any?Math.random()*H:-6,r:1+Math.random()*2.2,v:18+Math.random()*32,ph:Math.random()*6.28,sw:6+Math.random()*14,a:.45+Math.random()*.45};}
+  function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.max(18,Math.min(55,Math.round(W*H/16000)));while(flakes.length<n)flakes.push(make(true));flakes.length=n;}
+  function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
+    ctx.clearRect(0,0,W,H);const hr=top.getBoundingClientRect(),dark=darkMq.matches;
+    for(const f of flakes){f.y+=f.v*dt;f.ph+=dt;if(f.y>H+6)Object.assign(f,make(false));
+      const x=f.x+Math.sin(f.ph)*f.sw,sky=f.y>hr.top&&f.y<hr.bottom&&x>hr.left&&x<hr.right;
+      ctx.globalAlpha=f.a;ctx.fillStyle=dark||sky?"#fff":"#8fa9bb";ctx.beginPath();ctx.arc(x,f.y,f.r,0,6.2832);ctx.fill();}}
+  function start(){if(raf||!on||document.hidden)return;size();last=performance.now();raf=requestAnimationFrame(frame);}
+  function stop(){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,cv.width,cv.height);}
+  function label(){btn.setAttribute("aria-pressed",String(on));btn.setAttribute("aria-label",on?"Couper la neige":"Remettre la neige");}
+  btn.addEventListener("click",()=>{on=!on;store.set("noel-neige",on?"1":"0");label();on?start():stop();});
+  window.addEventListener("resize",()=>{if(raf)size();});
+  document.addEventListener("visibilitychange",()=>{document.hidden?stop():start();});
+  label();start();
+})();
 
 /* Démarrage : lecture, puis rafraîchissement régulier tant que la page est visible */
 if(!SUPABASE_URL||!SUPABASE_KEY){note("Configuration manquante : renseignez l'URL et la clé publique Supabase en haut du script.");}
