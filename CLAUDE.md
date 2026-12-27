@@ -36,9 +36,17 @@ dans `<head>` : uniquement la police Google `Bricolage Grotesque`.
    - Les 11 affiches occupent exactement 20 cases, soit 5 rangées pleines.
      Garder un total multiple de 4 si on en ajoute ou change un format.
    - Tailles de texte en `cqi` (relatives à l'affiche) ; `--title` règle le titre.
-   - Survol : `.jaw` (le mimic mord) et `.dial` (le cadran tourne), coupés par
-     `prefers-reduced-motion`.
-3. **Script `autoPosters()`** — appelle l'API GitHub (non authentifiée, ~60 req/h
+3. **Script `initPosters(wall)`** — rend chaque affiche interactive.
+   - `SCENES` : une fonction par dépôt (clé = `data-repo` en minuscules) qui
+     renvoie `move(x, y)` (pointeur en unités du viewBox), `leave()` (retour au
+     repos) et `demo: [cx, cy, rx, ry]`.
+   - Le survol, ou la démo, pose la classe `.on` sur l'affiche ; les animations
+     purement CSS s'y accrochent (`.on .jaw`, `.on .leaf`, `.on .drop`…).
+   - Clavier et tactile : `playDemo()` promène un pointeur virtuel sur l'ellipse
+     `demo` (au focus, ou à l'entrée dans l'écran sans survol possible).
+   - `.pupil` + `data-eye="x y amplitude"` : yeux qui suivent la souris partout.
+   - Rien ne bouge si `prefers-reduced-motion` est actif. L'affiche reste un lien.
+4. **Script `autoPosters()`** — appelle l'API GitHub (non authentifiée, ~60 req/h
    par IP) et ajoute une affiche générée pour tout dépôt public sans
    `data-repo` correspondant, puis complète la rangée avec des affiches muettes.
    Si l'API échoue, les affiches dessinées restent en place.
