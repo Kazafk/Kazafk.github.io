@@ -99,10 +99,35 @@ h1 svg { display: block; width: 100%; height: auto; }
 
 /* ── SURVOL & CLAVIER ── */
 .poster a:hover strong { text-decoration: underline; }
-.dial { transition: transform .7s cubic-bezier(.3, 0, .2, 1); }
-.poster a:is(:hover, :focus-visible) .dial { transform: rotate(80deg); }
+.seat { transform-box: fill-box; transform-origin: center; transition: transform .22s ease-out; }
+.sway { transition: transform .3s ease-out; }
+.dot { transform-box: fill-box; transform-origin: center; transition: transform .22s ease-out; }
+.bar { transform-box: fill-box; transform-origin: left; transition: transform .15s ease-out; }
+.hole { transition: fill .5s; }
+.hole.lit { fill: #F03A24; transition-duration: .05s; }
+.pupil { transition: transform .12s ease-out; }
 .jaw { transition: transform .18s ease-in; }
-.poster a:is(:hover, :focus-visible) .jaw { transform: translateY(74px); }
+.on .jaw { animation: bite .9s ease-in infinite; }
+.cell { transform-origin: 40px 40px; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.ripple { opacity: 0; transform-origin: 205px 78px; }
+.drop { transform-origin: 205px 78px; }
+.on .drop { animation: drip 1.5s infinite; }
+.on .ripple { animation: ripple 1.5s linear infinite; }
+.on .ripple + .ripple { animation-delay: .22s; }
+.on .leaf { animation: grow .55s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--i) * 70ms); }
+.on .flower { transform-origin: 160px 62px; animation: grow .5s cubic-bezier(.3, 1.6, .5, 1) .45s backwards; }
+.on .trace { stroke-dasharray: 1; animation: trace 1.3s ease-in-out; }
+.bubble.angry { animation: shake .12s linear infinite; }
+.on .mouth { animation: talk .28s steps(2, jump-none) infinite alternate; transform-origin: 160px 156px; }
+.on .tie { transform-origin: 160px 178px; animation: swing .7s ease-in-out infinite alternate; }
+@keyframes bite { 0%, 45%, 100% { transform: none; } 20% { transform: translateY(74px); } }
+@keyframes drip { 0% { transform: translateY(-190px); } 30% { transform: none; } 40%, 80% { transform: scale(0); } 81% { transform: translateY(-190px); } 100% { transform: translateY(-190px); } }
+@keyframes ripple { 0%, 32% { opacity: 0; transform: scale(.2); } 36% { opacity: 1; } 80%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes grow { from { transform: scale(0) rotate(-50deg); } }
+@keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes shake { 0% { transform: translate(-5px, 2px); } 50% { transform: translate(5px, -3px); } 100% { transform: translate(-3px, 4px); } }
+@keyframes talk { from { transform: none; } to { transform: scaleY(2.6); } }
+@keyframes swing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 .intro a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .poster a:focus-visible { outline: none; }
 .poster a:focus-visible::after {
@@ -118,8 +143,7 @@ h1 svg { display: block; width: 100%; height: auto; }
   #wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dial, .jaw { transition: none; }
-  .poster a:is(:hover, :focus-visible) :is(.dial, .jaw) { transform: none; }
+  .poster * { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
@@ -138,7 +162,7 @@ h1 svg { display: block; width: 100%; height: auto; }
     <!-- Désassemblée -->
     <li class="poster big top" data-repo="desassemblee" style="background:#FFFFFF;color:#111111;--title:13.4cqi">
       <a href="https://kazafk.github.io/desassemblee/" target="_blank" rel="noopener noreferrer">
-        <svg aria-hidden="true" viewBox="0 0 640 640"><path d="M190.1 646.0A130 130 0 0 1 201.2 597.2L148.2 573.7A188 188 0 0 0 132.1 644.2z" fill="#F03A24"/><path d="M204.7 590.0A130 130 0 0 1 235.9 550.9L198.3 506.7A188 188 0 0 0 153.2 563.3z" fill="#FF9EC4"/><path d="M242.1 545.9A130 130 0 0 1 287.2 524.2L272.5 468.1A188 188 0 0 0 207.4 499.5z" fill="#FF9EC4"/><path d="M295.0 522.4A130 130 0 0 1 345.0 522.4L356.2 465.5A188 188 0 0 0 283.8 465.5z" fill="#FFC815"/><path d="M352.8 524.2A130 130 0 0 1 397.9 545.9L432.6 499.5A188 188 0 0 0 367.5 468.1z" fill="#9AD4FF"/><path d="M404.1 550.9A130 130 0 0 1 435.3 590.0L486.8 563.3A188 188 0 0 0 441.7 506.7z" fill="#9AD4FF"/><path d="M438.8 597.2A130 130 0 0 1 449.9 646.0L507.9 644.2A188 188 0 0 0 491.8 573.7z" fill="#1F4BFF"/><path d="M124.0 646.0A196 196 0 0 1 132.4 593.2L76.9 576.5A254 254 0 0 0 66.1 644.8z" fill="#F03A24"/><path d="M134.9 585.6A196 196 0 0 1 159.1 538.1L111.5 504.9A254 254 0 0 0 80.1 566.6z" fill="#F03A24"/><path d="M163.8 531.6A196 196 0 0 1 201.6 493.8L166.5 447.6A254 254 0 0 0 117.6 496.5z" fill="#FF9EC4"/><path d="M208.1 489.1A196 196 0 0 1 255.6 464.9L236.6 410.1A254 254 0 0 0 174.9 441.5z" fill="#FF9EC4"/><path d="M263.2 462.4A196 196 0 0 1 316.0 454.0L314.8 396.1A254 254 0 0 0 246.5 406.9z" fill="#FFC815"/><path d="M324.0 454.0A196 196 0 0 1 376.8 462.4L393.5 406.9A254 254 0 0 0 325.2 396.1z" fill="#FFC815"/><path d="M384.4 464.9A196 196 0 0 1 431.9 489.1L465.1 441.5A254 254 0 0 0 403.4 410.1z" fill="#9AD4FF"/><path d="M438.4 493.8A196 196 0 0 1 476.2 531.6L522.4 496.5A254 254 0 0 0 473.5 447.6z" fill="#9AD4FF"/><path d="M480.9 538.1A196 196 0 0 1 505.1 585.6L559.9 566.6A254 254 0 0 0 528.5 504.9z" fill="#1F4BFF"/><path d="M507.6 593.2A196 196 0 0 1 516.0 646.0L573.9 644.8A254 254 0 0 0 563.1 576.5z" fill="#1F4BFF"/><path d="M58.0 646.0A262 262 0 0 1 64.7 591.2L8.2 578.2A320 320 0 0 0 0.0 645.1z" fill="#F03A24"/><path d="M66.6 583.4A262 262 0 0 1 86.2 531.8L34.4 505.6A320 320 0 0 0 10.5 568.7z" fill="#F03A24"/><path d="M89.9 524.7A262 262 0 0 1 121.3 479.3L77.3 441.5A320 320 0 0 0 39.0 497.0z" fill="#F03A24"/><path d="M126.6 473.3A262 262 0 0 1 167.9 436.7L134.2 389.5A320 320 0 0 0 83.7 434.2z" fill="#FF9EC4"/><path d="M174.5 432.1A262 262 0 0 1 223.4 406.5L202.0 352.6A320 320 0 0 0 142.3 383.9z" fill="#FF9EC4"/><path d="M230.8 403.6A262 262 0 0 1 284.5 390.4L276.6 333.0A320 320 0 0 0 211.1 349.1z" fill="#FFC815"/><path d="M292.4 389.5A262 262 0 0 1 347.6 389.5L353.7 331.8A320 320 0 0 0 286.3 331.8z" fill="#FFC815"/><path d="M355.5 390.4A262 262 0 0 1 409.2 403.6L428.9 349.1A320 320 0 0 0 363.4 333.0z" fill="#FFC815"/><path d="M416.6 406.5A262 262 0 0 1 465.5 432.1L497.7 383.9A320 320 0 0 0 438.0 352.6z" fill="#9AD4FF"/><path d="M472.1 436.7A262 262 0 0 1 513.4 473.3L556.3 434.2A320 320 0 0 0 505.8 389.5z" fill="#9AD4FF"/><path d="M518.7 479.3A262 262 0 0 1 550.1 524.7L601.0 497.0A320 320 0 0 0 562.7 441.5z" fill="#1F4BFF"/><path d="M553.8 531.8A262 262 0 0 1 573.4 583.4L629.5 568.7A320 320 0 0 0 605.6 505.6z" fill="#1F4BFF"/><path d="M575.3 591.2A262 262 0 0 1 582.0 646.0L640.0 645.1A320 320 0 0 0 631.8 578.2z" fill="#1F4BFF"/><path d="M-8.0 646.0A328 328 0 0 1 -2.5 589.9L-59.5 579.3A386 386 0 0 0 -66.0 645.3z" fill="#F03A24"/><path d="M-0.9 582.1A328 328 0 0 1 15.5 528.2L-38.4 506.6A386 386 0 0 0 -57.6 570.1z" fill="#F03A24"/><path d="M18.5 520.8A328 328 0 0 1 45.1 471.1L-3.5 439.5A386 386 0 0 0 -34.8 497.9z" fill="#F03A24"/><path d="M49.5 464.5A328 328 0 0 1 85.3 420.9L43.7 380.4A386 386 0 0 0 1.7 431.7z" fill="#FF9EC4"/><path d="M90.9 415.3A328 328 0 0 1 134.5 379.5L101.7 331.7A386 386 0 0 0 50.4 373.7z" fill="#FF9EC4"/><path d="M141.1 375.1A328 328 0 0 1 190.8 348.5L167.9 295.2A386 386 0 0 0 109.5 326.5z" fill="#FF9EC4"/><path d="M198.2 345.5A328 328 0 0 1 252.1 329.1L240.1 272.4A386 386 0 0 0 176.6 291.6z" fill="#FFC815"/><path d="M259.9 327.5A328 328 0 0 1 316.0 322.0L315.3 264.0A386 386 0 0 0 249.3 270.5z" fill="#FFC815"/><path d="M324.0 322.0A328 328 0 0 1 380.1 327.5L390.7 270.5A386 386 0 0 0 324.7 264.0z" fill="#FFC815"/><path d="M387.9 329.1A328 328 0 0 1 441.8 345.5L463.4 291.6A386 386 0 0 0 399.9 272.4z" fill="#FFC815"/><path d="M449.2 348.5A328 328 0 0 1 498.9 375.1L530.5 326.5A386 386 0 0 0 472.1 295.2z" fill="#9AD4FF"/><path d="M505.5 379.5A328 328 0 0 1 549.1 415.3L589.6 373.7A386 386 0 0 0 538.3 331.7z" fill="#9AD4FF"/><path d="M554.7 420.9A328 328 0 0 1 590.5 464.5L638.3 431.7A386 386 0 0 0 596.3 380.4z" fill="#9AD4FF"/><path d="M594.9 471.1A328 328 0 0 1 621.5 520.8L674.8 497.9A386 386 0 0 0 643.5 439.5z" fill="#1F4BFF"/><path d="M624.5 528.2A328 328 0 0 1 640.9 582.1L697.6 570.1A386 386 0 0 0 678.4 506.6z" fill="#1F4BFF"/><path d="M642.5 589.9A328 328 0 0 1 648.0 646.0L706.0 645.3A386 386 0 0 0 699.5 579.3z" fill="#1F4BFF"/><path d="M-74.0 646.0A394 394 0 0 1 -69.3 589.1L-126.6 580.1A452 452 0 0 0 -132.0 645.4z" fill="#F03A24"/><path d="M-67.9 581.2A394 394 0 0 1 -53.9 525.9L-109.0 507.6A452 452 0 0 0 -125.1 571.1z" fill="#F03A24"/><path d="M-51.3 518.3A394 394 0 0 1 -28.4 466.0L-79.7 438.9A452 452 0 0 0 -106.0 498.9z" fill="#F03A24"/><path d="M-24.6 459.0A394 394 0 0 1 6.6 411.2L-39.5 376.0A452 452 0 0 0 -75.3 430.8z" fill="#F03A24"/><path d="M11.6 404.9A394 394 0 0 1 50.2 362.8L10.5 320.6A452 452 0 0 0 -33.9 368.8z" fill="#FF9EC4"/><path d="M56.1 357.4A394 394 0 0 1 101.2 322.4L69.0 274.1A452 452 0 0 0 17.3 314.4z" fill="#FF9EC4"/><path d="M107.9 318.0A394 394 0 0 1 158.1 290.8L134.2 237.9A452 452 0 0 0 76.6 269.1z" fill="#FF9EC4"/><path d="M165.4 287.6A394 394 0 0 1 219.4 269.1L204.6 213.0A452 452 0 0 0 142.6 234.2z" fill="#FF9EC4"/><path d="M227.2 267.1A394 394 0 0 1 283.5 257.7L278.1 199.9A452 452 0 0 0 213.5 210.7z" fill="#FFC815"/><path d="M291.5 257.0A394 394 0 0 1 348.5 257.0L352.8 199.2A452 452 0 0 0 287.2 199.2z" fill="#FFC815"/><path d="M356.5 257.7A394 394 0 0 1 412.8 267.1L426.5 210.7A452 452 0 0 0 361.9 199.9z" fill="#FFC815"/><path d="M420.6 269.1A394 394 0 0 1 474.6 287.6L497.4 234.2A452 452 0 0 0 435.4 213.0z" fill="#9AD4FF"/><path d="M481.9 290.8A394 394 0 0 1 532.1 318.0L563.4 269.1A452 452 0 0 0 505.8 237.9z" fill="#9AD4FF"/><path d="M538.8 322.4A394 394 0 0 1 583.9 357.4L622.7 314.4A452 452 0 0 0 571.0 274.1z" fill="#9AD4FF"/><path d="M589.8 362.8A394 394 0 0 1 628.4 404.9L673.9 368.8A452 452 0 0 0 629.5 320.6z" fill="#9AD4FF"/><path d="M633.4 411.2A394 394 0 0 1 664.6 459.0L715.3 430.8A452 452 0 0 0 679.5 376.0z" fill="#1F4BFF"/><path d="M668.4 466.0A394 394 0 0 1 691.3 518.3L746.0 498.9A452 452 0 0 0 719.7 438.9z" fill="#1F4BFF"/><path d="M693.9 525.9A394 394 0 0 1 707.9 581.2L765.1 571.1A452 452 0 0 0 749.0 507.6z" fill="#1F4BFF"/><path d="M709.3 589.1A394 394 0 0 1 714.0 646.0L772.0 645.4A452 452 0 0 0 766.6 580.1z" fill="#1F4BFF"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 640 640"><path class="seat" d="M190.1 646.0A130 130 0 0 1 201.2 597.2L148.2 573.7A188 188 0 0 0 132.1 644.2z" fill="#F03A24"/><path class="seat" d="M204.7 590.0A130 130 0 0 1 235.9 550.9L198.3 506.7A188 188 0 0 0 153.2 563.3z" fill="#FF9EC4"/><path class="seat" d="M242.1 545.9A130 130 0 0 1 287.2 524.2L272.5 468.1A188 188 0 0 0 207.4 499.5z" fill="#FF9EC4"/><path class="seat" d="M295.0 522.4A130 130 0 0 1 345.0 522.4L356.2 465.5A188 188 0 0 0 283.8 465.5z" fill="#FFC815"/><path class="seat" d="M352.8 524.2A130 130 0 0 1 397.9 545.9L432.6 499.5A188 188 0 0 0 367.5 468.1z" fill="#9AD4FF"/><path class="seat" d="M404.1 550.9A130 130 0 0 1 435.3 590.0L486.8 563.3A188 188 0 0 0 441.7 506.7z" fill="#9AD4FF"/><path class="seat" d="M438.8 597.2A130 130 0 0 1 449.9 646.0L507.9 644.2A188 188 0 0 0 491.8 573.7z" fill="#1F4BFF"/><path class="seat" d="M124.0 646.0A196 196 0 0 1 132.4 593.2L76.9 576.5A254 254 0 0 0 66.1 644.8z" fill="#F03A24"/><path class="seat" d="M134.9 585.6A196 196 0 0 1 159.1 538.1L111.5 504.9A254 254 0 0 0 80.1 566.6z" fill="#F03A24"/><path class="seat" d="M163.8 531.6A196 196 0 0 1 201.6 493.8L166.5 447.6A254 254 0 0 0 117.6 496.5z" fill="#FF9EC4"/><path class="seat" d="M208.1 489.1A196 196 0 0 1 255.6 464.9L236.6 410.1A254 254 0 0 0 174.9 441.5z" fill="#FF9EC4"/><path class="seat" d="M263.2 462.4A196 196 0 0 1 316.0 454.0L314.8 396.1A254 254 0 0 0 246.5 406.9z" fill="#FFC815"/><path class="seat" d="M324.0 454.0A196 196 0 0 1 376.8 462.4L393.5 406.9A254 254 0 0 0 325.2 396.1z" fill="#FFC815"/><path class="seat" d="M384.4 464.9A196 196 0 0 1 431.9 489.1L465.1 441.5A254 254 0 0 0 403.4 410.1z" fill="#9AD4FF"/><path class="seat" d="M438.4 493.8A196 196 0 0 1 476.2 531.6L522.4 496.5A254 254 0 0 0 473.5 447.6z" fill="#9AD4FF"/><path class="seat" d="M480.9 538.1A196 196 0 0 1 505.1 585.6L559.9 566.6A254 254 0 0 0 528.5 504.9z" fill="#1F4BFF"/><path class="seat" d="M507.6 593.2A196 196 0 0 1 516.0 646.0L573.9 644.8A254 254 0 0 0 563.1 576.5z" fill="#1F4BFF"/><path class="seat" d="M58.0 646.0A262 262 0 0 1 64.7 591.2L8.2 578.2A320 320 0 0 0 0.0 645.1z" fill="#F03A24"/><path class="seat" d="M66.6 583.4A262 262 0 0 1 86.2 531.8L34.4 505.6A320 320 0 0 0 10.5 568.7z" fill="#F03A24"/><path class="seat" d="M89.9 524.7A262 262 0 0 1 121.3 479.3L77.3 441.5A320 320 0 0 0 39.0 497.0z" fill="#F03A24"/><path class="seat" d="M126.6 473.3A262 262 0 0 1 167.9 436.7L134.2 389.5A320 320 0 0 0 83.7 434.2z" fill="#FF9EC4"/><path class="seat" d="M174.5 432.1A262 262 0 0 1 223.4 406.5L202.0 352.6A320 320 0 0 0 142.3 383.9z" fill="#FF9EC4"/><path class="seat" d="M230.8 403.6A262 262 0 0 1 284.5 390.4L276.6 333.0A320 320 0 0 0 211.1 349.1z" fill="#FFC815"/><path class="seat" d="M292.4 389.5A262 262 0 0 1 347.6 389.5L353.7 331.8A320 320 0 0 0 286.3 331.8z" fill="#FFC815"/><path class="seat" d="M355.5 390.4A262 262 0 0 1 409.2 403.6L428.9 349.1A320 320 0 0 0 363.4 333.0z" fill="#FFC815"/><path class="seat" d="M416.6 406.5A262 262 0 0 1 465.5 432.1L497.7 383.9A320 320 0 0 0 438.0 352.6z" fill="#9AD4FF"/><path class="seat" d="M472.1 436.7A262 262 0 0 1 513.4 473.3L556.3 434.2A320 320 0 0 0 505.8 389.5z" fill="#9AD4FF"/><path class="seat" d="M518.7 479.3A262 262 0 0 1 550.1 524.7L601.0 497.0A320 320 0 0 0 562.7 441.5z" fill="#1F4BFF"/><path class="seat" d="M553.8 531.8A262 262 0 0 1 573.4 583.4L629.5 568.7A320 320 0 0 0 605.6 505.6z" fill="#1F4BFF"/><path class="seat" d="M575.3 591.2A262 262 0 0 1 582.0 646.0L640.0 645.1A320 320 0 0 0 631.8 578.2z" fill="#1F4BFF"/><path class="seat" d="M-8.0 646.0A328 328 0 0 1 -2.5 589.9L-59.5 579.3A386 386 0 0 0 -66.0 645.3z" fill="#F03A24"/><path class="seat" d="M-0.9 582.1A328 328 0 0 1 15.5 528.2L-38.4 506.6A386 386 0 0 0 -57.6 570.1z" fill="#F03A24"/><path class="seat" d="M18.5 520.8A328 328 0 0 1 45.1 471.1L-3.5 439.5A386 386 0 0 0 -34.8 497.9z" fill="#F03A24"/><path class="seat" d="M49.5 464.5A328 328 0 0 1 85.3 420.9L43.7 380.4A386 386 0 0 0 1.7 431.7z" fill="#FF9EC4"/><path class="seat" d="M90.9 415.3A328 328 0 0 1 134.5 379.5L101.7 331.7A386 386 0 0 0 50.4 373.7z" fill="#FF9EC4"/><path class="seat" d="M141.1 375.1A328 328 0 0 1 190.8 348.5L167.9 295.2A386 386 0 0 0 109.5 326.5z" fill="#FF9EC4"/><path class="seat" d="M198.2 345.5A328 328 0 0 1 252.1 329.1L240.1 272.4A386 386 0 0 0 176.6 291.6z" fill="#FFC815"/><path class="seat" d="M259.9 327.5A328 328 0 0 1 316.0 322.0L315.3 264.0A386 386 0 0 0 249.3 270.5z" fill="#FFC815"/><path class="seat" d="M324.0 322.0A328 328 0 0 1 380.1 327.5L390.7 270.5A386 386 0 0 0 324.7 264.0z" fill="#FFC815"/><path class="seat" d="M387.9 329.1A328 328 0 0 1 441.8 345.5L463.4 291.6A386 386 0 0 0 399.9 272.4z" fill="#FFC815"/><path class="seat" d="M449.2 348.5A328 328 0 0 1 498.9 375.1L530.5 326.5A386 386 0 0 0 472.1 295.2z" fill="#9AD4FF"/><path class="seat" d="M505.5 379.5A328 328 0 0 1 549.1 415.3L589.6 373.7A386 386 0 0 0 538.3 331.7z" fill="#9AD4FF"/><path class="seat" d="M554.7 420.9A328 328 0 0 1 590.5 464.5L638.3 431.7A386 386 0 0 0 596.3 380.4z" fill="#9AD4FF"/><path class="seat" d="M594.9 471.1A328 328 0 0 1 621.5 520.8L674.8 497.9A386 386 0 0 0 643.5 439.5z" fill="#1F4BFF"/><path class="seat" d="M624.5 528.2A328 328 0 0 1 640.9 582.1L697.6 570.1A386 386 0 0 0 678.4 506.6z" fill="#1F4BFF"/><path class="seat" d="M642.5 589.9A328 328 0 0 1 648.0 646.0L706.0 645.3A386 386 0 0 0 699.5 579.3z" fill="#1F4BFF"/><path class="seat" d="M-74.0 646.0A394 394 0 0 1 -69.3 589.1L-126.6 580.1A452 452 0 0 0 -132.0 645.4z" fill="#F03A24"/><path class="seat" d="M-67.9 581.2A394 394 0 0 1 -53.9 525.9L-109.0 507.6A452 452 0 0 0 -125.1 571.1z" fill="#F03A24"/><path class="seat" d="M-51.3 518.3A394 394 0 0 1 -28.4 466.0L-79.7 438.9A452 452 0 0 0 -106.0 498.9z" fill="#F03A24"/><path class="seat" d="M-24.6 459.0A394 394 0 0 1 6.6 411.2L-39.5 376.0A452 452 0 0 0 -75.3 430.8z" fill="#F03A24"/><path class="seat" d="M11.6 404.9A394 394 0 0 1 50.2 362.8L10.5 320.6A452 452 0 0 0 -33.9 368.8z" fill="#FF9EC4"/><path class="seat" d="M56.1 357.4A394 394 0 0 1 101.2 322.4L69.0 274.1A452 452 0 0 0 17.3 314.4z" fill="#FF9EC4"/><path class="seat" d="M107.9 318.0A394 394 0 0 1 158.1 290.8L134.2 237.9A452 452 0 0 0 76.6 269.1z" fill="#FF9EC4"/><path class="seat" d="M165.4 287.6A394 394 0 0 1 219.4 269.1L204.6 213.0A452 452 0 0 0 142.6 234.2z" fill="#FF9EC4"/><path class="seat" d="M227.2 267.1A394 394 0 0 1 283.5 257.7L278.1 199.9A452 452 0 0 0 213.5 210.7z" fill="#FFC815"/><path class="seat" d="M291.5 257.0A394 394 0 0 1 348.5 257.0L352.8 199.2A452 452 0 0 0 287.2 199.2z" fill="#FFC815"/><path class="seat" d="M356.5 257.7A394 394 0 0 1 412.8 267.1L426.5 210.7A452 452 0 0 0 361.9 199.9z" fill="#FFC815"/><path class="seat" d="M420.6 269.1A394 394 0 0 1 474.6 287.6L497.4 234.2A452 452 0 0 0 435.4 213.0z" fill="#9AD4FF"/><path class="seat" d="M481.9 290.8A394 394 0 0 1 532.1 318.0L563.4 269.1A452 452 0 0 0 505.8 237.9z" fill="#9AD4FF"/><path class="seat" d="M538.8 322.4A394 394 0 0 1 583.9 357.4L622.7 314.4A452 452 0 0 0 571.0 274.1z" fill="#9AD4FF"/><path class="seat" d="M589.8 362.8A394 394 0 0 1 628.4 404.9L673.9 368.8A452 452 0 0 0 629.5 320.6z" fill="#9AD4FF"/><path class="seat" d="M633.4 411.2A394 394 0 0 1 664.6 459.0L715.3 430.8A452 452 0 0 0 679.5 376.0z" fill="#1F4BFF"/><path class="seat" d="M668.4 466.0A394 394 0 0 1 691.3 518.3L746.0 498.9A452 452 0 0 0 719.7 438.9z" fill="#1F4BFF"/><path class="seat" d="M693.9 525.9A394 394 0 0 1 707.9 581.2L765.1 571.1A452 452 0 0 0 749.0 507.6z" fill="#1F4BFF"/><path class="seat" d="M709.3 589.1A394 394 0 0 1 714.0 646.0L772.0 645.4A452 452 0 0 0 766.6 580.1z" fill="#1F4BFF"/></svg>
         <span class="label"><strong>Désassemblée</strong> <span>Où se situent vraiment les partis ? Leurs votes répondent, depuis 2012.</span></span>
       </a>
     </li>
@@ -148,8 +172,8 @@ h1 svg { display: block; width: 100%; height: auto; }
         <svg aria-hidden="true" viewBox="0 0 320 320">
         <path d="M160 -60C215 10 262 58 262 118A102 102 0 0 1 58 118C58 58 105 10 160 -60z" fill="#1F4BFF"/>
         <path d="M160 -60C215 10 262 58 262 118A102 102 0 0 1 160 220z" fill="#FF9EC4"/>
-        <text x="111" y="150" text-anchor="middle" font-size="92" font-weight="800" fill="#FFFFFF">A</text>
-        <text x="208" y="150" text-anchor="middle" font-size="92" font-weight="800" fill="#111111">E</text>
+        <text x="111" y="150" text-anchor="middle" class="grade" font-size="92" font-weight="800" fill="#FFFFFF">A</text>
+        <text x="208" y="150" text-anchor="middle" class="grade" font-size="92" font-weight="800" fill="#111111">E</text>
         </svg>
         <span class="label"><strong>Quali’eau</strong> <span>L’eau notée de A à E</span></span>
       </a>
@@ -161,7 +185,9 @@ h1 svg { display: block; width: 100%; height: auto; }
         <circle cx="52" cy="70" r="36" stroke="#FFFFFF" stroke-width="26" fill="none"/>
         <circle cx="205" cy="70" r="150" fill="#FFFFFF"/>
         <circle cx="205" cy="70" r="118" fill="#5B2F18"/>
-        <path d="M205 -20C232 18 256 42 256 78A51 51 0 0 1 154 78C154 42 178 18 205 -20z" fill="#9AD4FF"/>
+        <circle class="ripple" cx="205" cy="78" r="104" fill="none" stroke="#9AD4FF" stroke-width="12"/>
+        <circle class="ripple" cx="205" cy="78" r="70" fill="none" stroke="#9AD4FF" stroke-width="12"/>
+        <path class="drop" d="M205 -20C232 18 256 42 256 78A51 51 0 0 1 154 78C154 42 178 18 205 -20z" fill="#9AD4FF"/>
         </svg>
         <span class="label"><strong>SCA Water Map</strong> <span>L’eau qu’il faut au café</span></span>
       </a>
@@ -205,25 +231,45 @@ h1 svg { display: block; width: 100%; height: auto; }
         <svg aria-hidden="true" viewBox="0 0 320 640">
         <rect x="154" y="70" width="12" height="470" fill="#FFFFFF"/>
         <g transform="translate(172 525)">
-        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFC815"/>
+        <g class="sway">
+        <path class="leaf" style="--i:0" d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFC815"/>
         </g>
-        <g transform="translate(148 525) scale(-1 1)">
-        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#F03A24"/>
+        </g>
+        <g transform="translate(148 525)">
+        <g class="sway">
+        <g transform="scale(-1 1)">
+        <path class="leaf" style="--i:1" d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#F03A24"/>
+        </g>
+        </g>
         </g>
         <g transform="translate(172 388)">
-        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FF9EC4"/>
+        <g class="sway">
+        <path class="leaf" style="--i:2" d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FF9EC4"/>
         </g>
-        <g transform="translate(148 388) scale(-1 1)">
-        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#9AD4FF"/>
+        </g>
+        <g transform="translate(148 388)">
+        <g class="sway">
+        <g transform="scale(-1 1)">
+        <path class="leaf" style="--i:3" d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#9AD4FF"/>
+        </g>
+        </g>
         </g>
         <g transform="translate(172 251)">
-        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFFFFF"/>
+        <g class="sway">
+        <path class="leaf" style="--i:4" d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFFFFF"/>
         </g>
-        <g transform="translate(148 251) scale(-1 1)">
-        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFC815"/>
         </g>
+        <g transform="translate(148 251)">
+        <g class="sway">
+        <g transform="scale(-1 1)">
+        <path class="leaf" style="--i:5" d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFC815"/>
+        </g>
+        </g>
+        </g>
+        <g class="flower">
         <circle cx="160" cy="62" r="52" fill="#F03A24"/>
         <path d="M160 10A52 52 0 0 1 160 114z" fill="#FF9EC4"/>
+        </g>
         </svg>
         <span class="label"><strong>MgtTree</strong> <span>Le management en herbier</span></span>
       </a>
@@ -232,15 +278,12 @@ h1 svg { display: block; width: 100%; height: auto; }
     <li class="poster one" data-repo="pesticides-water-map" style="background:#FF9EC4;color:#111111">
       <a href="https://kazafk.github.io/pesticides-water-map/" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true" viewBox="0 0 320 320">
-        <g fill="none" stroke="#111111" stroke-width="22" stroke-linejoin="round">
-        <path d="M197.7 138.0L125.0 180.0L52.3 138.0L52.3 54.0L125.0 12.0L197.7 54.0z"/>
-        <path d="M343.2 138.0L270.5 180.0L197.8 138.0L197.8 54.0L270.5 12.0L343.2 54.0z"/>
-        <path d="M52 138L-10 174M125 12V-20"/>
+        <g stroke="#111111" stroke-width="22" stroke-linecap="round"><line class="bond" x1="125" y1="12" x2="197.7" y2="54"/><line class="bond" x1="197.7" y1="54" x2="197.7" y2="138"/><line class="bond" x1="197.7" y1="138" x2="125" y2="180"/><line class="bond" x1="125" y1="180" x2="52.3" y2="138"/><line class="bond" x1="52.3" y1="138" x2="52.3" y2="54"/><line class="bond" x1="52.3" y1="54" x2="125" y2="12"/><line class="bond" x1="197.7" y1="54" x2="270.5" y2="12"/><line class="bond" x1="270.5" y1="12" x2="343" y2="54"/><line class="bond" x1="343" y1="54" x2="343" y2="138"/><line class="bond" x1="343" y1="138" x2="270.5" y2="180"/><line class="bond" x1="270.5" y1="180" x2="197.7" y2="138"/><line class="bond" x1="52.3" y1="138" x2="-10" y2="174"/><line class="bond" x1="125" y1="12" x2="125" y2="-20"/>
         </g>
-        <circle cx="198" cy="54" r="32" fill="#F03A24"/>
-        <circle cx="198" cy="138" r="32" fill="#FFFFFF"/>
-        <circle cx="52" cy="138" r="32" fill="#1F4BFF"/>
-        <circle cx="125" cy="12" r="32" fill="#FFC815"/>
+        <circle cx="197.7" cy="54" r="32" fill="#F03A24" class="atom"/>
+        <circle cx="197.7" cy="138" r="32" fill="#FFFFFF" class="atom"/>
+        <circle cx="52.3" cy="138" r="32" fill="#1F4BFF" class="atom"/>
+        <circle cx="125" cy="12" r="32" fill="#FFC815" class="atom"/>
         </svg>
         <span class="label"><strong>Pesticides Water Map</strong> <span>Molécule par molécule</span></span>
       </a>
@@ -277,8 +320,8 @@ h1 svg { display: block; width: 100%; height: auto; }
         <path d="M560 246l40 104l40 -104z" fill="#FFFFFF"/>
         <circle cx="222" cy="110" r="70" fill="#FFFFFF"/>
         <circle cx="418" cy="110" r="70" fill="#FFFFFF"/>
-        <circle cx="236" cy="126" r="34" fill="#111111"/>
-        <circle cx="404" cy="126" r="34" fill="#111111"/>
+        <circle cx="236" cy="126" r="34" fill="#111111" class="pupil" data-eye="222 110 34"/>
+        <circle cx="404" cy="126" r="34" fill="#111111" class="pupil" data-eye="418 110 34"/>
         </g>
         </svg>
         <span class="label"><strong>Frieren の Mimic</strong> <span>Presque tous les coffres mordent.</span></span>
@@ -289,29 +332,29 @@ h1 svg { display: block; width: 100%; height: auto; }
       <a href="https://kazafk.github.io/france-social-map/" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true" viewBox="0 0 320 320">
         <rect x="0" y="0" width="80.5" height="72.5" fill="#FFFFFF"/>
-        <circle cx="40" cy="36" r="31" fill="#111111"/>
+        <circle cx="40" cy="36" r="31" fill="#111111" class="dot"/>
         <rect x="80" y="0" width="80.5" height="72.5" fill="#FFFFFF"/>
-        <circle cx="120" cy="36" r="31" fill="#1F4BFF"/>
+        <circle cx="120" cy="36" r="31" fill="#1F4BFF" class="dot"/>
         <rect x="160" y="0" width="80.5" height="72.5" fill="#9AD4FF"/>
-        <circle cx="200" cy="36" r="10" fill="#1F4BFF"/>
+        <circle cx="200" cy="36" r="10" fill="#1F4BFF" class="dot"/>
         <rect x="240" y="0" width="80.5" height="72.5" fill="#FFFFFF"/>
-        <circle cx="280" cy="36" r="31" fill="#1F4BFF"/>
+        <circle cx="280" cy="36" r="31" fill="#1F4BFF" class="dot"/>
         <rect x="0" y="72" width="80.5" height="72.5" fill="#9AD4FF"/>
-        <circle cx="40" cy="108" r="10" fill="#111111"/>
+        <circle cx="40" cy="108" r="10" fill="#111111" class="dot"/>
         <rect x="80" y="72" width="80.5" height="72.5" fill="#FF9EC4"/>
-        <circle cx="120" cy="108" r="10" fill="#F03A24"/>
+        <circle cx="120" cy="108" r="10" fill="#F03A24" class="dot"/>
         <rect x="160" y="72" width="80.5" height="72.5" fill="#FFFFFF"/>
-        <circle cx="200" cy="108" r="31" fill="#1F4BFF"/>
+        <circle cx="200" cy="108" r="31" fill="#1F4BFF" class="dot"/>
         <rect x="240" y="72" width="80.5" height="72.5" fill="#9AD4FF"/>
-        <circle cx="280" cy="108" r="31" fill="#111111"/>
+        <circle cx="280" cy="108" r="31" fill="#111111" class="dot"/>
         <rect x="0" y="144" width="80.5" height="72.5" fill="#FF9EC4"/>
-        <circle cx="40" cy="180" r="31" fill="#1F4BFF"/>
+        <circle cx="40" cy="180" r="31" fill="#1F4BFF" class="dot"/>
         <rect x="80" y="144" width="80.5" height="72.5" fill="#FFFFFF"/>
-        <circle cx="120" cy="180" r="31" fill="#F03A24"/>
+        <circle cx="120" cy="180" r="31" fill="#F03A24" class="dot"/>
         <rect x="160" y="144" width="80.5" height="72.5" fill="#FFFFFF"/>
-        <circle cx="200" cy="180" r="10" fill="#1F4BFF"/>
+        <circle cx="200" cy="180" r="10" fill="#1F4BFF" class="dot"/>
         <rect x="240" y="144" width="80.5" height="72.5" fill="#9AD4FF"/>
-        <circle cx="280" cy="180" r="10" fill="#F03A24"/>
+        <circle cx="280" cy="180" r="10" fill="#F03A24" class="dot"/>
         </svg>
         <span class="label"><strong>France Social Map</strong> <span>Criminalité et social</span></span>
       </a>
@@ -321,10 +364,12 @@ h1 svg { display: block; width: 100%; height: auto; }
       <a href="https://kazafk.github.io/conclu-sav-simulator/" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true" viewBox="0 0 640 320">
         <path d="M250 -20H520V150H440L400 200V150H250z" fill="#FF9EC4"/>
+        <g class="bubble">
         <path d="M320 70H660V262H452L392 320V262H320z" fill="#FFFFFF"/>
-        <rect x="352" y="102" width="300" height="34" fill="#111111"/>
-        <rect x="352" y="149" width="210" height="34" fill="#1F4BFF"/>
-        <rect x="352" y="196" width="130" height="34" fill="#0B6B45"/>
+        <rect x="352" y="102" width="300" height="34" fill="#111111" class="bar"/>
+        <rect x="352" y="149" width="210" height="34" fill="#1F4BFF" class="bar"/>
+        <rect x="352" y="196" width="130" height="34" fill="#0B6B45" class="bar"/>
+        </g>
         </svg>
         <span class="label"><strong>CONCLU !</strong> <span>Vendre avant qu’il ne raccroche.</span></span>
       </a>
@@ -332,45 +377,7 @@ h1 svg { display: block; width: 100%; height: auto; }
     <!-- COBOL Cartography -->
     <li class="poster one" data-repo="cobol-cartography" style="background:#1FC07A;color:#111111">
       <a href="https://github.com/Kazafk/cobol-cartography" target="_blank" rel="noopener noreferrer">
-        <svg aria-hidden="true" viewBox="0 0 320 320">
-        <path d="M46 14H330V220H14V46z" fill="#FFFFFF"/>
-        <rect x="34" y="30" width="14" height="21" fill="#111111"/>
-        <rect x="34" y="60" width="14" height="21" fill="#111111"/>
-        <rect x="34" y="90" width="14" height="21" fill="#111111"/>
-        <rect x="34" y="120" width="14" height="21" fill="#111111"/>
-        <rect x="34" y="150" width="14" height="21" fill="#111111"/>
-        <rect x="63" y="90" width="14" height="21" fill="#111111"/>
-        <rect x="63" y="150" width="14" height="21" fill="#111111"/>
-        <rect x="63" y="180" width="14" height="21" fill="#111111"/>
-        <rect x="92" y="150" width="14" height="21" fill="#111111"/>
-        <rect x="92" y="180" width="14" height="21" fill="#111111"/>
-        <rect x="121" y="30" width="14" height="21" fill="#111111"/>
-        <rect x="121" y="60" width="14" height="21" fill="#111111"/>
-        <rect x="121" y="120" width="14" height="21" fill="#111111"/>
-        <rect x="121" y="180" width="14" height="21" fill="#111111"/>
-        <rect x="150" y="90" width="14" height="21" fill="#111111"/>
-        <rect x="150" y="120" width="14" height="21" fill="#111111"/>
-        <rect x="150" y="180" width="14" height="21" fill="#111111"/>
-        <rect x="179" y="60" width="14" height="21" fill="#111111"/>
-        <rect x="179" y="90" width="14" height="21" fill="#111111"/>
-        <rect x="179" y="180" width="14" height="21" fill="#111111"/>
-        <rect x="208" y="30" width="14" height="21" fill="#111111"/>
-        <rect x="208" y="60" width="14" height="21" fill="#111111"/>
-        <rect x="208" y="150" width="14" height="21" fill="#111111"/>
-        <rect x="208" y="180" width="14" height="21" fill="#111111"/>
-        <rect x="237" y="30" width="14" height="21" fill="#111111"/>
-        <rect x="237" y="60" width="14" height="21" fill="#111111"/>
-        <rect x="237" y="120" width="14" height="21" fill="#111111"/>
-        <rect x="237" y="180" width="14" height="21" fill="#111111"/>
-        <rect x="266" y="30" width="14" height="21" fill="#111111"/>
-        <rect x="266" y="90" width="14" height="21" fill="#111111"/>
-        <rect x="266" y="150" width="14" height="21" fill="#111111"/>
-        <rect x="266" y="180" width="14" height="21" fill="#111111"/>
-        <path d="M41 160H157V70H244V190H330" fill="none" stroke="#F03A24" stroke-width="11"/>
-        <rect x="26" y="145" width="30" height="30" fill="#F03A24"/>
-        <rect x="142" y="55" width="30" height="30" fill="#F03A24"/>
-        <rect x="229" y="175" width="30" height="30" fill="#F03A24"/>
-        </svg>
+        <svg aria-hidden="true" viewBox="0 0 320 320"><path d="M46 14H330V220H14V46z" fill="#FFFFFF"/><rect x="34" y="30" width="14" height="21" fill="#111111" class="hole"/><rect x="34" y="60" width="14" height="21" fill="#111111" class="hole"/><rect x="34" y="90" width="14" height="21" fill="#111111" class="hole"/><rect x="34" y="120" width="14" height="21" fill="#111111" class="hole"/><rect x="34" y="150" width="14" height="21" fill="#111111" class="hole"/><rect x="63" y="90" width="14" height="21" fill="#111111" class="hole"/><rect x="63" y="150" width="14" height="21" fill="#111111" class="hole"/><rect x="63" y="180" width="14" height="21" fill="#111111" class="hole"/><rect x="92" y="150" width="14" height="21" fill="#111111" class="hole"/><rect x="92" y="180" width="14" height="21" fill="#111111" class="hole"/><rect x="121" y="30" width="14" height="21" fill="#111111" class="hole"/><rect x="121" y="60" width="14" height="21" fill="#111111" class="hole"/><rect x="121" y="120" width="14" height="21" fill="#111111" class="hole"/><rect x="121" y="180" width="14" height="21" fill="#111111" class="hole"/><rect x="150" y="90" width="14" height="21" fill="#111111" class="hole"/><rect x="150" y="120" width="14" height="21" fill="#111111" class="hole"/><rect x="150" y="180" width="14" height="21" fill="#111111" class="hole"/><rect x="179" y="60" width="14" height="21" fill="#111111" class="hole"/><rect x="179" y="90" width="14" height="21" fill="#111111" class="hole"/><rect x="179" y="180" width="14" height="21" fill="#111111" class="hole"/><rect x="208" y="30" width="14" height="21" fill="#111111" class="hole"/><rect x="208" y="60" width="14" height="21" fill="#111111" class="hole"/><rect x="208" y="150" width="14" height="21" fill="#111111" class="hole"/><rect x="208" y="180" width="14" height="21" fill="#111111" class="hole"/><rect x="237" y="30" width="14" height="21" fill="#111111" class="hole"/><rect x="237" y="60" width="14" height="21" fill="#111111" class="hole"/><rect x="237" y="120" width="14" height="21" fill="#111111" class="hole"/><rect x="237" y="180" width="14" height="21" fill="#111111" class="hole"/><rect x="266" y="30" width="14" height="21" fill="#111111" class="hole"/><rect x="266" y="90" width="14" height="21" fill="#111111" class="hole"/><rect x="266" y="150" width="14" height="21" fill="#111111" class="hole"/><rect x="266" y="180" width="14" height="21" fill="#111111" class="hole"/><path class="trace" pathLength="1" d="M41 160H157V70H244V190H330" fill="none" stroke="#F03A24" stroke-width="11"/><rect x="26" y="145" width="30" height="30" fill="#F03A24"/><rect x="142" y="55" width="30" height="30" fill="#F03A24"/><rect x="229" y="175" width="30" height="30" fill="#F03A24"/></svg>
         <span class="label"><strong>COBOL Cartography</strong> <span>Le COBOL mis en carte</span></span>
       </a>
     </li>
@@ -382,11 +389,11 @@ h1 svg { display: block; width: 100%; height: auto; }
         <rect x="40" y="28" width="240" height="150" fill="#111111"/>
         <circle cx="102" cy="96" r="42" fill="#FFC815"/>
         <circle cx="218" cy="96" r="42" fill="#FFC815"/>
-        <circle cx="112" cy="96" r="17" fill="#111111"/>
-        <circle cx="208" cy="96" r="17" fill="#111111"/>
-        <rect x="100" y="150" width="120" height="12" fill="#FFFFFF"/>
+        <circle cx="112" cy="96" r="17" fill="#111111" class="pupil" data-eye="102 96 22"/>
+        <circle cx="208" cy="96" r="17" fill="#111111" class="pupil" data-eye="218 96 22"/>
+        <rect x="100" y="150" width="120" height="12" fill="#FFFFFF" class="mouth"/>
         <path d="M96 178H224L160 226z" fill="#FFFFFF"/>
-        <path d="M142 178H178L186 236H134z" fill="#F03A24"/>
+        <path class="tie" d="M142 178H178L186 236H134z" fill="#F03A24"/>
         </svg>
         <span class="label"><strong>MMIA4</strong> <span>L’IA pour managers</span></span>
       </a>
@@ -395,6 +402,235 @@ h1 svg { display: block; width: 100%; height: auto; }
 </main>
 
 <script>
+/* ================================================================
+   AFFICHES INTERACTIVES — un comportement par projet.
+   move(x, y) reçoit le pointeur dans le repère du viewBox du SVG,
+   leave() remet l'affiche au repos. Au clavier et sur écran tactile,
+   un pointeur virtuel joue la scène (demo = [cx, cy, rx, ry]).
+   ================================================================ */
+function initPosters(wall) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const all = (el, sel) => [...el.querySelectorAll(sel)];
+  const num = (el, name) => parseFloat(el.getAttribute(name));
+  const shift = (el, x, y) => { el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+  const reset = (els) => els.forEach((el) => { el.style.transform = ''; });
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const watchers = [];   // regards qui suivent le pointeur sur toute la page
+
+  const SCENES = {
+    // Les sièges s'écartent sous le pointeur
+    'desassemblee': (el) => {
+      const seats = all(el, '.seat').map((s) => {
+        const b = s.getBBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = Math.hypot(x - 320, y - 650);
+        return { s, x, y, ux: (x - 320) / d, uy: (y - 650) / d };
+      });
+      return {
+        demo: [320, 420, 230, 90],
+        move(x, y) {
+          for (const o of seats) {
+            const k = clamp(1 - Math.hypot(x - o.x, y - o.y) / 170, 0, 1);
+            o.s.style.transform = `translate(${(o.ux * k * 20).toFixed(1)}px, ${(o.uy * k * 20).toFixed(1)}px) scale(${(1 - k * .4).toFixed(2)})`;
+          }
+        },
+        leave() { reset(seats.map((o) => o.s)); },
+      };
+    },
+    // Les deux notes changent : boisson de gauche à droite, lavage de haut en bas
+    'quali-eau': (el) => {
+      const [a, b] = all(el, '.grade');
+      const grade = (v) => 'ABCDE'[clamp(Math.floor(v / 64), 0, 4)];
+      return {
+        demo: [160, 160, 150, 150],
+        move(x, y) { a.textContent = grade(x); b.textContent = grade(y); },
+        leave() { a.textContent = 'A'; b.textContent = 'E'; },
+      };
+    },
+    // Composer un numéro : le cadran tourne jusqu'à la butée puis revient
+    'decroche': (el) => {
+      const dial = el.querySelector('.dial');
+      let turning = false;
+      return {
+        demo: [480, 160, 146, 146],
+        move(x, y) {
+          if (turning || Math.abs(Math.hypot(x - 480, y - 160) - 146) > 34) return;
+          const turn = 2 * Math.PI, a = ((-1.05 - Math.atan2(y - 160, x - 480)) % turn + turn) % turn;
+          const i = Math.round(a / 0.545);
+          if (i > 9) return;
+          turning = true;
+          const deg = 50 + i * 31;
+          dial.animate([
+            { transform: 'rotate(0deg)', easing: 'ease-in-out' },
+            { transform: `rotate(${deg}deg)`, offset: .45, easing: 'linear' },
+            { transform: 'rotate(0deg)' },
+          ], { duration: 500 + i * 130 }).onfinish = () => { turning = false; };
+        },
+        leave() {},
+      };
+    },
+    // La plante repousse (CSS), puis penche vers le pointeur
+    'mgttree': (el) => {
+      const leaves = all(el, '.sway');
+      return {
+        demo: [160, 300, 150, 60],
+        move(x) { leaves.forEach((g, i) => { g.style.transform = `rotate(${((x - 160) / 160 * (8 + i * 1.5)).toFixed(1)}deg)`; }); },
+        leave() { reset(leaves); },
+      };
+    },
+    // Molécule élastique : atomes et liaisons sont attirés par le pointeur
+    'pesticides-water-map': (el) => {
+      const bonds = all(el, '.bond').map((l) => ({ l, p: ['x1', 'y1', 'x2', 'y2'].map((n) => num(l, n)) }));
+      const atoms = all(el, '.atom').map((c) => ({ c, x: num(c, 'cx'), y: num(c, 'cy') }));
+      let px = 0, py = 0, pull = 0, goal = 0, raf = 0;
+      const bend = (x, y) => {
+        const dx = px - x, dy = py - y, k = pull * .55 * Math.exp(-(dx * dx + dy * dy) / 9000);
+        return [x + dx * k, y + dy * k];
+      };
+      const draw = () => {
+        pull += (goal - pull) * .18;
+        if (Math.abs(goal - pull) < .01) pull = goal;
+        for (const { l, p } of bonds) {
+          const [x1, y1] = bend(p[0], p[1]), [x2, y2] = bend(p[2], p[3]);
+          l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+        }
+        for (const { c, x, y } of atoms) { const [cx, cy] = bend(x, y); c.setAttribute('cx', cx); c.setAttribute('cy', cy); }
+        raf = pull !== goal ? requestAnimationFrame(draw) : 0;
+      };
+      const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
+      return {
+        demo: [160, 96, 110, 60],
+        move(x, y) { px = x; py = y; goal = 1; wake(); },
+        leave() { goal = 0; wake(); },
+      };
+    },
+    // Les cercles gonflent autour du pointeur
+    'france-social-map': (el) => {
+      const dots = all(el, '.dot');
+      return {
+        demo: [160, 108, 120, 70],
+        move(x, y) {
+          for (const c of dots) {
+            const k = clamp(1 - Math.hypot(x - num(c, 'cx'), y - num(c, 'cy')) / 150, 0, 1);
+            c.style.transform = `scale(${((7 + 29 * k) / num(c, 'r')).toFixed(2)})`;
+          }
+        },
+        leave() { reset(dots); },
+      };
+    },
+    // Trois jauges à doser : trop pousser fait trembler le client
+    'conclu-sav-simulator': (el) => {
+      const bars = all(el, '.bar'), bubble = el.querySelector('.bubble');
+      return {
+        demo: [330, 160, 300, 60],
+        move(x) {
+          const t = clamp(x / 640, 0, 1);
+          [.3 + .7 * Math.sin(t * Math.PI), .35 + .9 * t, .25 + 2.05 * t * t]
+            .forEach((k, i) => { bars[i].style.transform = `scaleX(${k.toFixed(2)})`; });
+          bubble.classList.toggle('angry', t > .85);
+        },
+        leave() { reset(bars); bubble.classList.remove('angry'); },
+      };
+    },
+    // Le tracé relie les programmes (CSS) ; les perforations s'allument
+    'cobol-cartography': (el) => {
+      const holes = all(el, '.hole');
+      return {
+        demo: [170, 110, 120, 70],
+        move(x, y) { for (const h of holes) h.classList.toggle('lit', Math.hypot(x - num(h, 'x') - 7, y - num(h, 'y') - 10) < 48); },
+        leave() { holes.forEach((h) => h.classList.remove('lit')); },
+      };
+    },
+  };
+
+  // Affiches générées : chaque forme pivote d'un quart de tour au passage
+  const autoScene = (el) => {
+    const cells = all(el, '.cell');
+    let last = null;
+    return {
+      demo: [160, 80, 140, 60],
+      move(x, y) {
+        const cell = cells[Math.floor(clamp(y, 0, 319) / 80) * 4 + Math.floor(clamp(x, 0, 319) / 80)];
+        if (!cell || cell === last) return;
+        last = cell;
+        cell.turns = (cell.turns || 0) + 1;
+        cell.style.transform = `rotate(${cell.turns * 90}deg)`;
+      },
+      leave() { last = null; },
+    };
+  };
+
+  const touch = matchMedia('(hover: none)').matches;
+  const seen = touch && 'IntersectionObserver' in window && new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) e.target.playDemo();
+  }, { threshold: .7 });
+
+  function setup(el) {
+    const svg = el.querySelector('svg');
+    if (!svg || el.playDemo) return;
+    const box = svg.viewBox.baseVal;
+    const make = SCENES[(el.dataset.repo || '').toLowerCase()] || (el.classList.contains('auto') ? autoScene : null);
+    const scene = make ? make(el) : { move() {}, leave() {} };
+    let raf = 0, demo = 0, point = null;
+
+    const start = () => { if (!still.matches) el.classList.add('on'); };
+    const stop = () => {
+      cancelAnimationFrame(raf); cancelAnimationFrame(demo); raf = demo = 0;
+      el.classList.remove('on'); scene.leave();
+    };
+    el.playDemo = () => {
+      if (still.matches || demo) return;
+      start();
+      const [cx, cy, rx, ry] = scene.demo || [box.width / 2, box.height / 2, 0, 0];
+      const t0 = performance.now(), length = 2600;
+      const step = (now) => {
+        const t = clamp((now - t0) / length, 0, 1), a = -Math.PI + t * 2 * Math.PI;
+        if (t >= 1) return stop();
+        scene.move(cx + rx * Math.cos(a), cy + ry * Math.sin(a));
+        demo = requestAnimationFrame(step);
+      };
+      demo = requestAnimationFrame(step);
+    };
+
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { cancelAnimationFrame(demo); demo = 0; start(); } });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || still.matches) return;
+      point = e;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = svg.getBoundingClientRect();
+        scene.move((point.clientX - r.left) / r.width * box.width, (point.clientY - r.top) / r.height * box.height);
+      });
+    });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') stop(); });
+    el.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) el.playDemo(); });
+    el.addEventListener('focusout', () => { if (!el.matches(':hover')) stop(); });
+    if (seen) seen.observe(el);
+
+    // Yeux : [centre de l'œil, position de repos, amplitude]
+    for (const pupil of all(el, '.pupil')) {
+      const [ex, ey, reach] = pupil.dataset.eye.split(' ').map(Number);
+      const rx = num(pupil, 'cx'), ry = num(pupil, 'cy');
+      watchers.push((mx, my) => {
+        const r = svg.getBoundingClientRect(), k = box.width / r.width;
+        const dx = (mx - r.left) * k - ex, dy = (my - r.top) * k - ey, d = Math.hypot(dx, dy) || 1;
+        const m = Math.min(reach, d * .4);
+        shift(pupil, ex + dx / d * m - rx, ey + dy / d * m - ry);
+      });
+    }
+  }
+
+  let gaze = 0, last = null;
+  document.addEventListener('pointermove', (e) => {
+    last = e;
+    if (still.matches || gaze) return;
+    gaze = requestAnimationFrame(() => { gaze = 0; watchers.forEach((look) => look(last.clientX, last.clientY)); });
+  }, { passive: true });
+
+  all(wall, '.poster').forEach(setup);
+  return setup;
+}
+
+const setupPoster = initPosters(document.getElementById('wall'));
+
 /* ================================================================
    NOUVEAUX DÉPÔTS — les affiches ci-dessus sont dessinées à la main.
    Tout dépôt public qui n'en a pas encore reçoit une affiche composée
@@ -447,11 +683,14 @@ h1 svg { display: block; width: 100%; height: auto; }
     svg.setAttribute('aria-hidden', 'true');
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < 4; x++) {
+        const spot = document.createElementNS(NS, 'g');
+        spot.setAttribute('transform', `translate(${x * 80} ${y * 80})`);
         const path = document.createElementNS(NS, 'path');
+        path.setAttribute('class', 'cell');
         path.setAttribute('d', SHAPES[Math.floor(rand() * SHAPES.length)]);
         path.setAttribute('fill', colors[Math.floor(rand() * colors.length)]);
-        path.setAttribute('transform', `translate(${x * 80} ${y * 80})`);
-        svg.append(path);
+        spot.append(path);
+        svg.append(spot);
       }
     }
     return svg;
@@ -503,6 +742,7 @@ h1 svg { display: block; width: 100%; height: auto; }
     const fresh = (await res.json()).filter((r) => !r.fork && !r.archived && !known.has(r.name.toLowerCase()));
     fresh.forEach((repo, i) => wall.append(repoPoster(repo, i)));
     for (let n = fresh.length; n % 4 !== 0; n++) wall.append(fillerPoster(n));
+    wall.querySelectorAll('.auto').forEach(setupPoster);
   }
 
   run().catch((err) => console.warn('Nouveaux dépôts non chargés :', err.message));
