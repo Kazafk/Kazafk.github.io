@@ -3,984 +3,510 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kazafk — Relevé topographique des projets</title>
-<meta name="description" content="Portfolio GitHub de Kazafk — projets open-source, expériences interactives & IA. Esthétique cartographique, sable & pierre.">
-<meta property="og:title" content="Kazafk — Relevé topographique des projets">
-<meta property="og:description" content="Projets open-source, expériences interactives & IA.">
+<title>Kazafk — Cartes, jeux et expériences interactives</title>
+<meta name="description" content="Les projets de Kazafk, une affiche chacun : cartes de données, jeux, management et IA.">
+<meta property="og:title" content="Kazafk — Cartes, jeux et expériences interactives">
+<meta property="og:description" content="Les projets de Kazafk, une affiche chacun : cartes de données, jeux, management et IA.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#B5733F">
+<meta property="og:url" content="https://kazafk.github.io/">
+<meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* — Sable & pierre — */
-  --paper:      #E7CDA6;   /* sable clair du fond */
-  --paper-deep: #DBB988;   /* sable plus dense */
-  --sand-line:  #C79A6A;   /* lignes topo claires */
-  --terracotta: #B5532A;   /* accent terre cuite */
-  --terra-soft: #C2603A;
-  --rust:       #8E3B1C;   /* terre brûlée */
-  --stone:      #5A3A23;   /* pierre / texte secondaire */
-  --ink:        #3A2415;   /* encre brun foncé, texte */
-  --glacier:    #6F8C86;   /* accent froid (eau/glacier) */
-  --shadow:     rgba(58,36,21,0.18);
+  --ink: #111111;
+  --white: #FFFFFF;
+  --red: #F03A24;
+  --blue: #1F4BFF;
+  --yellow: #FFC815;
+  --pink: #FF9EC4;
+  --green: #0B6B45;
+  --mint: #1FC07A;
+  --sky: #9AD4FF;
 }
-
-html { scroll-behavior: smooth; }
 
 body {
-  background:
-    radial-gradient(120% 90% at 70% -10%, #EBD4AE 0%, var(--paper) 42%, var(--paper-deep) 100%);
-  color: var(--ink);
-  font-family: 'Fraunces', Georgia, serif;
-  overflow-x: hidden;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Grain papier très léger */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-  z-index: 9999;
-}
-
-.mono { font-family: 'JetBrains Mono', monospace; }
-
-/* ── HERO ── */
-#hero {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 80px 60px;
-  overflow: hidden;
-  border-bottom: 1.5px solid var(--sand-line);
-}
-
-#topo-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* cadre cartographique fin sur le hero */
-.hero-frame {
-  position: absolute;
-  inset: 22px;
-  border: 1px solid rgba(90,58,35,0.30);
-  z-index: 1;
-  pointer-events: none;
-}
-.hero-frame::before,
-.hero-frame::after {
-  content: '';
-  position: absolute;
-  width: 14px; height: 14px;
-  border: 1px solid var(--rust);
-}
-.hero-frame::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
-.hero-frame::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 720px;
-}
-
-.hero-coord {
-  font-size: 0.62rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--rust);
-  margin-bottom: 26px;
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-  align-items: center;
-  font-family: 'JetBrains Mono', monospace;
-}
-.hero-coord::before {
-  content: '✦';
-  color: var(--terracotta);
-  letter-spacing: 0;
-}
-.summit-cycle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  transition: opacity 0.35s ease;
-}
-.summit-name { color: var(--terracotta); font-weight: 700; }
-.summit-sep  { color: var(--sand-line); }
-
-.hero-name {
-  font-size: clamp(3.4rem, 9vw, 7rem);
-  font-weight: 800;
-  font-optical-sizing: auto;
-  color: var(--ink);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  margin-bottom: 20px;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.25);
-}
-.hero-name .accent { color: var(--terracotta); }
-
-.hero-tagline {
-  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
-  font-weight: 400;
-  color: var(--stone);
-  line-height: 1.55;
-  max-width: 560px;
-  margin-bottom: 38px;
-}
-.hero-tagline em { color: var(--rust); font-style: italic; }
-
-.hero-stats {
-  display: flex;
-  gap: 14px;
-  margin-bottom: 42px;
-  flex-wrap: wrap;
-}
-.hero-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 20px 12px 16px;
-  background: rgba(231,205,166,0.55);
-  border: 1px solid var(--sand-line);
-  border-left: 3px solid var(--terracotta);
-  backdrop-filter: blur(2px);
-}
-.hero-stat .num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1;
-}
-.hero-stat .lbl {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.56rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--stone);
-}
-
-.hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 30px;
-  border: 1.5px solid var(--ink);
-  color: var(--paper);
   background: var(--ink);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.22s, color 0.22s, transform 0.22s;
-}
-.hero-cta:hover {
-  background: var(--terracotta);
-  border-color: var(--terracotta);
-  color: #fff;
-  transform: translateY(-2px);
-}
-
-/* Légende / échelle façon carte, en bas du hero */
-.hero-legend {
-  position: absolute;
-  bottom: 30px;
-  right: 40px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.56rem;
-  letter-spacing: 0.12em;
-  color: var(--stone);
-  text-transform: uppercase;
-}
-.scale-bar {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  border: 1px solid var(--stone);
-}
-.scale-bar span { width: 26px; height: 8px; }
-.scale-bar span:nth-child(odd)  { background: var(--ink); }
-.scale-bar span:nth-child(even) { background: transparent; }
-
-/* ── PROJECTS ── */
-#projects {
-  position: relative;
-  z-index: 2;
-  padding: 72px 60px 90px;
-}
-
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin-bottom: 44px;
-  padding-bottom: 18px;
-  border-bottom: 1.5px solid var(--sand-line);
-}
-.section-title {
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  color: var(--white);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-.section-title .idx {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--rust);
-  vertical-align: super;
-  margin-right: 10px;
-}
-.section-sub {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--stone);
 }
 
-.cards-grid {
+/* ── EN-TÊTE ── */
+h1 { line-height: 0; }
+h1 svg { display: block; width: 100%; height: auto; }
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding: 14px clamp(14px, 1.8vw, 24px);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.intro a { display: inline-flex; align-items: center; min-height: 44px; color: var(--white); }
+.intro a:hover { color: var(--yellow); }
+
+/* ── MUR D'AFFICHES ── */
+#wall {
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 22px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
 }
+.poster { position: relative; overflow: hidden; container-type: inline-size; }
+.one  { aspect-ratio: 1; }
+.big  { aspect-ratio: 1; grid-column: span 2; grid-row: span 2; }
+.wide { aspect-ratio: 2; grid-column: span 2; }
+.tall { aspect-ratio: 1 / 2; grid-row: span 2; }
+.poster > a { position: absolute; inset: 0; color: inherit; text-decoration: none; }
+.poster svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* ── CARD (tuile de relevé) ── */
-.card-wrap { }
-
-.card {
-  position: relative;
+.label {
+  position: absolute;
+  inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
-  min-height: 234px;
-  background:
-    linear-gradient(180deg, rgba(255,248,237,0.55), rgba(219,185,136,0.25)),
-    var(--paper);
-  border: 1.5px solid var(--sand-line);
-  box-shadow: 0 2px 0 var(--sand-line), 0 14px 26px -18px var(--shadow);
+  gap: .8cqi;
+  padding: 5cqi 5.5cqi;
+}
+.label strong {
+  font-size: var(--title, clamp(17px, 8.4cqi, 34px));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.035em;
+  text-decoration-thickness: .09em;
+  text-underline-offset: .12em;
+}
+.label > span { font-size: clamp(14px, 5.2cqi, 19px); line-height: 1.2; }
+.big .label, .wide .label { padding: 3.6cqi 4cqi; }
+.big .label > span, .wide .label > span { font-size: clamp(15px, 3.1cqi, 24px); }
+.top .label { inset: 0 0 auto 0; }
+.side .label { inset: 0 auto 0 0; width: 46%; justify-content: flex-end; }
+
+/* affiches composées automatiquement (nouveaux dépôts) */
+.auto strong { overflow-wrap: anywhere; }
+.auto .label > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  will-change: transform;
-  transition: box-shadow 0.3s, transform 0.3s;
-}
-.card:hover {
-  box-shadow: 0 2px 0 var(--terra-soft), 0 22px 40px -20px var(--shadow);
-  transform: translateY(-4px);
 }
 
-/* variante lien : la carte statique "phare" est cliquable dans son ensemble */
-a.card { color: inherit; text-decoration: none; cursor: pointer; }
-
-.featured-grid { grid-template-columns: 1fr; margin-bottom: 22px; }
-
-/* mini contours décoratifs en coin */
-.card::before {
+/* ── SURVOL & CLAVIER ── */
+.poster a:hover strong { text-decoration: underline; }
+.dial { transition: transform .7s cubic-bezier(.3, 0, .2, 1); }
+.poster a:is(:hover, :focus-visible) .dial { transform: rotate(80deg); }
+.jaw { transition: transform .18s ease-in; }
+.poster a:is(:hover, :focus-visible) .jaw { transform: translateY(74px); }
+.intro a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.poster a:focus-visible { outline: none; }
+.poster a:focus-visible::after {
   content: '';
   position: absolute;
-  right: -60px; top: -60px;
-  width: 180px; height: 180px;
-  background:
-    radial-gradient(circle, transparent 28%, rgba(143,59,28,0.10) 29%, transparent 30%),
-    radial-gradient(circle, transparent 40%, rgba(143,59,28,0.09) 41%, transparent 42%),
-    radial-gradient(circle, transparent 52%, rgba(143,59,28,0.08) 53%, transparent 54%),
-    radial-gradient(circle, transparent 64%, rgba(143,59,28,0.07) 65%, transparent 66%);
-  pointer-events: none;
-  transform: translateZ(8px);
+  inset: 4px;
+  border: 4px solid var(--white);
+  outline: 4px solid var(--ink);
+  box-shadow: inset 0 0 0 4px var(--ink);
 }
-
-.card-stripe {
-  height: 5px;
-  width: 100%;
-  flex-shrink: 0;
-  transform: translateZ(0);
-}
-
-.card-body {
-  padding: 18px 20px 16px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  transform-style: preserve-3d;
-}
-
-.card-plot {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.54rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--rust);
-  margin-bottom: 8px;
-  transform: translateZ(18px);
-}
-
-.card-title {
-  font-size: 1.18rem;
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  margin-bottom: 9px;
-  transform: translateZ(34px);
-  word-break: break-word;
-}
-
-.card-desc {
-  font-size: 0.84rem;
-  color: var(--stone);
-  line-height: 1.55;
-  flex: 1;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  transform: translateZ(16px);
-}
-.card-desc.empty { color: var(--sand-line); font-style: italic; }
-
-.card-topics {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  transform: translateZ(12px);
-}
-.topic-chip {
-  font-family: 'JetBrains Mono', monospace;
-  padding: 2px 8px;
-  border: 1px solid var(--sand-line);
-  color: var(--stone);
-  font-size: 0.54rem;
-  letter-spacing: 0.08em;
-  background: rgba(255,248,237,0.4);
-}
-
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--sand-line);
-  flex-wrap: wrap;
-  transform: translateZ(20px);
-}
-.lang-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-}
-.lang-dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(58,36,21,0.25); }
-
-.card-stat {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem;
-  color: var(--stone);
-  letter-spacing: 0.03em;
-}
-.card-stat b { color: var(--ink); font-weight: 700; }
-
-.card-links {
-  display: flex;
-  gap: 10px;
-  margin-top: 14px;
-  flex-wrap: wrap;
-  transform: translateZ(24px);
-}
-.card-link {
-  font-family: 'JetBrains Mono', monospace;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
-}
-.card-link.primary { background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); }
-.card-link.primary:hover { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
-.card-link.ghost { color: var(--rust); border: 1.5px solid var(--sand-line); background: transparent; }
-.card-link.ghost:hover { border-color: var(--rust); background: rgba(142,59,28,0.08); }
-
-.card-glare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transform: translateZ(40px);
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-
-.empty-msg {
-  grid-column: 1 / -1;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--stone);
-  padding: 40px;
-  text-align: center;
-  border: 1px dashed var(--sand-line);
-}
-
-/* ── FOOTER ── */
-#footer {
-  position: relative;
-  z-index: 2;
-  border-top: 1.5px solid var(--sand-line);
-  padding: 26px 60px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--stone);
-}
-.footer-link { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--terra-soft); transition: color 0.2s; }
-.footer-link:hover { color: var(--terracotta); }
 
 @media (max-width: 760px) {
-  #hero     { padding: 64px 24px; }
-  #projects { padding: 52px 24px 70px; }
-  #footer   { padding: 22px 24px; }
-  .cards-grid { grid-template-columns: 1fr; }
-  .hero-legend { display: none; }
+  #wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial, .jaw { transition: none; }
+  .poster a:is(:hover, :focus-visible) :is(.dial, .jaw) { transform: none; }
 }
 </style>
 </head>
 <body>
 
-<section id="hero">
-  <canvas id="topo-canvas"></canvas>
-  <div class="hero-frame"></div>
-
-  <div class="hero-content">
-    <div class="hero-coord">
-      <span>FEUILLE Nº 01 — KAZAFK</span>
-      <span id="summit-cycle" class="summit-cycle">
-        <span id="summit-name" class="summit-name">MONT BLANC</span>
-        <span class="summit-sep">·</span>
-        <span id="summit-coord">45.83°N · 6.86°E</span>
-        <span class="summit-sep">·</span>
-        <span id="summit-alt">4 806 m</span>
-      </span>
-    </div>
-    <h1 class="hero-name">Kaz<span class="accent">afk</span></h1>
-    <p class="hero-tagline">
-      Développeur · expériences interactives &amp; <em>IA</em>.
-    </p>
-    <div class="hero-stats">
-      <div class="hero-stat"><span class="num" id="stat-repos">—</span><span class="lbl">Repos publics</span></div>
-      <div class="hero-stat"><span class="num" id="stat-stars">—</span><span class="lbl">Stars cumulées</span></div>
-      <div class="hero-stat"><span class="num" id="stat-langs">—</span><span class="lbl">Langages</span></div>
-    </div>
-    <a class="hero-cta" href="#projects">Explorer le relevé&nbsp;↓</a>
+<header>
+  <h1><svg role="img" aria-label="Kazafk" viewBox="0 0 1200 200"><g transform="translate(0 0)"><rect x="0" y="0" width="200.6" height="200" fill="#1F4BFF"/><path d="M20 20H78V180H20zM84 100L128 20H190L146 100L190 180H128z" fill="#FFFFFF"/></g><g transform="translate(200 0)"><rect x="0" y="0" width="200.6" height="200" fill="#FFC815"/><path d="M100 20L188 180H12z" fill="#F03A24"/><circle cx="100" cy="180" r="34" fill="#FFC815"/><rect x="60" y="180" width="80" height="40" fill="#FFC815"/></g><g transform="translate(400 0)"><rect x="0" y="0" width="200.6" height="200" fill="#FF9EC4"/><path d="M20 20H180V64L94 136H180V180H20V136L106 64H20z" fill="#111111"/></g><g transform="translate(600 0)"><rect x="0" y="0" width="200.6" height="200" fill="#111111"/><path d="M20 180V100A80 80 0 0 1 180 100V180z" fill="#9AD4FF"/><circle cx="100" cy="98" r="28" fill="#111111"/><rect x="74" y="150" width="52" height="40" fill="#111111"/></g><g transform="translate(800 0)"><rect x="0" y="0" width="200.6" height="200" fill="#0B6B45"/><path d="M24 20H180V74H24zM24 20H82V180H24zM82 92H128A28 28 0 0 1 128 148H82z" fill="#FFC815"/></g><g transform="translate(1000 0)"><rect x="0" y="0" width="200.6" height="200" fill="#F03A24"/><path d="M20 20H78V180H20zM84 100L128 20H190L146 100L190 180H128z" fill="#FFFFFF"/></g></svg></h1>
+  <div class="intro">
+    <p>Développeur, expériences interactives et IA</p>
+    <a href="https://github.com/Kazafk" target="_blank" rel="noopener noreferrer">github.com/Kazafk</a>
   </div>
+</header>
 
-  <div class="hero-legend">
-    <span>Échelle&nbsp;·&nbsp;Équidistance 50 m</span>
-    <div class="scale-bar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <span>0&nbsp;———&nbsp;1&nbsp;km</span>
-  </div>
-</section>
-
-<section id="projects">
-  <div class="section-head">
-    <h2 class="section-title"><span class="idx">§ 01</span>Relevé des projets</h2>
-    <span class="section-sub" id="projects-sub">Chargement du levé…</span>
-  </div>
-  <div class="cards-grid featured-grid">
-    <div class="card-wrap">
-      <a class="card" href="https://kazafk.github.io/MgtTree/" target="_blank" rel="noopener noreferrer">
-        <div class="card-stripe" style="background:linear-gradient(90deg, var(--terracotta), var(--rust))"></div>
-        <div class="card-body">
-          <div class="card-plot">Parcelle spéciale · Projet phare</div>
-          <h3 class="card-title">MgtTree — Généalogie du management</h3>
-          <p class="card-desc">Arbre filial interactif des écoles de pensée en management et carte de leurs origines géographiques — style herbier scientifique.</p>
-          <div class="card-links">
-            <span class="card-link primary">Découvrir →</span>
-          </div>
-        </div>
-        <div class="card-glare"></div>
+<main>
+  <ul id="wall" aria-label="Projets">
+    <!-- Désassemblée -->
+    <li class="poster big top" data-repo="desassemblee" style="background:#FFFFFF;color:#111111;--title:13.4cqi">
+      <a href="https://kazafk.github.io/desassemblee/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 640 640"><path d="M190.1 646.0A130 130 0 0 1 201.2 597.2L148.2 573.7A188 188 0 0 0 132.1 644.2z" fill="#F03A24"/><path d="M204.7 590.0A130 130 0 0 1 235.9 550.9L198.3 506.7A188 188 0 0 0 153.2 563.3z" fill="#FF9EC4"/><path d="M242.1 545.9A130 130 0 0 1 287.2 524.2L272.5 468.1A188 188 0 0 0 207.4 499.5z" fill="#FF9EC4"/><path d="M295.0 522.4A130 130 0 0 1 345.0 522.4L356.2 465.5A188 188 0 0 0 283.8 465.5z" fill="#FFC815"/><path d="M352.8 524.2A130 130 0 0 1 397.9 545.9L432.6 499.5A188 188 0 0 0 367.5 468.1z" fill="#9AD4FF"/><path d="M404.1 550.9A130 130 0 0 1 435.3 590.0L486.8 563.3A188 188 0 0 0 441.7 506.7z" fill="#9AD4FF"/><path d="M438.8 597.2A130 130 0 0 1 449.9 646.0L507.9 644.2A188 188 0 0 0 491.8 573.7z" fill="#1F4BFF"/><path d="M124.0 646.0A196 196 0 0 1 132.4 593.2L76.9 576.5A254 254 0 0 0 66.1 644.8z" fill="#F03A24"/><path d="M134.9 585.6A196 196 0 0 1 159.1 538.1L111.5 504.9A254 254 0 0 0 80.1 566.6z" fill="#F03A24"/><path d="M163.8 531.6A196 196 0 0 1 201.6 493.8L166.5 447.6A254 254 0 0 0 117.6 496.5z" fill="#FF9EC4"/><path d="M208.1 489.1A196 196 0 0 1 255.6 464.9L236.6 410.1A254 254 0 0 0 174.9 441.5z" fill="#FF9EC4"/><path d="M263.2 462.4A196 196 0 0 1 316.0 454.0L314.8 396.1A254 254 0 0 0 246.5 406.9z" fill="#FFC815"/><path d="M324.0 454.0A196 196 0 0 1 376.8 462.4L393.5 406.9A254 254 0 0 0 325.2 396.1z" fill="#FFC815"/><path d="M384.4 464.9A196 196 0 0 1 431.9 489.1L465.1 441.5A254 254 0 0 0 403.4 410.1z" fill="#9AD4FF"/><path d="M438.4 493.8A196 196 0 0 1 476.2 531.6L522.4 496.5A254 254 0 0 0 473.5 447.6z" fill="#9AD4FF"/><path d="M480.9 538.1A196 196 0 0 1 505.1 585.6L559.9 566.6A254 254 0 0 0 528.5 504.9z" fill="#1F4BFF"/><path d="M507.6 593.2A196 196 0 0 1 516.0 646.0L573.9 644.8A254 254 0 0 0 563.1 576.5z" fill="#1F4BFF"/><path d="M58.0 646.0A262 262 0 0 1 64.7 591.2L8.2 578.2A320 320 0 0 0 0.0 645.1z" fill="#F03A24"/><path d="M66.6 583.4A262 262 0 0 1 86.2 531.8L34.4 505.6A320 320 0 0 0 10.5 568.7z" fill="#F03A24"/><path d="M89.9 524.7A262 262 0 0 1 121.3 479.3L77.3 441.5A320 320 0 0 0 39.0 497.0z" fill="#F03A24"/><path d="M126.6 473.3A262 262 0 0 1 167.9 436.7L134.2 389.5A320 320 0 0 0 83.7 434.2z" fill="#FF9EC4"/><path d="M174.5 432.1A262 262 0 0 1 223.4 406.5L202.0 352.6A320 320 0 0 0 142.3 383.9z" fill="#FF9EC4"/><path d="M230.8 403.6A262 262 0 0 1 284.5 390.4L276.6 333.0A320 320 0 0 0 211.1 349.1z" fill="#FFC815"/><path d="M292.4 389.5A262 262 0 0 1 347.6 389.5L353.7 331.8A320 320 0 0 0 286.3 331.8z" fill="#FFC815"/><path d="M355.5 390.4A262 262 0 0 1 409.2 403.6L428.9 349.1A320 320 0 0 0 363.4 333.0z" fill="#FFC815"/><path d="M416.6 406.5A262 262 0 0 1 465.5 432.1L497.7 383.9A320 320 0 0 0 438.0 352.6z" fill="#9AD4FF"/><path d="M472.1 436.7A262 262 0 0 1 513.4 473.3L556.3 434.2A320 320 0 0 0 505.8 389.5z" fill="#9AD4FF"/><path d="M518.7 479.3A262 262 0 0 1 550.1 524.7L601.0 497.0A320 320 0 0 0 562.7 441.5z" fill="#1F4BFF"/><path d="M553.8 531.8A262 262 0 0 1 573.4 583.4L629.5 568.7A320 320 0 0 0 605.6 505.6z" fill="#1F4BFF"/><path d="M575.3 591.2A262 262 0 0 1 582.0 646.0L640.0 645.1A320 320 0 0 0 631.8 578.2z" fill="#1F4BFF"/><path d="M-8.0 646.0A328 328 0 0 1 -2.5 589.9L-59.5 579.3A386 386 0 0 0 -66.0 645.3z" fill="#F03A24"/><path d="M-0.9 582.1A328 328 0 0 1 15.5 528.2L-38.4 506.6A386 386 0 0 0 -57.6 570.1z" fill="#F03A24"/><path d="M18.5 520.8A328 328 0 0 1 45.1 471.1L-3.5 439.5A386 386 0 0 0 -34.8 497.9z" fill="#F03A24"/><path d="M49.5 464.5A328 328 0 0 1 85.3 420.9L43.7 380.4A386 386 0 0 0 1.7 431.7z" fill="#FF9EC4"/><path d="M90.9 415.3A328 328 0 0 1 134.5 379.5L101.7 331.7A386 386 0 0 0 50.4 373.7z" fill="#FF9EC4"/><path d="M141.1 375.1A328 328 0 0 1 190.8 348.5L167.9 295.2A386 386 0 0 0 109.5 326.5z" fill="#FF9EC4"/><path d="M198.2 345.5A328 328 0 0 1 252.1 329.1L240.1 272.4A386 386 0 0 0 176.6 291.6z" fill="#FFC815"/><path d="M259.9 327.5A328 328 0 0 1 316.0 322.0L315.3 264.0A386 386 0 0 0 249.3 270.5z" fill="#FFC815"/><path d="M324.0 322.0A328 328 0 0 1 380.1 327.5L390.7 270.5A386 386 0 0 0 324.7 264.0z" fill="#FFC815"/><path d="M387.9 329.1A328 328 0 0 1 441.8 345.5L463.4 291.6A386 386 0 0 0 399.9 272.4z" fill="#FFC815"/><path d="M449.2 348.5A328 328 0 0 1 498.9 375.1L530.5 326.5A386 386 0 0 0 472.1 295.2z" fill="#9AD4FF"/><path d="M505.5 379.5A328 328 0 0 1 549.1 415.3L589.6 373.7A386 386 0 0 0 538.3 331.7z" fill="#9AD4FF"/><path d="M554.7 420.9A328 328 0 0 1 590.5 464.5L638.3 431.7A386 386 0 0 0 596.3 380.4z" fill="#9AD4FF"/><path d="M594.9 471.1A328 328 0 0 1 621.5 520.8L674.8 497.9A386 386 0 0 0 643.5 439.5z" fill="#1F4BFF"/><path d="M624.5 528.2A328 328 0 0 1 640.9 582.1L697.6 570.1A386 386 0 0 0 678.4 506.6z" fill="#1F4BFF"/><path d="M642.5 589.9A328 328 0 0 1 648.0 646.0L706.0 645.3A386 386 0 0 0 699.5 579.3z" fill="#1F4BFF"/><path d="M-74.0 646.0A394 394 0 0 1 -69.3 589.1L-126.6 580.1A452 452 0 0 0 -132.0 645.4z" fill="#F03A24"/><path d="M-67.9 581.2A394 394 0 0 1 -53.9 525.9L-109.0 507.6A452 452 0 0 0 -125.1 571.1z" fill="#F03A24"/><path d="M-51.3 518.3A394 394 0 0 1 -28.4 466.0L-79.7 438.9A452 452 0 0 0 -106.0 498.9z" fill="#F03A24"/><path d="M-24.6 459.0A394 394 0 0 1 6.6 411.2L-39.5 376.0A452 452 0 0 0 -75.3 430.8z" fill="#F03A24"/><path d="M11.6 404.9A394 394 0 0 1 50.2 362.8L10.5 320.6A452 452 0 0 0 -33.9 368.8z" fill="#FF9EC4"/><path d="M56.1 357.4A394 394 0 0 1 101.2 322.4L69.0 274.1A452 452 0 0 0 17.3 314.4z" fill="#FF9EC4"/><path d="M107.9 318.0A394 394 0 0 1 158.1 290.8L134.2 237.9A452 452 0 0 0 76.6 269.1z" fill="#FF9EC4"/><path d="M165.4 287.6A394 394 0 0 1 219.4 269.1L204.6 213.0A452 452 0 0 0 142.6 234.2z" fill="#FF9EC4"/><path d="M227.2 267.1A394 394 0 0 1 283.5 257.7L278.1 199.9A452 452 0 0 0 213.5 210.7z" fill="#FFC815"/><path d="M291.5 257.0A394 394 0 0 1 348.5 257.0L352.8 199.2A452 452 0 0 0 287.2 199.2z" fill="#FFC815"/><path d="M356.5 257.7A394 394 0 0 1 412.8 267.1L426.5 210.7A452 452 0 0 0 361.9 199.9z" fill="#FFC815"/><path d="M420.6 269.1A394 394 0 0 1 474.6 287.6L497.4 234.2A452 452 0 0 0 435.4 213.0z" fill="#9AD4FF"/><path d="M481.9 290.8A394 394 0 0 1 532.1 318.0L563.4 269.1A452 452 0 0 0 505.8 237.9z" fill="#9AD4FF"/><path d="M538.8 322.4A394 394 0 0 1 583.9 357.4L622.7 314.4A452 452 0 0 0 571.0 274.1z" fill="#9AD4FF"/><path d="M589.8 362.8A394 394 0 0 1 628.4 404.9L673.9 368.8A452 452 0 0 0 629.5 320.6z" fill="#9AD4FF"/><path d="M633.4 411.2A394 394 0 0 1 664.6 459.0L715.3 430.8A452 452 0 0 0 679.5 376.0z" fill="#1F4BFF"/><path d="M668.4 466.0A394 394 0 0 1 691.3 518.3L746.0 498.9A452 452 0 0 0 719.7 438.9z" fill="#1F4BFF"/><path d="M693.9 525.9A394 394 0 0 1 707.9 581.2L765.1 571.1A452 452 0 0 0 749.0 507.6z" fill="#1F4BFF"/><path d="M709.3 589.1A394 394 0 0 1 714.0 646.0L772.0 645.4A452 452 0 0 0 766.6 580.1z" fill="#1F4BFF"/></svg>
+        <span class="label"><strong>Désassemblée</strong> <span>Où se situent vraiment les partis ? Leurs votes répondent, depuis 2012.</span></span>
       </a>
-    </div>
-  </div>
-  <div id="cards-grid" class="cards-grid"></div>
-</section>
-
-<footer id="footer">
-  <span>&#9650; <a href="https://github.com/Kazafk" target="_blank" rel="noopener noreferrer" class="footer-link">github.com/Kazafk</a></span>
-  <span>Tracé au canvas · courbes de niveau &amp; API GitHub · MMXXVI</span>
-</footer>
+    </li>
+    <!-- Quali’eau -->
+    <li class="poster one" data-repo="Quali-eau" style="background:#9AD4FF;color:#111111">
+      <a href="https://kazafk.github.io/Quali-eau/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 320 320">
+        <path d="M160 -60C215 10 262 58 262 118A102 102 0 0 1 58 118C58 58 105 10 160 -60z" fill="#1F4BFF"/>
+        <path d="M160 -60C215 10 262 58 262 118A102 102 0 0 1 160 220z" fill="#FF9EC4"/>
+        <text x="111" y="150" text-anchor="middle" font-size="92" font-weight="800" fill="#FFFFFF">A</text>
+        <text x="208" y="150" text-anchor="middle" font-size="92" font-weight="800" fill="#111111">E</text>
+        </svg>
+        <span class="label"><strong>Quali’eau</strong> <span>L’eau notée de A à E</span></span>
+      </a>
+    </li>
+    <!-- SCA Water Map -->
+    <li class="poster one" data-repo="sca-water-map" style="background:#FFC815;color:#111111">
+      <a href="https://kazafk.github.io/sca-water-map/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 320 320">
+        <circle cx="52" cy="70" r="36" stroke="#FFFFFF" stroke-width="26" fill="none"/>
+        <circle cx="205" cy="70" r="150" fill="#FFFFFF"/>
+        <circle cx="205" cy="70" r="118" fill="#5B2F18"/>
+        <path d="M205 -20C232 18 256 42 256 78A51 51 0 0 1 154 78C154 42 178 18 205 -20z" fill="#9AD4FF"/>
+        </svg>
+        <span class="label"><strong>SCA Water Map</strong> <span>L’eau qu’il faut au café</span></span>
+      </a>
+    </li>
+    <!-- Décroche ! -->
+    <li class="poster wide side" data-repo="decroche" style="background:#111111;color:#FFFFFF;--title:7.2cqi">
+      <a href="https://kazafk.github.io/decroche/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 640 320">
+        <g class="dial" style="transform-origin:480px 160px">
+        <circle cx="480" cy="160" r="206" fill="#F03A24"/>
+        <circle cx="552.645" cy="33.3562" r="32" fill="#111111"/>
+        <text x="552.6" y="44.4" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">1</text>
+        <circle cx="476.467" cy="14.0428" r="32" fill="#111111"/>
+        <text x="476.5" y="25.0" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">2</text>
+        <circle cx="401.312" cy="37.0198" r="32" fill="#111111"/>
+        <text x="401.3" y="48.0" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">3</text>
+        <circle cx="348.956" cy="95.6297" r="32" fill="#111111"/>
+        <text x="349.0" y="106.6" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">4</text>
+        <circle cx="334.57" cy="172.891" r="32" fill="#111111"/>
+        <text x="334.6" y="183.9" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">5</text>
+        <circle cx="362.322" cy="246.417" r="32" fill="#111111"/>
+        <text x="362.3" y="257.4" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">6</text>
+        <circle cx="424.17" cy="294.904" r="32" fill="#111111"/>
+        <text x="424.2" y="305.9" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">7</text>
+        <circle cx="502.195" cy="304.303" r="32" fill="#111111"/>
+        <text x="502.2" y="315.3" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">8</text>
+        <circle cx="573.789" cy="271.891" r="32" fill="#111111"/>
+        <text x="573.8" y="282.9" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">9</text>
+        <circle cx="618.208" cy="207.06" r="32" fill="#111111"/>
+        <text x="618.2" y="218.1" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF">0</text>
+        </g>
+        <circle cx="480" cy="160" r="84" fill="#FFC815"/>
+        <circle cx="480" cy="160" r="30" fill="#111111"/>
+        </svg>
+        <span class="label"><strong>Décroche !</strong> <span>Le téléphone sonne. Trois jauges, un carnet vide.</span></span>
+      </a>
+    </li>
+    <!-- MgtTree -->
+    <li class="poster tall" data-repo="MgtTree" style="background:#0B6B45;color:#FFFFFF">
+      <a href="https://kazafk.github.io/MgtTree/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 320 640">
+        <rect x="154" y="70" width="12" height="470" fill="#FFFFFF"/>
+        <g transform="translate(172 525)">
+        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFC815"/>
+        </g>
+        <g transform="translate(148 525) scale(-1 1)">
+        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#F03A24"/>
+        </g>
+        <g transform="translate(172 388)">
+        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FF9EC4"/>
+        </g>
+        <g transform="translate(148 388) scale(-1 1)">
+        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#9AD4FF"/>
+        </g>
+        <g transform="translate(172 251)">
+        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFFFFF"/>
+        </g>
+        <g transform="translate(148 251) scale(-1 1)">
+        <path d="M0 0V-65A65 65 0 0 1 65 -130H130V-65A65 65 0 0 1 65 0z" fill="#FFC815"/>
+        </g>
+        <circle cx="160" cy="62" r="52" fill="#F03A24"/>
+        <path d="M160 10A52 52 0 0 1 160 114z" fill="#FF9EC4"/>
+        </svg>
+        <span class="label"><strong>MgtTree</strong> <span>Le management en herbier</span></span>
+      </a>
+    </li>
+    <!-- Pesticides Water Map -->
+    <li class="poster one" data-repo="pesticides-water-map" style="background:#FF9EC4;color:#111111">
+      <a href="https://kazafk.github.io/pesticides-water-map/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 320 320">
+        <g fill="none" stroke="#111111" stroke-width="22" stroke-linejoin="round">
+        <path d="M197.7 138.0L125.0 180.0L52.3 138.0L52.3 54.0L125.0 12.0L197.7 54.0z"/>
+        <path d="M343.2 138.0L270.5 180.0L197.8 138.0L197.8 54.0L270.5 12.0L343.2 54.0z"/>
+        <path d="M52 138L-10 174M125 12V-20"/>
+        </g>
+        <circle cx="198" cy="54" r="32" fill="#F03A24"/>
+        <circle cx="198" cy="138" r="32" fill="#FFFFFF"/>
+        <circle cx="52" cy="138" r="32" fill="#1F4BFF"/>
+        <circle cx="125" cy="12" r="32" fill="#FFC815"/>
+        </svg>
+        <span class="label"><strong>Pesticides Water Map</strong> <span>Molécule par molécule</span></span>
+      </a>
+    </li>
+    <!-- Frieren の Mimic -->
+    <li class="poster big" data-repo="mikanomimic" style="background:#FFC815;color:#111111;--title:10.6cqi">
+      <a href="https://kazafk.github.io/mikanomimic/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 640 640">
+        <rect x="0" y="240" width="640" height="232" fill="#F03A24"/>
+        <circle cx="320" cy="470" r="150" fill="#FF9EC4"/>
+        <path d="M-40 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M40 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M120 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M200 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M280 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M360 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M440 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M520 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <path d="M600 470l40 -92l40 92z" fill="#FFFFFF"/>
+        <rect x="0" y="466" width="640" height="180" fill="#FFC815"/>
+        <rect x="0" y="466" width="640" height="16" fill="#111111"/>
+        <g class="jaw">
+        <rect x="0" y="-120" width="640" height="368" fill="#FFC815"/>
+        <rect x="84" y="-120" width="46" height="368" fill="#111111"/>
+        <rect x="510" y="-120" width="46" height="368" fill="#111111"/>
+        <rect x="0" y="232" width="640" height="16" fill="#111111"/>
+        <path d="M0 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <path d="M80 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <path d="M160 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <path d="M240 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <path d="M320 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <path d="M400 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <path d="M480 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <path d="M560 246l40 104l40 -104z" fill="#FFFFFF"/>
+        <circle cx="222" cy="110" r="70" fill="#FFFFFF"/>
+        <circle cx="418" cy="110" r="70" fill="#FFFFFF"/>
+        <circle cx="236" cy="126" r="34" fill="#111111"/>
+        <circle cx="404" cy="126" r="34" fill="#111111"/>
+        </g>
+        </svg>
+        <span class="label"><strong>Frieren の Mimic</strong> <span>Presque tous les coffres mordent.</span></span>
+      </a>
+    </li>
+    <!-- France Social Map -->
+    <li class="poster one" data-repo="france-social-map" style="background:#1F4BFF;color:#FFFFFF">
+      <a href="https://kazafk.github.io/france-social-map/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 320 320">
+        <rect x="0" y="0" width="80.5" height="72.5" fill="#FFFFFF"/>
+        <circle cx="40" cy="36" r="31" fill="#111111"/>
+        <rect x="80" y="0" width="80.5" height="72.5" fill="#FFFFFF"/>
+        <circle cx="120" cy="36" r="31" fill="#1F4BFF"/>
+        <rect x="160" y="0" width="80.5" height="72.5" fill="#9AD4FF"/>
+        <circle cx="200" cy="36" r="10" fill="#1F4BFF"/>
+        <rect x="240" y="0" width="80.5" height="72.5" fill="#FFFFFF"/>
+        <circle cx="280" cy="36" r="31" fill="#1F4BFF"/>
+        <rect x="0" y="72" width="80.5" height="72.5" fill="#9AD4FF"/>
+        <circle cx="40" cy="108" r="10" fill="#111111"/>
+        <rect x="80" y="72" width="80.5" height="72.5" fill="#FF9EC4"/>
+        <circle cx="120" cy="108" r="10" fill="#F03A24"/>
+        <rect x="160" y="72" width="80.5" height="72.5" fill="#FFFFFF"/>
+        <circle cx="200" cy="108" r="31" fill="#1F4BFF"/>
+        <rect x="240" y="72" width="80.5" height="72.5" fill="#9AD4FF"/>
+        <circle cx="280" cy="108" r="31" fill="#111111"/>
+        <rect x="0" y="144" width="80.5" height="72.5" fill="#FF9EC4"/>
+        <circle cx="40" cy="180" r="31" fill="#1F4BFF"/>
+        <rect x="80" y="144" width="80.5" height="72.5" fill="#FFFFFF"/>
+        <circle cx="120" cy="180" r="31" fill="#F03A24"/>
+        <rect x="160" y="144" width="80.5" height="72.5" fill="#FFFFFF"/>
+        <circle cx="200" cy="180" r="10" fill="#1F4BFF"/>
+        <rect x="240" y="144" width="80.5" height="72.5" fill="#9AD4FF"/>
+        <circle cx="280" cy="180" r="10" fill="#F03A24"/>
+        </svg>
+        <span class="label"><strong>France Social Map</strong> <span>Criminalité et social</span></span>
+      </a>
+    </li>
+    <!-- CONCLU ! -->
+    <li class="poster wide side" data-repo="conclu-sav-simulator" style="background:#F03A24;color:#111111;--title:7.6cqi">
+      <a href="https://kazafk.github.io/conclu-sav-simulator/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 640 320">
+        <path d="M250 -20H520V150H440L400 200V150H250z" fill="#FF9EC4"/>
+        <path d="M320 70H660V262H452L392 320V262H320z" fill="#FFFFFF"/>
+        <rect x="352" y="102" width="300" height="34" fill="#111111"/>
+        <rect x="352" y="149" width="210" height="34" fill="#1F4BFF"/>
+        <rect x="352" y="196" width="130" height="34" fill="#0B6B45"/>
+        </svg>
+        <span class="label"><strong>CONCLU !</strong> <span>Vendre avant qu’il ne raccroche.</span></span>
+      </a>
+    </li>
+    <!-- COBOL Cartography -->
+    <li class="poster one" data-repo="cobol-cartography" style="background:#1FC07A;color:#111111">
+      <a href="https://github.com/Kazafk/cobol-cartography" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 320 320">
+        <path d="M46 14H330V220H14V46z" fill="#FFFFFF"/>
+        <rect x="34" y="30" width="14" height="21" fill="#111111"/>
+        <rect x="34" y="60" width="14" height="21" fill="#111111"/>
+        <rect x="34" y="90" width="14" height="21" fill="#111111"/>
+        <rect x="34" y="120" width="14" height="21" fill="#111111"/>
+        <rect x="34" y="150" width="14" height="21" fill="#111111"/>
+        <rect x="63" y="90" width="14" height="21" fill="#111111"/>
+        <rect x="63" y="150" width="14" height="21" fill="#111111"/>
+        <rect x="63" y="180" width="14" height="21" fill="#111111"/>
+        <rect x="92" y="150" width="14" height="21" fill="#111111"/>
+        <rect x="92" y="180" width="14" height="21" fill="#111111"/>
+        <rect x="121" y="30" width="14" height="21" fill="#111111"/>
+        <rect x="121" y="60" width="14" height="21" fill="#111111"/>
+        <rect x="121" y="120" width="14" height="21" fill="#111111"/>
+        <rect x="121" y="180" width="14" height="21" fill="#111111"/>
+        <rect x="150" y="90" width="14" height="21" fill="#111111"/>
+        <rect x="150" y="120" width="14" height="21" fill="#111111"/>
+        <rect x="150" y="180" width="14" height="21" fill="#111111"/>
+        <rect x="179" y="60" width="14" height="21" fill="#111111"/>
+        <rect x="179" y="90" width="14" height="21" fill="#111111"/>
+        <rect x="179" y="180" width="14" height="21" fill="#111111"/>
+        <rect x="208" y="30" width="14" height="21" fill="#111111"/>
+        <rect x="208" y="60" width="14" height="21" fill="#111111"/>
+        <rect x="208" y="150" width="14" height="21" fill="#111111"/>
+        <rect x="208" y="180" width="14" height="21" fill="#111111"/>
+        <rect x="237" y="30" width="14" height="21" fill="#111111"/>
+        <rect x="237" y="60" width="14" height="21" fill="#111111"/>
+        <rect x="237" y="120" width="14" height="21" fill="#111111"/>
+        <rect x="237" y="180" width="14" height="21" fill="#111111"/>
+        <rect x="266" y="30" width="14" height="21" fill="#111111"/>
+        <rect x="266" y="90" width="14" height="21" fill="#111111"/>
+        <rect x="266" y="150" width="14" height="21" fill="#111111"/>
+        <rect x="266" y="180" width="14" height="21" fill="#111111"/>
+        <path d="M41 160H157V70H244V190H330" fill="none" stroke="#F03A24" stroke-width="11"/>
+        <rect x="26" y="145" width="30" height="30" fill="#F03A24"/>
+        <rect x="142" y="55" width="30" height="30" fill="#F03A24"/>
+        <rect x="229" y="175" width="30" height="30" fill="#F03A24"/>
+        </svg>
+        <span class="label"><strong>COBOL Cartography</strong> <span>Le COBOL mis en carte</span></span>
+      </a>
+    </li>
+    <!-- MMIA4 -->
+    <li class="poster one" data-repo="mmia4" style="background:#9AD4FF;color:#111111">
+      <a href="https://kazafk.github.io/mmia4/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 320 320">
+        <rect x="151" y="0" width="18" height="40" fill="#111111"/>
+        <rect x="40" y="28" width="240" height="150" fill="#111111"/>
+        <circle cx="102" cy="96" r="42" fill="#FFC815"/>
+        <circle cx="218" cy="96" r="42" fill="#FFC815"/>
+        <circle cx="112" cy="96" r="17" fill="#111111"/>
+        <circle cx="208" cy="96" r="17" fill="#111111"/>
+        <rect x="100" y="150" width="120" height="12" fill="#FFFFFF"/>
+        <path d="M96 178H224L160 226z" fill="#FFFFFF"/>
+        <path d="M142 178H178L186 236H134z" fill="#F03A24"/>
+        </svg>
+        <span class="label"><strong>MMIA4</strong> <span>L’IA pour managers</span></span>
+      </a>
+    </li>
+  </ul>
+</main>
 
 <script>
 /* ================================================================
-   FOND TOPOGRAPHIQUE ANIMÉ — champ scalaire + marching squares
+   NOUVEAUX DÉPÔTS — les affiches ci-dessus sont dessinées à la main.
+   Tout dépôt public qui n'en a pas encore reçoit une affiche composée
+   automatiquement. Sans réponse de l'API, le mur reste complet.
    ================================================================ */
-(function topo() {
-  const canvas = document.getElementById('topo-canvas');
-  const ctx = canvas.getContext('2d');
-  const hero = document.getElementById('hero');
+(function autoPosters() {
+  const GITHUB_USERNAME = 'Kazafk';
+  // Dépôts volontairement absents du mur (en minuscules)
+  const HIDDEN = ['kazafk.github.io', 'animated-octo-happiness'];
 
-  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const CELL = 26;          // taille d'une cellule de grille (px)
-  let cols = 0, rows = 0;
-  let field = [];           // valeurs du champ
-
-  // Sommets mobiles (collines) qui dérivent lentement
-  const PEAKS = [];
-  function seedPeaks() {
-    PEAKS.length = 0;
-    const n = 5;
-    for (let i = 0; i < n; i++) {
-      PEAKS.push({
-        x: Math.random(), y: Math.random(),
-        amp: 0.6 + Math.random() * 0.9,
-        r:  0.16 + Math.random() * 0.22,
-        sx: (Math.random() - 0.5) * 0.018,
-        sy: (Math.random() - 0.5) * 0.018,
-        ph: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-
-  function resize() {
-    W = hero.offsetWidth; H = hero.offsetHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.ceil(W / CELL) + 1;
-    rows = Math.ceil(H / CELL) + 1;
-  }
-
-  // Palette terre cuite / pierre pour les contours
-  const ROCK = '142,59,28';     // --rust
-  const STONE = '90,58,35';     // --stone
-
-  // Échelle altimétrique : l'équidistance entre courbes (0.12 en unité de
-  // champ) vaut 50 m → toute altitude affichée est calculée depuis le champ.
-  const ISO_STEP = 0.12;
-  const M_PER_UNIT = 50 / ISO_STEP;   // ≈ 416,7 m par unité de champ
-  let curT = 0;
-
-  // Valeur continue du champ en un point normalisé (même formule que la grille,
-  // donc parfaitement cohérente avec les courbes de niveau tracées).
-  function fieldValue(nx, ny) {
-    let v = 0;
-    for (const p of PEAKS) {
-      const dx = nx - p.cx, dy = ny - p.cy;
-      v += p.amp * Math.exp(-(dx * dx + dy * dy) / (2 * p.r * p.r));
-    }
-    v += 0.18 * Math.sin(nx * 7 + curT * 0.4) * Math.cos(ny * 6 - curT * 0.3);
-    return v;
-  }
-
-  // Altitude (m) correspondant à une valeur de champ.
-  function fieldToAlt(v) { return Math.round(v * M_PER_UNIT / 10) * 10; }
-
-  function computeField(t) {
-    curT = t;
-    for (const p of PEAKS) {
-      p.cx = 0.5 + (p.x - 0.5) + Math.sin(t * 0.3 + p.ph) * 0.06 + p.sx * t * 6;
-      p.cy = 0.5 + (p.y - 0.5) + Math.cos(t * 0.26 + p.ph) * 0.06 + p.sy * t * 6;
-      // garder dans le cadre en repliant
-      p.cx = ((p.cx % 1) + 1) % 1;
-      p.cy = ((p.cy % 1) + 1) % 1;
-    }
-    field = new Array(cols * rows);
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++) {
-        field[j * cols + i] = fieldValue(i / (cols - 1), j / (rows - 1));
-      }
-    }
-  }
-
-  // Interpolation linéaire d'un point de contour sur une arête
-  function lerp(a, b, va, vb, iso) {
-    const d = (vb - va);
-    const m = Math.abs(d) < 1e-6 ? 0.5 : (iso - va) / d;
-    return [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m];
-  }
-
-  function drawContours(iso, index) {
-    ctx.beginPath();
-    for (let j = 0; j < rows - 1; j++) {
-      for (let i = 0; i < cols - 1; i++) {
-        const x0 = i * CELL, y0 = j * CELL, x1 = x0 + CELL, y1 = y0 + CELL;
-        const tl = field[j * cols + i];
-        const tr = field[j * cols + i + 1];
-        const br = field[(j + 1) * cols + i + 1];
-        const bl = field[(j + 1) * cols + i];
-        let c = 0;
-        if (tl > iso) c |= 8;
-        if (tr > iso) c |= 4;
-        if (br > iso) c |= 2;
-        if (bl > iso) c |= 1;
-        if (c === 0 || c === 15) continue;
-
-        const T = [[x0, y0], [x1, y0]];
-        const R = [[x1, y0], [x1, y1]];
-        const B = [[x0, y1], [x1, y1]];
-        const L = [[x0, y0], [x0, y1]];
-        const pT = () => lerp(T[0], T[1], tl, tr, iso);
-        const pR = () => lerp(R[0], R[1], tr, br, iso);
-        const pB = () => lerp(B[0], B[1], bl, br, iso);
-        const pL = () => lerp(L[0], L[1], tl, bl, iso);
-
-        let segs = [];
-        switch (c) {
-          case 1: case 14: segs = [[pL(), pB()]]; break;
-          case 2: case 13: segs = [[pB(), pR()]]; break;
-          case 3: case 12: segs = [[pL(), pR()]]; break;
-          case 4: case 11: segs = [[pT(), pR()]]; break;
-          case 6: case 9:  segs = [[pT(), pB()]]; break;
-          case 7: case 8:  segs = [[pL(), pT()]]; break;
-          case 5:          segs = [[pL(), pT()], [pB(), pR()]]; break;
-          case 10:         segs = [[pL(), pB()], [pT(), pR()]]; break;
-        }
-        for (const s of segs) {
-          ctx.moveTo(s[0][0], s[0][1]);
-          ctx.lineTo(s[1][0], s[1][1]);
-        }
-      }
-    }
-    const major = index % 4 === 0;
-    ctx.lineWidth = major ? 1.5 : 0.8;
-    ctx.strokeStyle = `rgba(${major ? ROCK : STONE},${major ? 0.42 : 0.24})`;
-    ctx.stroke();
-  }
-
-  function drawGrid() {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(90,58,35,0.10)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 6]);
-    const step = 130;
-    for (let x = step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-    ctx.restore();
-  }
-
-  // Repères de nivellement "+" sur les sommets
-  function drawBenchmarks() {
-    ctx.save();
-    ctx.strokeStyle = `rgba(${ROCK},0.55)`;
-    ctx.fillStyle = `rgba(${ROCK},0.7)`;
-    ctx.lineWidth = 1.2;
-    ctx.font = '9px "JetBrains Mono", monospace';
-    for (const p of PEAKS) {
-      if (p.amp < 0.9) continue;
-      const x = p.cx * W, y = p.cy * H, s = 5;
-      ctx.beginPath();
-      ctx.moveTo(x - s, y); ctx.lineTo(x + s, y);
-      ctx.moveTo(x, y - s); ctx.lineTo(x, y + s);
-      ctx.stroke();
-      // altitude échantillonnée à la position exacte de la croix
-      ctx.fillText(fieldToAlt(fieldValue(p.cx, p.cy)) + ' m', x + 8, y - 4);
-    }
-    ctx.restore();
-  }
-
-  const ISO = [];
-  for (let k = 0; k < 14; k++) ISO.push(0.18 + k * 0.12);
-
-  let t = 0, raf, last = 0;
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    if (now - last < 33) return;     // ~30 fps
-    last = now;
-    t += 0.006;
-    ctx.clearRect(0, 0, W, H);
-    drawGrid();
-    computeField(t);
-    ISO.forEach((iso, i) => drawContours(iso, i));
-    drawBenchmarks();
-  }
-
-  function start() { seedPeaks(); resize(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
-  window.addEventListener('resize', () => { resize(); });
-  // pause hors-écran pour économiser la batterie
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelAnimationFrame(raf);
-    else raf = requestAnimationFrame(frame);
-  });
-  start();
-})();
-
-/* ================================================================
-   EN-TÊTE — défilé des sommets de France les plus proéminents
-   Source : Wikipédia « Liste des sommets de France les plus
-   proéminents » (proéminence ≥ 1000 m). Format : [nom, lat, lon, alt_m].
-   ================================================================ */
-(function summits() {
-  const S = [
-    ['Mont Blanc', 45.8328, 6.865, 4806],
-    ['Piton des Neiges', -21.0989, 55.4789, 3070],
-    ['Monte Cinto', 42.3797, 8.9456, 2706],
-    ['Mont Orohena', -17.6231, -149.4769, 2241],
-    ['Barre des Écrins', 44.9167, 6.3333, 4101],
-    ['Mont Ross', -49.6, 69.5, 1850],
-    ['Chamechaude', 45.2878, 5.7883, 2082],
-    ["Pointe d'Arcalod", 45.6819, 6.2283, 2217],
-    ['Pointe Percée', 45.9556, 6.5561, 2750],
-    ['Mont Panié', -20.5883, 164.7706, 1629],
-    ['Puy de Sancy', 45.5283, 2.8142, 1885],
-    ["Grande Tête de l'Obiou", 44.775, 5.8397, 2789],
-    ['La Tournette', 45.8272, 6.2864, 2350],
-    ['Taillefer', 45.0395, 5.9251, 2857],
-    ['Soufrière', 16.05, -61.67, 1467],
-    ["Aiguilles d'Arves", 45.1231, 6.3344, 3514],
-    ['Montagne Pelée', 14.8131, -61.1656, 1395],
-    ['Puigmal', 42.3833, 2.1168, 2910],
-    ['Grande Casse', 45.4053, 6.8275, 3855],
-    ['Mont Chaberton', 44.9647, 6.7528, 3131],
-    ['Mont Temetiu', -9.7972, -139.08, 1276],
-    ['Pic de Bure', 44.6269, 5.935, 2709],
-    ["Pique d'Estats", 42.6669, 1.3979, 3143],
-    ['Crêt de la Neige', 46.2725, 5.9436, 1720],
-    ['Le Môle', 46.1067, 6.455, 1863],
-    ['Mont Oave', -9.3917, -140.0783, 1232],
-    ['Mont Tekao', -8.8442, -140.1658, 1224],
-    ['Monte San Petrone', 42.3961, 9.3269, 1767],
-    ['Mont Tohiea', -17.5449, -149.8127, 1207],
-    ['Monte Renoso', 42.0583, 9.1336, 2352],
-    ['Dent Parrachée', 45.2917, 6.7497, 3695],
-    ['Pic Bayle', 45.1381, 6.1358, 3465],
-    ['Monte Rotondo', 42.2161, 9.0581, 2622],
-    ['Grand Veymont', 44.87, 5.5269, 2341],
-    ['Dent de Cons', 45.7296, 6.3513, 2063],
-    ['Mont Ventoux', 44.1667, 5.2833, 1910],
-    ['Mont Pourri', 45.5283, 6.86, 3779],
-    ['Mont Colombier', 45.6444, 6.1194, 2045],
-    ["Pic du Midi d'Ossau", 42.8061, -0.4181, 2884],
-    ["Roc d'Enfer", 46.1897, 6.6119, 2244],
-    ['Grand Ballon', 47.9008, 7.0981, 1424],
-    ['Aiguille de Scolette', 45.1598, 6.7682, 3506],
-    ['Mont Lachat', 45.9275, 6.3514, 2019],
-    ['Monte Astu', 42.5813, 9.21, 1535],
-    ['Cornettes de Bise', 46.3325, 6.7844, 2432],
-    ['Grand pic de Belledonne', 45.1711, 5.9917, 2977],
-    ['Mont Marion-Dufresne', -46.4164, 52.2569, 1050],
-    ['Montagne de Céüse', 44.5089, 5.9619, 2016],
-    ['Vignemale', 42.7739, -0.1475, 3298],
-    ['Le Roignais', 45.6431, 6.6886, 2995],
-    ['Tabor', 44.9833, 5.85, 2389],
-    ['Piton de la Fournaise', -21.2425, 55.7089, 2632],
-    ['Mont Temehani', -16.828, -151.452, 1017],
-    ['Pic de Rochebrune', 44.8225, 6.7872, 3320],
-    ['Pic de Soularac', 42.8178, 1.7817, 2368],
-    ['Pic Carlit', 42.5707, 1.9315, 2921],
+  const wall = document.getElementById('wall');
+  // [fond, texte, couleurs des formes]
+  const THEMES = [
+    ['#1F4BFF', '#FFFFFF', ['#FFC815', '#FF9EC4', '#FFFFFF', '#F03A24']],
+    ['#FFC815', '#111111', ['#F03A24', '#1F4BFF', '#FFFFFF', '#111111']],
+    ['#0B6B45', '#FFFFFF', ['#9AD4FF', '#FFC815', '#FF9EC4', '#FFFFFF']],
+    ['#FF9EC4', '#111111', ['#1F4BFF', '#F03A24', '#FFFFFF', '#111111']],
+    ['#111111', '#FFFFFF', ['#1FC07A', '#FFC815', '#9AD4FF', '#F03A24']],
+    ['#9AD4FF', '#111111', ['#F03A24', '#1F4BFF', '#FFFFFF', '#0B6B45']],
+  ];
+  // Formes dans une case de 80 × 80
+  const SHAPES = [
+    'M0 0H80A80 80 0 0 1 0 80z',
+    'M80 80H0A80 80 0 0 1 80 0z',
+    'M0 40A40 40 0 0 1 80 40A40 40 0 0 1 0 40z',
+    'M0 80L40 0L80 80z',
+    'M0 0A40 40 0 0 0 80 0z',
+    'M0 0H80V80z',
   ];
 
-  function fmtCoord(lat, lon) {
-    const ns = lat >= 0 ? 'N' : 'S';
-    const ew = lon >= 0 ? 'E' : 'O';   // O = Ouest (convention française)
-    return `${Math.abs(lat).toFixed(2)}°${ns} · ${Math.abs(lon).toFixed(2)}°${ew}`;
+  function safeUrl(raw) {
+    try { const u = new URL(raw); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null; }
+    catch { return null; }
   }
-  const fmtAlt = (m) => m.toLocaleString('fr-FR') + ' m';
 
-  const box = document.getElementById('summit-cycle');
-  const nameEl = document.getElementById('summit-name');
-  const coordEl = document.getElementById('summit-coord');
-  const altEl = document.getElementById('summit-alt');
-  if (!box) return;
-  let i = 0;
-  function show() {
-    const s = S[i];
-    box.style.opacity = '0';
-    setTimeout(() => {
-      nameEl.textContent = s[0].toUpperCase();
-      coordEl.textContent = fmtCoord(s[1], s[2]);
-      altEl.textContent = fmtAlt(s[3]);
-      box.style.opacity = '1';
-    }, 350);
-    i = (i + 1) % S.length;
+  // Hasard déterministe : un même dépôt garde toujours la même affiche
+  function seeded(text) {
+    let h = 2166136261;
+    for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+    return () => {
+      h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x9e3779b9 | 0;
+      return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+    };
   }
-  show();
-  setInterval(show, 3800);
+
+  function pattern(rand, colors, rows) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 320 320');
+    svg.setAttribute('aria-hidden', 'true');
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < 4; x++) {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', SHAPES[Math.floor(rand() * SHAPES.length)]);
+        path.setAttribute('fill', colors[Math.floor(rand() * colors.length)]);
+        path.setAttribute('transform', `translate(${x * 80} ${y * 80})`);
+        svg.append(path);
+      }
+    }
+    return svg;
+  }
+
+  function makePoster(theme) {
+    const li = document.createElement('li');
+    li.className = 'poster one auto';
+    li.style.background = theme[0];
+    li.style.color = theme[1];
+    return li;
+  }
+
+  function repoPoster(repo, n) {
+    const theme = THEMES[n % THEMES.length];
+    const li = makePoster(theme);
+    const a = document.createElement('a');
+    a.href = safeUrl(repo.homepage)
+      || (repo.has_pages ? `https://kazafk.github.io/${encodeURIComponent(repo.name)}/` : null)
+      || safeUrl(repo.html_url) || 'https://github.com/Kazafk';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    // textContent uniquement : jamais de donnée API injectée en HTML
+    const label = document.createElement('span');
+    label.className = 'label';
+    const title = document.createElement('strong');
+    title.textContent = repo.name;
+    const desc = document.createElement('span');
+    desc.textContent = repo.description || repo.language || '';
+    label.append(title, ' ', desc);
+    a.append(pattern(seeded(repo.name), theme[2], 2), label);
+    li.append(a);
+    return li;
+  }
+
+  // Affiche muette : complète la dernière rangée du mur
+  function fillerPoster(n) {
+    const theme = THEMES[n % THEMES.length];
+    const li = makePoster(theme);
+    li.setAttribute('aria-hidden', 'true');
+    li.append(pattern(seeded('kazafk' + n), theme[2], 4));
+    return li;
+  }
+
+  async function run() {
+    const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=created&per_page=100&type=owner`);
+    if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
+    const known = new Set([...HIDDEN, ...[...wall.querySelectorAll('[data-repo]')].map((el) => el.dataset.repo.toLowerCase())]);
+    const fresh = (await res.json()).filter((r) => !r.fork && !r.archived && !known.has(r.name.toLowerCase()));
+    fresh.forEach((repo, i) => wall.append(repoPoster(repo, i)));
+    for (let n = fresh.length; n % 4 !== 0; n++) wall.append(fillerPoster(n));
+  }
+
+  run().catch((err) => console.warn('Nouveaux dépôts non chargés :', err.message));
 })();
-
-/* ================================================================
-   API GITHUB — récupération dynamique des repos
-   ================================================================ */
-const GITHUB_USERNAME = 'Kazafk';
-
-const LANG_COLORS = {
-  JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
-  HTML: '#e34c26', CSS: '#563d7c', Rust: '#dea584', Go: '#00ADD8',
-  'C#': '#178600', 'C++': '#f34b7d', Java: '#b07219', Ruby: '#701516',
-  PHP: '#4F5D95', Shell: '#89e051', Vue: '#41b883', Svelte: '#ff3e00',
-  COBOL: '#005ca5', Jupyter: '#DA5B0B', 'Jupyter Notebook': '#DA5B0B',
-};
-function langColor(l) { return LANG_COLORS[l] || '#B5532A'; }
-
-const REPO_META = {
-  'Kazafk.github.io': { desc: 'Portfolio GitHub — relevé topographique des projets, courbes de niveau animées en canvas + API GitHub.' },
-  'cobol-cartography': { desc: 'Extension VS Code : cartographie COBOL par IA — graphe de dépendances, analyse statique, RAG.' },
-  'sca-water-map': { desc: 'Cartographie interactive des zones hydriques — visualisation géographique en JavaScript.' },
-  'mmia4': { desc: "Portail d'informations MM — documentation et ressources partagées." },
-  'animated-octo-happiness': { desc: 'Animations TypeScript — expériences interactives et visuelles.' },
-};
-function getRepoDesc(repo) { return REPO_META[repo.name]?.desc || repo.description || null; }
-
-function timeAgo(dateStr) {
-  const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return '?';
-  const days = Math.floor((Date.now() - date) / 86400000);
-  if (days <= 0) return "aujourd'hui";
-  if (days === 1) return 'hier';
-  if (days < 30) return `il y a ${days} j`;
-  if (days < 365) return `il y a ${Math.floor(days / 30)} mois`;
-  return `il y a ${Math.floor(days / 365)} an${Math.floor(days / 365) > 1 ? 's' : ''}`;
-}
-
-function safeUrl(raw) {
-  try { const u = new URL(raw); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null; }
-  catch { return null; }
-}
-function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str ?? ''; return d.innerHTML; }
-
-async function fetchRepos() {
-  const res = await fetch(
-    `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100&type=public`
-  );
-  if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
-  const repos = await res.json();
-  return repos.filter(r => !r.fork)
-    .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)));
-}
-
-function renderCards(repos) {
-  if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.getAll().forEach(t => t.kill());
-  const grid = document.getElementById('cards-grid');
-  grid.innerHTML = '';
-
-  if (!repos.length) {
-    grid.innerHTML = '<p class="empty-msg">&#9650; Aucun relevé disponible pour le moment.</p>';
-    return;
-  }
-
-  repos.forEach((repo, n) => {
-    const color = langColor(repo.language);
-    const desc = getRepoDesc(repo);
-    const ghUrl = safeUrl(repo.html_url) || '#';
-    const demoRaw = repo.homepage || (repo.has_pages ? `https://${GITHUB_USERNAME.toLowerCase()}.github.io/${repo.name}` : null);
-    const demoUrl = demoRaw ? safeUrl(demoRaw) : null;
-    const plot = String(n + 1).padStart(2, '0');
-
-    const wrap = document.createElement('div');
-    wrap.className = 'card-wrap';
-    wrap.innerHTML = `
-      <article class="card">
-        <div class="card-stripe" style="background:linear-gradient(90deg, var(--terracotta), ${color})"></div>
-        <div class="card-body">
-          <div class="card-plot">Parcelle ${plot} · ${repo.language ? escapeHTML(repo.language) : 'N/D'}</div>
-          <h3 class="card-title">${escapeHTML(repo.name)}</h3>
-          <p class="card-desc ${desc ? '' : 'empty'}">${desc ? escapeHTML(desc) : 'Sans description.'}</p>
-          ${(repo.topics && repo.topics.length) ? `<div class="card-topics">${repo.topics.slice(0,4).map(tp => `<span class="topic-chip">${escapeHTML(tp)}</span>`).join('')}</div>` : ''}
-          <div class="card-meta">
-            ${repo.language ? `<span class="lang-badge"><span class="lang-dot" style="background:${color}"></span>${escapeHTML(repo.language)}</span>` : ''}
-            <span class="card-stat">★ <b>${repo.stargazers_count}</b></span>
-            <span class="card-stat">⑂ <b>${repo.forks_count}</b></span>
-            <span class="card-stat">${timeAgo(repo.updated_at)}</span>
-          </div>
-          <div class="card-links">
-            <a class="card-link primary" href="${ghUrl}" target="_blank" rel="noopener noreferrer">Code →</a>
-            ${demoUrl ? `<a class="card-link ghost" href="${demoUrl}" target="_blank" rel="noopener noreferrer">Démo ↗</a>` : ''}
-          </div>
-        </div>
-        <div class="card-glare"></div>
-      </article>
-    `;
-    grid.appendChild(wrap);
-  });
-
-  attachTilt();
-
-  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    document.querySelectorAll('.card-wrap').forEach((wrap, i) => {
-      gsap.fromTo(wrap,
-        { opacity: 0, y: 34 },
-        { opacity: 1, y: 0, duration: 0.55, delay: (i % 2) * 0.07, ease: 'power2.out',
-          scrollTrigger: { trigger: wrap, start: 'top 92%' } });
-    });
-  }
-}
-
-/* ── REFLET LUMINEUX au survol (remplace le tilt 3D) ── */
-function attachTilt() {
-  const supportsHover = window.matchMedia('(hover: hover)').matches;
-  if (!supportsHover) return;
-  document.querySelectorAll('.card').forEach(card => {
-    if (card.dataset.tilt) return;
-    card.dataset.tilt = '1';
-    const glare = card.querySelector('.card-glare');
-
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 100;
-      const y = ((e.clientY - r.top) / r.height) * 100;
-      glare.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(255,247,233,0.5) 0%, transparent 65%)`;
-      glare.style.opacity = '1';
-    });
-    card.addEventListener('mouseleave', () => {
-      glare.style.opacity = '0';
-    });
-  });
-}
-
-/* ── Bootstrap ── */
-if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') gsap.registerPlugin(ScrollTrigger);
-
-fetchRepos().then(repos => {
-  document.getElementById('stat-repos').textContent = repos.length;
-  document.getElementById('stat-stars').textContent = repos.reduce((s, r) => s + r.stargazers_count, 0);
-  const langs = new Set(repos.map(r => r.language).filter(Boolean));
-  document.getElementById('stat-langs').textContent = langs.size;
-  document.getElementById('projects-sub').textContent = `${repos.length} parcelles relevées`;
-  renderCards(repos);
-}).catch(err => {
-  console.error('Fetch error:', err);
-  document.getElementById('projects-sub').textContent = 'Erreur de chargement';
-  const grid = document.getElementById('cards-grid');
-  if (grid) grid.innerHTML = '<p class="empty-msg">&#9650; Erreur de chargement du relevé. Vérifiez votre connexion puis rechargez.</p>';
-});
 </script>
 </body>
 </html>
